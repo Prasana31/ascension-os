@@ -47,7 +47,7 @@ import { useState, useEffect, useRef, useCallback, useMemo, Component } from "re
 //  FIX 3: INIT_V103 (soundEngine) migration guard same pattern upgrade.
 //  FIX 4: upd() now includes voiceOracle + soundEngine null-safety guards,
 //          consistent with all other guarded objects in the updater.
-const APP_VERSION = "13.8.0";
+const APP_VERSION = "15.8.2";
 
 // ─── V13.8 MASTERY ENGINE ARC ─────────────────────────────────
 // NEW IN V13.8:
@@ -105,7 +105,7 @@ const APP_VERSION = "13.8.0";
 const BRAND_NAME = "ASCENSION OS";
 const BRAND_SUBTITLE = "Identity Transformation System";
 const BRAND_TAGLINE = "Discipline • Presence • Control";
-const BRAND_VERSION_LABEL = "v13.3.0 — IDENTITY TIMELINE ARC";
+const BRAND_VERSION_LABEL = "v15.8.2 — PERFORMANCE PATCH";
 
 // ─── INJECT STYLES ONCE ──────────────────────────────────────
 const CSS = `
@@ -674,12 +674,21 @@ html,body,#root{height:100%;overflow:hidden;background:#020206;-webkit-text-size
     transparent 100%);
   backdrop-filter:blur(.4px);-webkit-backdrop-filter:blur(.4px)}
 .rwet-glass::after{content:'';position:absolute;inset:0;
-  background:repeating-linear-gradient(
-    175deg,
-    transparent 0px,transparent 18px,
-    rgba(255,255,255,.025) 18px,rgba(255,255,255,.025) 19px
-  );animation:wet-shift 8s linear infinite}
-@keyframes wet-shift{0%{background-position:0 0}100%{background-position:0 60px}}
+  background:
+    radial-gradient(ellipse 2px 6px at 18% 22%,rgba(255,255,255,.055) 0%,transparent 100%),
+    radial-gradient(ellipse 1px 4px at 42% 61%,rgba(255,255,255,.04)  0%,transparent 100%),
+    radial-gradient(ellipse 2px 5px at 67% 38%,rgba(255,255,255,.05)  0%,transparent 100%),
+    radial-gradient(ellipse 1px 3px at 83% 74%,rgba(255,255,255,.035) 0%,transparent 100%),
+    radial-gradient(ellipse 2px 7px at 31% 85%,rgba(255,255,255,.045) 0%,transparent 100%),
+    radial-gradient(ellipse 1px 4px at 57% 14%,rgba(255,255,255,.03)  0%,transparent 100%),
+    radial-gradient(ellipse 2px 5px at 9%  52%,rgba(255,255,255,.04)  0%,transparent 100%),
+    radial-gradient(ellipse 1px 3px at 74% 91%,rgba(255,255,255,.03)  0%,transparent 100%);
+  animation:wet-droplet-drift 12s ease-in-out infinite}
+@keyframes wet-droplet-drift{
+  0%  {opacity:.7;transform:translateY(0px)}
+  40% {opacity:1;transform:translateY(3px)}
+  100%{opacity:.7;transform:translateY(8px)}
+}
 
 /* ── REAL RAIN — splash particles ── */
 .rsplash-layer{position:fixed;bottom:0;left:0;right:0;height:12vh;
@@ -5802,6 +5811,36 @@ function v122_getOracleReaction(state) {
   const trxRisk = state.discipline?.crimsonLock || (state.discipline?.breachCount || 0) >= 2;
   const monkActive = state.monkMode?.active;
 
+  // V15.7 — REALITY SIMULATOR ORACLE INTEGRATION
+  const rs = state.realitySimulator;
+  if (rs && rs.realityScore > 0 && rs.realityState && rs.realityState !== "UNKNOWN") {
+    const traj  = rs.trajectory  || "UNKNOWN";
+    const mom   = rs.momentumLabel || "NEUTRAL";
+    const rsSt  = rs.realityState;
+    const strongD = rs.strongestDomain;
+    const weakD   = rs.weakestDomain;
+    const domainLabels = { body:"body", mind:"mind", money:"finance", discipline:"discipline", projects:"execution", relationships:"social presence" };
+    const stLabel = domainLabels[strongD] || strongD || "core";
+    const wkLabel = domainLabels[weakD]   || weakD   || "growth";
+
+    // Build reality-aware oracle line
+    if (rsSt === "CRITICAL") {
+      return { tone: "DANGER", line: `Reality score has entered critical state. Your ${wkLabel} domain is failing. Immediate protocol activation required.` };
+    }
+    if (rsSt === "COLLAPSING" && mom === "NEGATIVE") {
+      return { tone: "WARNING", line: `Reality is collapsing. Momentum is negative. You are currently ${traj.toLowerCase()} — this trajectory leads to identity reset.` };
+    }
+    if (rsSt === "ASCENDING" && mom === "POSITIVE") {
+      return { tone: "PRAISE", line: `You are currently ascending in ${stLabel} but must strengthen ${wkLabel} to dominate fully. Trajectory: ${traj}.` };
+    }
+    if (traj === "DOMINATING") {
+      return { tone: "LOCKED_IN", line: `DOMINATING trajectory confirmed. Reality score: ${rs.realityScore}. All systems are aligned. Do not break the chain.` };
+    }
+    if (mom === "NEGATIVE" && traj !== "COLLAPSE") {
+      return { tone: "STRICT", line: `Momentum has turned negative. ${stLabel} is your strongest signal — deploy it to arrest the drift before it compounds.` };
+    }
+  }
+
   // V13.5 — EXECUTION ADVISOR MODE
   const execScore = v135_calcExecutionScore(state);
   const today = new Date().toISOString().slice(0, 10);
@@ -7023,6 +7062,372 @@ function V121WeatherControlCard({ state, upd }) {
   );
 }
 
+
+const CSS_V158 = `
+/* ════════════════════════════════════════════════════════════
+   ASCENSION OS V15.8 — ATMOSPHERE ENGINE ARC STYLES
+   Prefix: v158-
+   Cinematic living atmosphere system
+════════════════════════════════════════════════════════════ */
+
+/* ── ATMOSPHERE ENGINE CARD ── */
+.v158-atmo-card {
+  background: linear-gradient(160deg, rgba(2,3,12,.99) 0%, rgba(4,6,20,.97) 100%);
+  border-radius: 16px; padding: 18px 15px 16px;
+  position: relative; overflow: hidden;
+  border: 1px solid var(--v158-border, rgba(0,180,255,.18));
+  box-shadow: 0 0 40px var(--v158-glow, rgba(0,180,255,.06)),
+              inset 0 1px 0 rgba(255,255,255,.03);
+  transition: border-color .6s, box-shadow .6s;
+}
+.v158-atmo-card::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--v158-border, rgba(0,180,255,.4)), transparent);
+}
+/* Horizontal scan pulse */
+.v158-atmo-card::after {
+  content: ''; position: absolute; top: 0; left: -100%; width: 45%; height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.012), transparent);
+  animation: v158-scan 9s linear infinite; pointer-events: none;
+}
+@keyframes v158-scan { to { left: 160%; } }
+
+/* ── ENVIRONMENT HEADER ── */
+.v158-env-header {
+  display: flex; align-items: center; gap: 10px; margin-bottom: 14px;
+}
+.v158-env-pulse {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--v158-accent, #00b4ff);
+  box-shadow: 0 0 14px var(--v158-glow, rgba(0,180,255,.5));
+  animation: v158-pulse var(--v158-pulse-speed, 4s) ease-in-out infinite;
+  flex-shrink: 0;
+}
+@keyframes v158-pulse {
+  0%, 100% { transform: scale(1); opacity: 1; box-shadow: 0 0 14px var(--v158-glow, rgba(0,180,255,.5)); }
+  50% { transform: scale(1.5); opacity: .6; box-shadow: 0 0 28px var(--v158-glow, rgba(0,180,255,.5)); }
+}
+.v158-env-tag {
+  font-family: var(--fm); font-size: .3rem; letter-spacing: .3em;
+  color: rgba(255,255,255,.28); text-transform: uppercase;
+}
+.v158-env-name {
+  font-family: var(--fh); font-size: .72rem; font-weight: 700;
+  letter-spacing: .14em; color: var(--v158-accent, #00b4ff);
+  text-shadow: 0 0 18px var(--v158-glow, rgba(0,180,255,.4));
+  text-transform: uppercase;
+}
+
+/* ── ATMOSPHERE LEVEL BIG ── */
+.v158-level-row {
+  display: flex; align-items: flex-end; gap: 12px; margin-bottom: 14px;
+}
+.v158-level-num {
+  font-family: var(--fh); font-size: 3.2rem; font-weight: 900; line-height: 1;
+  color: var(--v158-accent, #00b4ff);
+  text-shadow: 0 0 40px var(--v158-glow, rgba(0,180,255,.5));
+  letter-spacing: -.02em;
+}
+.v158-level-label {
+  font-family: var(--fm); font-size: .34rem; letter-spacing: .2em;
+  color: rgba(255,255,255,.22); text-transform: uppercase; margin-bottom: 10px;
+}
+
+/* ── STATS GRID ── */
+.v158-stats {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-bottom: 14px;
+}
+.v158-stat {
+  background: rgba(0,0,0,.45); border-radius: 10px; padding: 9px 8px 8px;
+  border: 1px solid rgba(255,255,255,.045); text-align: center;
+  transition: border-color .4s, box-shadow .4s;
+}
+.v158-stat:hover { border-color: var(--v158-border, rgba(0,180,255,.2)); }
+.v158-stat-lbl {
+  font-family: var(--fm); font-size: .26rem; letter-spacing: .16em;
+  color: rgba(255,255,255,.22); text-transform: uppercase; margin-bottom: 4px;
+}
+.v158-stat-val {
+  font-family: var(--fh); font-size: .58rem; font-weight: 900; line-height: 1;
+  color: var(--v158-accent, #00b4ff);
+  text-shadow: 0 0 12px var(--v158-glow, rgba(0,180,255,.35));
+}
+
+/* ── IMMERSION SCORE ── */
+.v158-immersion-block {
+  background: rgba(0,0,0,.4); border-radius: 12px; padding: 12px 13px 10px;
+  border: 1px solid var(--v158-border, rgba(0,180,255,.12));
+  margin-bottom: 12px; position: relative; overflow: hidden;
+}
+.v158-immersion-block::before {
+  content: ''; position: absolute; inset: 0; border-radius: 12px;
+  background: linear-gradient(135deg, var(--v158-glow, rgba(0,180,255,.04)), transparent 60%);
+  pointer-events: none;
+}
+.v158-immersion-top {
+  display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;
+}
+.v158-immersion-tag {
+  font-family: var(--fm); font-size: .28rem; letter-spacing: .24em;
+  color: rgba(255,255,255,.24); text-transform: uppercase;
+}
+.v158-immersion-label {
+  font-family: var(--fh); font-size: .48rem; font-weight: 700; letter-spacing: .1em;
+  text-transform: uppercase; transition: color .5s, text-shadow .5s;
+}
+.v158-immersion-score {
+  font-family: var(--fh); font-size: 1.6rem; font-weight: 900; line-height: 1;
+  display: inline-block; margin-right: 6px;
+}
+.v158-immersion-bar {
+  height: 5px; border-radius: 3px; background: rgba(255,255,255,.07); overflow: hidden;
+}
+.v158-immersion-fill {
+  height: 100%; border-radius: 3px;
+  transition: width 1.6s cubic-bezier(.16,1,.3,1), background .6s;
+  box-shadow: 0 0 10px var(--v158-glow, rgba(0,180,255,.4));
+}
+
+/* ── ORACLE REACT LINE ── */
+.v158-oracle-line {
+  font-family: var(--fm); font-size: .46rem; letter-spacing: .06em;
+  color: rgba(200,220,255,.6); font-style: italic; line-height: 1.5;
+  padding: 10px 12px; border-radius: 9px;
+  background: rgba(255,255,255,.02); border: 1px solid rgba(255,255,255,.05);
+  margin-top: 4px;
+}
+.v158-oracle-line::before { content: '"'; margin-right: 2px; }
+.v158-oracle-line::after  { content: '"'; margin-left: 2px; }
+
+/* ── ATMOSPHERE STRIP (Command Center embed) ── */
+.v158-cmd-strip {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px;
+}
+.v158-cmd-cell {
+  background: rgba(0,0,0,.4); border-radius: 8px; padding: 7px 6px 6px;
+  border: 1px solid rgba(255,255,255,.04); text-align: center;
+}
+.v158-cmd-cell-lbl {
+  font-family: var(--fm); font-size: .24rem; letter-spacing: .14em;
+  color: rgba(255,255,255,.2); text-transform: uppercase; margin-bottom: 3px;
+}
+.v158-cmd-cell-val {
+  font-family: var(--fh); font-size: .5rem; font-weight: 900; line-height: 1;
+}
+
+/* ── DEEP RAIN LAYERS ── */
+.v158-rain-wrap {
+  position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden;
+}
+/* FAR layer — slow, thin, blurred */
+.v158-rain-far { position: absolute; inset: 0; }
+.v158-drop-far {
+  position: absolute; top: -200px;
+  background: linear-gradient(to bottom, transparent 0%, rgba(140,180,255,.08) 40%, rgba(140,180,255,.08) 60%, transparent 100%);
+  animation: v158-fall-far linear infinite; border-radius: 1px;
+  will-change: transform; filter: blur(.6px);
+}
+@keyframes v158-fall-far {
+  0%   { transform: translateY(-200px) skewX(-6deg); opacity: 0; }
+  10%  { opacity: .5; }
+  90%  { opacity: .2; }
+  100% { transform: translateY(115vh) skewX(-6deg); opacity: 0; }
+}
+/* MID layer */
+.v158-rain-mid { position: absolute; inset: 0; }
+.v158-drop-mid {
+  position: absolute; top: -160px;
+  background: linear-gradient(to bottom, transparent 0%, rgba(160,200,255,.14) 35%, rgba(160,200,255,.14) 65%, transparent 100%);
+  animation: v158-fall-mid linear infinite; border-radius: 1.5px;
+  will-change: transform; filter: blur(.2px);
+}
+@keyframes v158-fall-mid {
+  0%   { transform: translateY(-160px) skewX(-8deg); opacity: 0; }
+  8%   { opacity: .7; }
+  85%  { opacity: .35; }
+  100% { transform: translateY(115vh) skewX(-8deg); opacity: 0; }
+}
+/* NEAR layer — thicker, faster, sharp */
+.v158-rain-near { position: absolute; inset: 0; }
+.v158-drop-near {
+  position: absolute; top: -120px;
+  background: linear-gradient(to bottom, transparent 0%, rgba(180,220,255,.22) 30%, rgba(180,220,255,.22) 70%, transparent 100%);
+  animation: v158-fall-near linear infinite; border-radius: 2px;
+  will-change: transform;
+}
+@keyframes v158-fall-near {
+  0%   { transform: translateY(-120px) skewX(-10deg); opacity: 0; }
+  6%   { opacity: 1; }
+  80%  { opacity: .5; }
+  100% { transform: translateY(115vh) skewX(-10deg); opacity: 0; }
+}
+
+/* ── WET GLASS EFFECT ── */
+.v158-wet-glass {
+  position: fixed; inset: 0; pointer-events: none; z-index: 4;
+  overflow: hidden;
+}
+.v158-glass-base {
+  position: absolute; inset: 0;
+  background: linear-gradient(155deg,
+    rgba(255,255,255,.016) 0%,
+    transparent 25%,
+    rgba(255,255,255,.009) 50%,
+    transparent 75%,
+    rgba(255,255,255,.012) 100%);
+}
+.v158-glass-streak {
+  position: absolute; width: 1px; border-radius: 2px;
+  background: linear-gradient(to bottom, transparent, rgba(255,255,255,.18), rgba(255,255,255,.08), transparent);
+  animation: v158-streak-fall linear infinite;
+  will-change: transform, opacity;
+}
+@keyframes v158-streak-fall {
+  0%   { transform: translateY(-20px); opacity: 0; }
+  15%  { opacity: 1; }
+  80%  { opacity: .3; }
+  100% { transform: translateY(100vh); opacity: 0; }
+}
+.v158-glass-droplet {
+  position: absolute; border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(255,255,255,.22) 0%, rgba(255,255,255,.06) 50%, transparent 100%);
+  animation: v158-droplet linear infinite;
+  will-change: transform, opacity;
+}
+@keyframes v158-droplet {
+  0%   { transform: scale(0); opacity: 0; }
+  20%  { transform: scale(1); opacity: .8; }
+  60%  { opacity: .3; }
+  100% { transform: scale(1.4) translateY(8px); opacity: 0; }
+}
+
+/* ── CINEMATIC FOG ── */
+.v158-fog-wrap {
+  position: fixed; inset: 0; pointer-events: none; z-index: 1; overflow: hidden;
+}
+.v158-fog-ground {
+  position: absolute; bottom: 0; left: -10%; right: -10%; height: 30vh;
+  background: linear-gradient(to top, var(--v158-fog-col, rgba(0,20,60,.22)), transparent);
+  animation: v158-fog-breathe 12s ease-in-out infinite;
+  filter: blur(12px);
+}
+@keyframes v158-fog-breathe {
+  0%, 100% { opacity: .6; transform: scaleY(1); }
+  50%       { opacity: .9; transform: scaleY(1.15); }
+}
+.v158-fog-mid {
+  position: absolute; top: 30%; left: -20%; width: 140%; height: 25%;
+  background: radial-gradient(ellipse 80% 80% at 50% 50%, var(--v158-fog-col, rgba(0,20,60,.12)), transparent);
+  animation: v158-fog-drift 18s ease-in-out infinite;
+  filter: blur(20px);
+}
+@keyframes v158-fog-drift {
+  0%   { transform: translateX(-5%) translateY(0); opacity: .4; }
+  33%  { transform: translateX(5%) translateY(-8px); opacity: .6; }
+  66%  { transform: translateX(-3%) translateY(5px); opacity: .35; }
+  100% { transform: translateX(-5%) translateY(0); opacity: .4; }
+}
+.v158-fog-horizon {
+  position: absolute; top: 40%; left: -10%; right: -10%; height: 15%;
+  background: radial-gradient(ellipse 100% 100% at 50% 50%, var(--v158-fog-col, rgba(0,20,60,.08)), transparent);
+  animation: v158-fog-drift 24s ease-in-out infinite reverse;
+  filter: blur(30px); opacity: .5;
+}
+
+/* ── HORIZON LIGHTNING ── */
+.v158-lightning-wrap {
+  position: fixed; inset: 0; pointer-events: none; z-index: 2; overflow: hidden;
+}
+.v158-lightning-sky {
+  position: absolute; inset: 0;
+  background: transparent;
+  transition: background .06s;
+}
+.v158-lightning-bolt {
+  position: absolute; top: 0; width: 2px;
+  background: linear-gradient(to bottom, rgba(255,255,255,.0), rgba(200,230,255,.8), rgba(255,255,255,.3), transparent);
+  transform-origin: top center;
+  opacity: 0; pointer-events: none;
+  filter: blur(.5px);
+  animation: v158-bolt-flash linear;
+}
+@keyframes v158-bolt-flash {
+  0%   { opacity: 0; }
+  10%  { opacity: .9; }
+  20%  { opacity: .2; }
+  35%  { opacity: .8; }
+  50%  { opacity: 0; }
+  100% { opacity: 0; }
+}
+
+/* ── ENVIRONMENT BRIGHTNESS OVERLAY ── */
+.v158-brightness-overlay {
+  position: fixed; inset: 0; pointer-events: none; z-index: 1;
+  transition: background .8s ease, backdrop-filter .8s ease;
+  -webkit-transition: background .8s ease, -webkit-backdrop-filter .8s ease;
+}
+
+/* ── ENVIRONMENT PULSE (world breathing) ── */
+.v158-env-pulse-layer {
+  position: fixed; inset: 0; pointer-events: none; z-index: 0;
+  background: radial-gradient(ellipse 100% 60% at 50% 100%, var(--v158-pulse-col, rgba(0,20,60,.0)), transparent);
+  animation: v158-world-breathe var(--v158-breath-dur, 6s) ease-in-out infinite;
+}
+@keyframes v158-world-breathe {
+  0%, 100% { opacity: .4; transform: scaleY(1); }
+  50%       { opacity: .8; transform: scaleY(1.06); }
+}
+
+/* ── CINEMATIC BG UPGRADE ── */
+/* Deeper card shadows, richer glass */
+.v158-deep-shadow .c {
+  box-shadow: 0 8px 32px rgba(0,0,0,.7), 0 0 0 1px rgba(255,255,255,.03), 0 0 20px var(--card-glow, rgba(119,0,238,.1));
+  background: rgba(4,4,14,.82);
+}
+.v158-deep-shadow .scroll {
+  background: linear-gradient(180deg, rgba(1,1,8,.0) 0%, rgba(2,2,10,.0) 100%);
+}
+
+/* ── TAG STYLING ── */
+.v158-tag {
+  font-family: var(--fm); font-size: .29rem; letter-spacing: .28em;
+  color: rgba(255,255,255,.26); text-transform: uppercase;
+  display: flex; align-items: center; gap: 6px; margin-bottom: 10px;
+}
+
+/* ── ATMOSPHERE HISTORY ROW ── */
+.v158-hist-row {
+  display: flex; align-items: center; gap: 9px;
+  padding: 5px 0; border-bottom: 1px solid rgba(255,255,255,.04);
+  font-family: var(--fm); font-size: .36rem; color: rgba(255,255,255,.3);
+}
+.v158-hist-env {
+  font-family: var(--fh); font-size: .38rem; font-weight: 600; letter-spacing: .06em;
+  min-width: 90px;
+}
+
+/* ── ENVIRONMENT BADGE ── */
+.v158-env-badge {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 4px 9px; border-radius: 20px;
+  border: 1px solid var(--v158-border, rgba(0,180,255,.22));
+  background: rgba(0,0,0,.4);
+  font-family: var(--fh); font-size: .36rem; font-weight: 600; letter-spacing: .1em;
+  color: var(--v158-accent, #00b4ff);
+  text-shadow: 0 0 10px var(--v158-glow, rgba(0,180,255,.3));
+  text-transform: uppercase;
+}
+`;
+
+// Inject V15.8 CSS once
+function injectCSS_V158() {
+  if (document.getElementById("asc-v158-css")) return;
+  const s = document.createElement("style");
+  s.id = "asc-v158-css";
+  s.textContent = CSS_V158;
+  document.head.appendChild(s);
+}
+
 function injectCSS() {
   if (document.getElementById("asc-v7")) return;
   const s = document.createElement("style");
@@ -7047,6 +7452,8 @@ function injectCSS() {
   }
   // V12.1 Ultra Weather Arc CSS
   injectCSS_V121();
+  // V15.8 Atmosphere Engine Arc CSS
+  injectCSS_V158();
 }
 
 // ─── CONSTANTS ───────────────────────────────────────────────
@@ -8041,6 +8448,12 @@ function load() {
       ascensionIntelligence: (s.ascensionIntelligence && typeof s.ascensionIntelligence === "object")
         ? { ...INIT_V175.ascensionIntelligence, ...s.ascensionIntelligence }
         : { ...INIT_V175.ascensionIntelligence },
+      oracleIntelligence: (s.oracleIntelligence && typeof s.oracleIntelligence === "object")
+        ? { ...INIT_V143.oracleIntelligence, ...s.oracleIntelligence,
+            recommendations: Array.isArray(s.oracleIntelligence.recommendations) ? s.oracleIntelligence.recommendations : [],
+            history: Array.isArray(s.oracleIntelligence.history) ? s.oracleIntelligence.history.slice(-30) : [],
+          }
+        : { ...INIT_V143.oracleIntelligence },
       _storageVersion: STORAGE_VERSION,
     };
   }
@@ -9337,11 +9750,15 @@ function AtmRainCanvas({ mode, intensity, perfTier, active }) {
     window.addEventListener("resize", onResize, { passive: true });
     dropsRef.current = buildDrops(w, h);
 
+    // V15.8.2: Adaptive frame throttle — low tier skips every other frame
+    // (~30fps canvas budget) so the GPU compositing pipeline stays at 60fps.
+    // On very narrow screens in "balanced" mode, every 3rd frame is skipped.
     function draw() {
       animRef.current = requestAnimationFrame(draw);
       const s = stateRef.current;
       frameCount++;
       if (s.perfTier === "low" && frameCount % 2 !== 0) return;
+      if (s.perfTier === "balanced" && window.screen.width < 400 && frameCount % 3 === 0) return;
 
       ctx.clearRect(0, 0, w, h);
 
@@ -10343,6 +10760,13 @@ function TopBar({ state, setTab, upd, onModePulse, monarchMode, setMonarchMode, 
         </span>
       </div>
       <div className="bar-R">
+        {/* V14.7 ORACLE CONSCIOUSNESS STATUS */}
+        {state.oracleConsciousness?.consciousnessRank && state.oracleConsciousness.consciousnessRank !== "Dormant" && (
+          <div className="v147-status-chip" style={{ cursor: "pointer" }} onClick={() => setTab && setTab("consciousness")}>
+            <div className="v147-status-dot" />
+            {state.oracleConsciousness.consciousnessRank}
+          </div>
+        )}
         {/* V13.1 LIVE STATUS CHIP */}
         <V131LiveChip state={state} />
         {setShadowChamber && (
@@ -10424,38 +10848,76 @@ function TopBar({ state, setTab, upd, onModePulse, monarchMode, setMonarchMode, 
 // HOME merged into COMMAND. DIET hidden (accessible via Gym).
 // SYSTEM → SETTINGS. WALLET → DISCIPLINE. REWARDS → VAULT. AI → ORACLE.
 const NAV = [
-  { id: "command",    icon: "⬡",  label: "Command"    },
-  { id: "ai",         icon: "▷",  label: "Oracle"     },
-  { id: "missions",   icon: "◎",  label: "Missions"   },
-  { id: "discipline", icon: "◈",  label: "Discipline" },
-  { id: "gym",        icon: "◉",  label: "Gym"        },
-  { id: "mind",       icon: "◇",  label: "Mind"       },
-  { id: "recovery",   icon: "◆",  label: "Recovery"   },
-  { id: "rewards",    icon: "⬟",  label: "Vault"      },
-  { id: "mastery",    icon: "★",  label: "Mastery"    },
-  { id: "system",     icon: "⚙",  label: "Settings"   },
+  { id: "command",  icon: "👑", label: "Command"  },
+  { id: "warroom",  icon: "⚔",  label: "War"      },
+  { id: "economy",  icon: "💰", label: "Economy"  },
+  { id: "ai",       icon: "▶",  label: "Oracle"   },
+  { id: "more",     icon: "☰",  label: "More"     },
 ];
 // Internal/hidden tabs (not in nav, still routable via setTab):
-// "home"   → merged into command
-// "wallet" → merged into discipline
-// "diet"   → accessible inside gym tab
+// "home"        → merged into command
+// "wallet"      → merged into discipline
+// "diet"        → accessible inside gym tab
+// "lifeos"      → accessible via More menu
+// "sovereign"   → accessible via More menu
+// "consciousness" → accessible via More menu
+// "missions"    → accessible via More menu
+// "gym"         → accessible via More menu
+// "mastery"     → accessible via More menu
+// "rewards"     → accessible via More menu
+// "system"      → accessible via More menu
+// "discipline"  → accessible via More menu
+// "recovery"    → accessible via More menu
+// "mind"        → accessible via More menu
+// "money"       → accessible via More menu
+
+// ─── V15.2.1 MORE MENU ITEMS ──────────────────────────────────
+const MORE_MENU_ITEMS = [
+  { id: "reality",        icon: "◉",  label: "Reality"       },
+  { id: "future",         icon: "◎",  label: "Future"        },
+  { id: "memory",        icon: "◈",  label: "Memory"        },
+  { id: "consciousness", icon: "🧠", label: "Consciousness" },
+  { id: "lifeos",        icon: "🌍", label: "Life OS"       },
+  { id: "sovereign",     icon: "♔",  label: "Sovereign"     },
+  { id: "missions",      icon: "🎯", label: "Missions"      },
+  { id: "gym",           icon: "🏋", label: "Gym"           },
+  { id: "mastery",       icon: "🏆", label: "Mastery"       },
+  { id: "rewards",       icon: "⬟",  label: "Vault"         },
+  { id: "discipline",    icon: "◈",  label: "Discipline"    },
+  { id: "recovery",      icon: "◆",  label: "Recovery"      },
+  { id: "mind",          icon: "◇",  label: "Mind"          },
+  { id: "money",         icon: "◎",  label: "Money"         },
+  { id: "system",        icon: "⚙",  label: "Settings"      },
+];
 
 // ─── V13.0 PREMIUM FLOATING NAV ───────────────────────────────
+// ─── V15.2.1 MORE MENU IDS ────────────────────────────────────
+const MORE_TAB_IDS = new Set(MORE_MENU_ITEMS.map(m => m.id));
+
 function V9NavBar({ active, set, soundEngine }) {
   const [ripple, setRipple] = useState(null);
-  // V13.0: Normalize active tab for display (merged/renamed tabs map to nav)
+  // V15.2.1: Normalize active tab for display
   const displayActive = useMemo(() => {
     if (active === "home")   return "command";
     if (active === "wallet") return "discipline";
     if (active === "diet")   return "gym";
+    // If active tab is in MORE menu, highlight "more"
+    if (MORE_TAB_IDS.has(active)) return "more";
     return active;
   }, [active]);
+
   function handleNav(id) {
+    if (id === "more") {
+      // Toggle more menu overlay — handled via setTab("more")
+      haptic("tap");
+      if (soundEngine) v103_playTabSwitch(soundEngine.masterVolume, soundEngine.enabled && soundEngine.uiSoundsEnabled && soundEngine.audioUnlocked);
+      set("more");
+      return;
+    }
     if (id !== active) {
       haptic("tap");
       audio.playTabSwitch();
       if (soundEngine) v103_playTabSwitch(soundEngine.masterVolume, soundEngine.enabled && soundEngine.uiSoundsEnabled && soundEngine.audioUnlocked);
-      // V11.0.1: Oracle open sound when switching to ai tab
       if (id === "ai" && soundEngine?.enabled && soundEngine?.audioUnlocked && soundEngine?.uiSoundsEnabled) {
         setTimeout(() => { try { playOracleOpen(soundEngine.masterVolume || 0.6); } catch {} }, 80);
       }
@@ -14487,6 +14949,8 @@ ${(() => {
           ["memory", "◉ Memory"],
           ["report", "◆ Report"],
           ["analytics", "★ Analytics"],
+          ["matrix", "⬡ Matrix"],
+          ["future", "◎ Future"],
         ].map(([id, lbl]) => (
           <button key={id} className={`ot77${oracleTab === id ? " on" : ""}`}
             onClick={() => { audio.playClick(); setOracleTab(id); }}>{lbl}</button>
@@ -15020,6 +15484,16 @@ ${(() => {
             <IdentityEvolutionCard state={state} />
           </div>
         </>
+      )}
+
+      {/* ─── MATRIX TAB — V14.8 ORACLE MEMORY MATRIX ─── */}
+      {oracleTab === "matrix" && (
+        <V148OracleMemoryMatrixPanel state={state} upd={upd} />
+      )}
+
+      {/* ─── FUTURE TAB — V15.5 Future Projection Engine ─── */}
+      {oracleTab === "future" && (
+        <V155FutureProjectionDashboard state={state} upd={upd} />
       )}
 
       {/* V7.7: Ambient message overlay */}
@@ -36155,11 +36629,21 @@ function App() {
     // V8.4: load() now has full safe-parse protection + migration guards
     // V13.7.1 PATCH — `let` required so v136/v137 migrate reassignments don't throw
     // "Assignment to constant variable" TypeError in useState initializer.
-    let saved = load() || { ...INIT, ...INIT_V81, ...INIT_V83, ...INIT_V93, ...INIT_V94, ...INIT_V95, ...INIT_V97, ...INIT_V99, ...INIT_V10, ...INIT_V102, ...INIT_V103, ...INIT_V104, ...INIT_V105, ...INIT_V106, ...INIT_V107, ...INIT_V108, ...INIT_V109, ...INIT_V110, ...INIT_V113, ...INIT_V114, ...INIT_V115, ...INIT_V116, ...INIT_V117, ...INIT_V175, ...INIT_V178, ...INIT_V120, ...INIT_V121, ...INIT_V122, ...INIT_V123, ...INIT_V1245, ...INIT_V126, ...INIT_V127, ...INIT_V128, ...INIT_V132, ...INIT_V133, ...INIT_V134, ...INIT_V135, ...INIT_V137, ...INIT_V138 };
+    let saved = load() || { ...INIT, ...INIT_V81, ...INIT_V83, ...INIT_V93, ...INIT_V94, ...INIT_V95, ...INIT_V97, ...INIT_V99, ...INIT_V10, ...INIT_V102, ...INIT_V103, ...INIT_V104, ...INIT_V105, ...INIT_V106, ...INIT_V107, ...INIT_V108, ...INIT_V109, ...INIT_V110, ...INIT_V113, ...INIT_V114, ...INIT_V115, ...INIT_V116, ...INIT_V117, ...INIT_V175, ...INIT_V178, ...INIT_V120, ...INIT_V121, ...INIT_V122, ...INIT_V123, ...INIT_V1245, ...INIT_V126, ...INIT_V127, ...INIT_V128, ...INIT_V132, ...INIT_V133, ...INIT_V134, ...INIT_V135, ...INIT_V137, ...INIT_V138, ...INIT_V140, ...INIT_V141, ...INIT_V143, ...INIT_V144, ...INIT_V145, ...INIT_V146, ...INIT_V147, ...INIT_V148, ...INIT_V152, ...INIT_V153, ...INIT_V154, ...INIT_V155, ...INIT_V156 };
+    // V15.5 migration
+    saved = v155_migrateState(saved) || saved;
+    // V15.6 migration
+    saved = v156_migrateState(saved) || saved;
+
     // V10.1: Show recovery banner if backup was used
     if (_storageRecovered) { saved._storageRecoveredMsg = true; _storageRecovered = false; }
-    const isMobileSafe = (navigator.deviceMemory !== undefined && navigator.deviceMemory <= 4)
-      || window.screen.width < 500;
+    // V15.8.2: Expanded mobile/low-end detection for 60fps target.
+    // Catches Snapdragon 695-class and equivalent mid-range devices.
+    const isMobileSafe =
+      (navigator.deviceMemory !== undefined && navigator.deviceMemory <= 4) ||
+      (navigator.hardwareConcurrency !== undefined && navigator.hardwareConcurrency <= 4) ||
+      window.screen.width < 600 ||
+      /Android/i.test(navigator.userAgent);
     if (isMobileSafe && !saved.perfMode) saved.perfMode = true;
     // V8.4: ensure all required nested objects exist (guard against partial saves)
     if (!saved.neural || typeof saved.neural !== "object") saved.neural = { ...INIT_V81.neural };
@@ -36519,6 +37003,47 @@ function App() {
     saved = v137_migrateState(saved);
     // V13.8 guard — Mastery Engine Arc
     saved = v138_migrateState(saved);
+    // V14.0 guard — Sovereign Foundation Arc
+    saved = v140_migrateState(saved);
+    // V14.1 guard — Money Command Center Arc
+    saved = v141_migrateState(saved);
+    // V14.2 guard — Command Center Arc
+    saved = v142_migrateState(saved);
+    // V14.3 guard — Oracle Intelligence Arc
+    saved = v143_migrateState(saved);
+    // V14.4 guard — Tactical HUD Arc
+    saved = v144_migrateState(saved);
+    // V14.5 guard — War Room Arc
+    saved = v145_migrateState(saved);
+    // V14.6 guard — TRX Compound Protocol Arc
+    saved = v146_migrateState(saved);
+    // V14.7 guard — Oracle Consciousness Arc
+    saved = v147_migrateState(saved);
+    // V14.8 guard — Oracle Memory Matrix Arc
+    if (!saved.oracleMemoryMatrix || typeof saved.oracleMemoryMatrix !== "object") {
+      saved.oracleMemoryMatrix = { ...INIT_V148.oracleMemoryMatrix };
+    } else {
+      const def = INIT_V148.oracleMemoryMatrix;
+      Object.keys(def).forEach(k => { if (saved.oracleMemoryMatrix[k] === undefined) saved.oracleMemoryMatrix[k] = def[k]; });
+      if (!Array.isArray(saved.oracleMemoryMatrix.observations)) saved.oracleMemoryMatrix.observations = [];
+      if (!Array.isArray(saved.oracleMemoryMatrix.dailyReports)) saved.oracleMemoryMatrix.dailyReports = [];
+    }
+    // V14.9 guard — Voice Oracle Arc
+    saved = v149_migrateState(saved);
+    // V15.0 guard — Sovereign AI Core Arc
+    saved = v150_migrateState(saved);
+    // V15.1 guard — Life Operating System Arc
+    saved = v151_migrateState(saved);
+    // V15.2 guard — War Economy Arc
+    saved = v152_migrateState(saved);
+    // V15.3 guard — Oracle Avatar Arc
+    saved = v153_migrateState(saved);
+    // V15.4 guard — Strategic Memory Core Arc
+    saved = v154_migrateState(saved);
+    // V15.7 guard — Reality Simulator Arc
+    saved = v157_migrateState(saved);
+    // V15.8 guard — Atmosphere Engine Arc
+    saved = v158_migrateState(saved);
     // Always boot sound engine disabled to avoid autoplay issues
     saved.soundEngineComplete.enabled = false;
     try {
@@ -36583,6 +37108,7 @@ function App() {
 
   // V13.8 state — Domain evolution toast
   const [v138Evolution, setV138Evolution] = useState(null);
+  const [v140RankOverlay, setV140RankOverlay] = useState(null);
 
   // V11.2.1 FIX: upd declared here — before all useEffect blocks that reference it,
   // preventing a TDZ ReferenceError on first render (const is not hoisted).
@@ -36689,6 +37215,78 @@ function App() {
       if (next.analyticsEngine.scoreHistory.length > 30) next.analyticsEngine.scoreHistory = next.analyticsEngine.scoreHistory.slice(-30);
       // V13.6: update analytics on every state change
       try { v136_updateAnalytics(prev, patch, next); } catch(e) {}
+      // V14.5 guard — War Room Arc
+      if (!next.warRoom || typeof next.warRoom !== "object") next.warRoom = { ...INIT_V145.warRoom };
+      if (!Array.isArray(next.warRoom.campaigns)) next.warRoom.campaigns = [...INIT_V145.warRoom.campaigns];
+      if (!Array.isArray(next.warRoom.victories)) next.warRoom.victories = [];
+      if (!Array.isArray(next.warRoom.failures)) next.warRoom.failures = [];
+      if (next.warRoom.victories.length > 100) next.warRoom.victories = next.warRoom.victories.slice(-100);
+      if (next.warRoom.failures.length > 100) next.warRoom.failures = next.warRoom.failures.slice(-100);
+      // V14.6 guard — TRX Compound Protocol Arc
+      if (!next.trxProtocol || typeof next.trxProtocol !== "object") next.trxProtocol = { ...INIT_V146.trxProtocol };
+      if (!next.trxProtocol.todaySessions || typeof next.trxProtocol.todaySessions !== "object") {
+        next.trxProtocol.todaySessions = { ...INIT_V146.trxProtocol.todaySessions };
+      }
+      if (!Array.isArray(next.trxProtocol.history)) next.trxProtocol.history = [];
+      if (next.trxProtocol.history.length > 60) next.trxProtocol.history = next.trxProtocol.history.slice(-60);
+      // V14.7 guard — Oracle Consciousness Arc
+      if (!next.oracleConsciousness || typeof next.oracleConsciousness !== "object") next.oracleConsciousness = { ...INIT_V147.oracleConsciousness };
+      if (!Array.isArray(next.oracleConsciousness.analysisHistory)) next.oracleConsciousness.analysisHistory = [];
+      if (next.oracleConsciousness.analysisHistory.length > 30) next.oracleConsciousness.analysisHistory = next.oracleConsciousness.analysisHistory.slice(-30);
+      // V14.8 guard — Oracle Memory Matrix Arc
+      if (!next.oracleMemoryMatrix || typeof next.oracleMemoryMatrix !== "object") next.oracleMemoryMatrix = { ...INIT_V148.oracleMemoryMatrix };
+      if (!Array.isArray(next.oracleMemoryMatrix.observations)) next.oracleMemoryMatrix.observations = [];
+      if (!Array.isArray(next.oracleMemoryMatrix.strengths)) next.oracleMemoryMatrix.strengths = [];
+      if (!Array.isArray(next.oracleMemoryMatrix.weaknesses)) next.oracleMemoryMatrix.weaknesses = [];
+      if (!Array.isArray(next.oracleMemoryMatrix.recurringPatterns)) next.oracleMemoryMatrix.recurringPatterns = [];
+      if (!Array.isArray(next.oracleMemoryMatrix.recurringMistakes)) next.oracleMemoryMatrix.recurringMistakes = [];
+      if (!Array.isArray(next.oracleMemoryMatrix.recurringWins)) next.oracleMemoryMatrix.recurringWins = [];
+      if (!Array.isArray(next.oracleMemoryMatrix.dailyReports)) next.oracleMemoryMatrix.dailyReports = [];
+      if (next.oracleMemoryMatrix.observations.length > 100) next.oracleMemoryMatrix.observations = next.oracleMemoryMatrix.observations.slice(-100);
+      if (next.oracleMemoryMatrix.dailyReports.length > 30) next.oracleMemoryMatrix.dailyReports = next.oracleMemoryMatrix.dailyReports.slice(-30);
+      // V14.8 auto-observe every state update
+      try { v148_autoObserve(prev, patch, next); } catch(e) {}
+      // V14.9 guard — Voice Oracle Arc
+      if (!next.voiceOracleV149 || typeof next.voiceOracleV149 !== "object") next.voiceOracleV149 = { ...INIT_V149.voiceOracleV149 };
+      else { const def = INIT_V149.voiceOracleV149; Object.keys(def).forEach(k => { if (next.voiceOracleV149[k] === undefined) next.voiceOracleV149[k] = def[k]; }); }
+      if (!Array.isArray(next.voiceOracleV149.speechHistory)) next.voiceOracleV149.speechHistory = [];
+      if (!Array.isArray(next.voiceOracleV149.dailyReports)) next.voiceOracleV149.dailyReports = [];
+      if (next.voiceOracleV149.speechHistory.length > 50) next.voiceOracleV149.speechHistory = next.voiceOracleV149.speechHistory.slice(-50);
+      if (next.voiceOracleV149.dailyReports.length > 30) next.voiceOracleV149.dailyReports = next.voiceOracleV149.dailyReports.slice(-30);
+      // V15.0 guard — Sovereign AI Core Arc
+      if (!next.sovereignAI || typeof next.sovereignAI !== "object") next.sovereignAI = { ...INIT_V150.sovereignAI };
+      else { const def = INIT_V150.sovereignAI; Object.keys(def).forEach(k => { if (next.sovereignAI[k] === undefined) next.sovereignAI[k] = def[k]; }); }
+      if (!Array.isArray(next.sovereignAI.recommendations)) next.sovereignAI.recommendations = [];
+      if (!Array.isArray(next.sovereignAI.autoMissions)) next.sovereignAI.autoMissions = [];
+      // V15.1 guard — Life OS Arc
+      if (!next.lifeOS || typeof next.lifeOS !== "object") {
+        next.lifeOS = { ...INIT_V151.lifeOS, domains: { ...INIT_V151.lifeOS.domains } };
+      } else {
+        if (!next.lifeOS.domains || typeof next.lifeOS.domains !== "object") {
+          next.lifeOS.domains = { ...INIT_V151.lifeOS.domains };
+        }
+      }
+      if (!Array.isArray(next.lifeOS.history)) next.lifeOS.history = [];
+      if (next.lifeOS.history.length > 30) next.lifeOS.history = next.lifeOS.history.slice(-30);
+      // V15.2 guard — War Economy Arc
+      if (!next.warEconomy || typeof next.warEconomy !== "object") {
+        next.warEconomy = { ...INIT_V152.warEconomy };
+      } else {
+        const def152 = INIT_V152.warEconomy;
+        Object.keys(def152).forEach(k => { if (next.warEconomy[k] === undefined) next.warEconomy[k] = def152[k]; });
+      }
+      if (!Array.isArray(next.warEconomy.history)) next.warEconomy.history = [];
+      if (!Array.isArray(next.warEconomy.campaigns)) next.warEconomy.campaigns = [];
+      if (next.warEconomy.history.length > 60) next.warEconomy.history = next.warEconomy.history.slice(-60);
+      // Recalculate economy score on every upd
+      try { next.warEconomy = v152_calcEconomy(next); } catch(e) {}
+      // V14.9 achievement check
+      try {
+        const achRes = v149_runAchievements(next);
+        if (achRes.newUnlocked.length > 0) {
+          next.achievementSystem = { ...(next.achievementSystem || {}), unlocked: achRes.updatedUnlocked };
+        }
+      } catch(e) {}
       // V13.7 guard — Achievement System Arc
       if (!next.achievementSystem || typeof next.achievementSystem !== "object") next.achievementSystem = { ...INIT_V137.achievementSystem };
       if (!Array.isArray(next.achievementSystem.unlocked)) next.achievementSystem.unlocked = [];
@@ -36736,6 +37334,36 @@ function App() {
       if (!next.masteryEngine || typeof next.masteryEngine !== "object") next.masteryEngine = { ...INIT_V138.masteryEngine };
       if (!next.masteryEngine.domains || typeof next.masteryEngine.domains !== "object") next.masteryEngine.domains = { ...INIT_V138.masteryEngine.domains };
       if (!Array.isArray(next.masteryEngine.history)) next.masteryEngine.history = [];
+      // V14.0 guard — Sovereign Foundation
+      if (!next.sovereignFoundation || typeof next.sovereignFoundation !== "object") next.sovereignFoundation = { ...INIT_V140.sovereignFoundation };
+      if (!next.sovereignFoundation.constitution) next.sovereignFoundation.constitution = { rules: [], standards: [], nonNegotiables: [] };
+      if (!Array.isArray(next.sovereignFoundation.directives)) next.sovereignFoundation.directives = [];
+      if (!Array.isArray(next.sovereignFoundation.legacyArchive)) next.sovereignFoundation.legacyArchive = [];
+      if (!Array.isArray(next.sovereignFoundation.history)) next.sovereignFoundation.history = [];
+      if (next.sovereignFoundation.history.length > 100) next.sovereignFoundation.history = next.sovereignFoundation.history.slice(-100);
+      if (next.sovereignFoundation.legacyArchive.length > 100) next.sovereignFoundation.legacyArchive = next.sovereignFoundation.legacyArchive.slice(-100);
+      if (!Array.isArray(next.sovereignFoundation.wantedGoals)) next.sovereignFoundation.wantedGoals = [];
+      // V14.2 guard — Command Center Arc
+      if (!next.commandCenterV2 || typeof next.commandCenterV2 !== "object") next.commandCenterV2 = { ...INIT_V142.commandCenterV2 };
+      if (!next.commandCenterV2.domainScores || typeof next.commandCenterV2.domainScores !== "object") next.commandCenterV2.domainScores = { mind: 0, body: 0, money: 0, learning: 0, projects: 0 };
+      if (!Array.isArray(next.commandCenterV2.activeThreats)) next.commandCenterV2.activeThreats = [];
+      if (!Array.isArray(next.commandCenterV2.todayOrders)) next.commandCenterV2.todayOrders = [];
+      // V14.4 guard — Tactical HUD Arc
+      if (!next.tacticalHud || typeof next.tacticalHud !== "object") next.tacticalHud = { ...INIT_V144.tacticalHud };
+      else { const th144 = INIT_V144.tacticalHud; Object.keys(th144).forEach(k => { if (next.tacticalHud[k] === undefined) next.tacticalHud[k] = th144[k]; }); }
+      if (!Array.isArray(next.tacticalHud.threatRadar)) next.tacticalHud.threatRadar = [];
+      if (!Array.isArray(next.tacticalHud.tacticalHistory)) next.tacticalHud.tacticalHistory = [];
+      if (next.tacticalHud.tacticalHistory.length > 50) next.tacticalHud.tacticalHistory = next.tacticalHud.tacticalHistory.slice(-50);
+      // V14.1 guard — Money Command Center
+      if (!next.moneyCore || typeof next.moneyCore !== "object") next.moneyCore = { ...INIT_V141.moneyCore };
+      else { const mc141d = INIT_V141.moneyCore; Object.keys(mc141d).forEach(k => { if (next.moneyCore[k] === undefined) next.moneyCore[k] = mc141d[k]; }); }
+      if (!Array.isArray(next.moneyCore.tradeJournal)) next.moneyCore.tradeJournal = [];
+      if (!Array.isArray(next.moneyCore.rules)) next.moneyCore.rules = [...INIT_V141.moneyCore.rules];
+      if (next.moneyCore.tradeJournal.length > 200) next.moneyCore.tradeJournal = next.moneyCore.tradeJournal.slice(-200);
+      try { next.moneyCore.disciplineScore = v141_calcMoneyScore(next); } catch {}
+      // V14.0 — recalculate identity score
+      try { next.sovereignFoundation.identityScore = v140_calcIdentityScore(next); } catch {}
+      try { next.sovereignFoundation.sovereignRank = v140_getSovereignRank(next.sovereignFoundation.identityScore || 0).rank; } catch {}
       next.rank = getRank(next.xp || 0).name;
       next.auraScore = calcAuraScore(next);
       next.finalFormUnlocked = checkFinalForm(next);
@@ -36846,6 +37474,48 @@ function App() {
         }
       } catch {}
 
+      // V15.4 guard — Strategic Memory Core Arc
+      if (!next.strategicMemory || typeof next.strategicMemory !== "object") next.strategicMemory = { ...INIT_V154.strategicMemory };
+      else { const def154 = INIT_V154.strategicMemory; Object.keys(def154).forEach(k => { if (next.strategicMemory[k] === undefined) next.strategicMemory[k] = def154[k]; }); }
+      if (!Array.isArray(next.strategicMemory.dailySnapshots)) next.strategicMemory.dailySnapshots = [];
+      if (!Array.isArray(next.strategicMemory.wins))           next.strategicMemory.wins           = [];
+      if (!Array.isArray(next.strategicMemory.failures))       next.strategicMemory.failures       = [];
+      if (!Array.isArray(next.strategicMemory.lessons))        next.strategicMemory.lessons        = [];
+      if (!Array.isArray(next.strategicMemory.milestones))     next.strategicMemory.milestones     = [];
+      if (next.strategicMemory.dailySnapshots.length > 90) next.strategicMemory.dailySnapshots = next.strategicMemory.dailySnapshots.slice(-90);
+      if (next.strategicMemory.wins.length      > 50) next.strategicMemory.wins      = next.strategicMemory.wins.slice(-50);
+      if (next.strategicMemory.failures.length  > 50) next.strategicMemory.failures  = next.strategicMemory.failures.slice(-50);
+      if (next.strategicMemory.lessons.length   > 50) next.strategicMemory.lessons   = next.strategicMemory.lessons.slice(-50);
+      if (next.strategicMemory.milestones.length > 50) next.strategicMemory.milestones = next.strategicMemory.milestones.slice(-50);
+      // V15.6 guard — AI Commander Arc
+      if (!next.aiCommander || typeof next.aiCommander !== "object") next.aiCommander = { ...INIT_V156.aiCommander };
+      else { const def156 = INIT_V156.aiCommander; Object.keys(def156).forEach(k => { if (next.aiCommander[k] === undefined) next.aiCommander[k] = def156[k]; }); }
+      if (!Array.isArray(next.aiCommander.commandHistory)) next.aiCommander.commandHistory = [];
+      if (next.aiCommander.commandHistory.length > 100) next.aiCommander.commandHistory = next.aiCommander.commandHistory.slice(-100);
+      // V15.7 guard — Reality Simulator Arc
+      if (!next.realitySimulator || typeof next.realitySimulator !== "object") {
+        next.realitySimulator = { ...INIT_V157.realitySimulator, domainScores: { ...INIT_V157.realitySimulator.domainScores } };
+      } else {
+        const def157 = INIT_V157.realitySimulator;
+        Object.keys(def157).forEach(k => { if (next.realitySimulator[k] === undefined) next.realitySimulator[k] = def157[k]; });
+        if (!next.realitySimulator.domainScores || typeof next.realitySimulator.domainScores !== "object") {
+          next.realitySimulator.domainScores = { ...def157.domainScores };
+        }
+      }
+      if (!Array.isArray(next.realitySimulator.history)) next.realitySimulator.history = [];
+      if (next.realitySimulator.history.length > 30) next.realitySimulator.history = next.realitySimulator.history.slice(-30);
+      if (!Array.isArray(next.realitySimulator.activeThreats)) next.realitySimulator.activeThreats = [];
+
+      // V15.8 guard — Atmosphere Engine Arc
+      if (!next.atmosphereEngine || typeof next.atmosphereEngine !== "object") {
+        next.atmosphereEngine = { ...INIT_V158.atmosphereEngine };
+      } else {
+        const def158 = INIT_V158.atmosphereEngine;
+        Object.keys(def158).forEach(k => { if (next.atmosphereEngine[k] === undefined) next.atmosphereEngine[k] = def158[k]; });
+      }
+      if (!Array.isArray(next.atmosphereEngine.environmentHistory)) next.atmosphereEngine.environmentHistory = [];
+      if (next.atmosphereEngine.environmentHistory.length > 30) next.atmosphereEngine.environmentHistory = next.atmosphereEngine.environmentHistory.slice(-30);
+
       return next;
     });
   }, []);
@@ -36863,6 +37533,15 @@ function App() {
 
   // V11.3 ORACLE VOICE ARC ENGINE
   useOracleVoiceArc(state, upd);
+
+  // V14.9 VOICE ORACLE — stop speech on tab change and app close
+  useEffect(() => { try { v149_stop(); } catch {} }, [tab]); // eslint-disable-line
+  useEffect(() => {
+    const onUnload = () => { try { v149_stop(); } catch {} };
+    window.addEventListener("beforeunload", onUnload);
+    document.addEventListener("visibilitychange", () => { if (document.hidden) { try { v149_stop(); } catch {} } });
+    return () => { window.removeEventListener("beforeunload", onUnload); };
+  }, []);
 
   // V11.8 ACHIEVEMENT ENGINE
   const { toastQueue: v118ToastQueue, dismissToast: v118DismissToast } = useV118Achievements(state, upd);
@@ -37190,6 +37869,7 @@ function App() {
     ghostMode ? "ghost-active" : "",
     shadowChamber ? "shadow-chamber-active" : "",
     voidActive ? "void-chamber-active" : "",
+    "v158-deep-shadow",
   ].filter(Boolean).join(" "), [wm, state.perfMode, monarchMode, ghostMode, shadowChamber, voidActive]); // eslint-disable-line
 
   if (showV92Boot) {
@@ -37305,6 +37985,19 @@ function App() {
       <V98Init />
       {/* V9.9 SENTIENCE CORE ARC INIT */}
       <V99Init state={state} upd={upd} />
+      {/* V15.6 AI COMMANDER ENGINE */}
+      <V156Init state={state} upd={upd} />
+      {/* V15.7 REALITY SIMULATOR ENGINE */}
+      <V157Init state={state} upd={upd} />
+      {/* V15.8 ATMOSPHERE ENGINE ARC */}
+      <V158Init state={state} upd={upd} />
+      <V158AtmosphereLayer state={state} />
+      {/* V15.5 FUTURE PROJECTION ENGINE */}
+      <V155ProjectionEngine state={state} upd={upd} />
+      {/* V15.5 FUTURE CHAMBER (Oracle overlay) */}
+      <V155FutureChamber state={state} upd={upd} />
+      {/* V15.6 COMMAND CHAMBER (Oracle overlay) */}
+      <V156CommandChamber state={state} upd={upd} />
       {/* V12.8 REALITY SYNC ENGINE INIT */}
       <V128RealitySyncInit state={state} upd={upd} prevStateRef={null} />
       {/* V10 IDENTITY ASCENSION ARC INIT */}
@@ -37389,13 +38082,84 @@ function App() {
         ══════════════════════════════════════════════════════════ */}
 
         {/* ─────────────────────────────────────────────────────── */}
+        {/* MORE — handled by overlay; "more" tab shows empty      */}
+        {/* ─────────────────────────────────────────────────────── */}
+        {tab === "more" && (
+          <div style={{ height: "40vh", display: "flex", alignItems: "center", justifyContent: "center" }}>
+            <div style={{ fontFamily: "var(--fm)", fontSize: ".44rem", color: "var(--dm)", letterSpacing: ".18em", textTransform: "uppercase" }}>
+              ☰ SELECT A SYSTEM ABOVE
+            </div>
+          </div>
+        )}
+
+        {/* ─────────────────────────────────────────────────────── */}
+        {/* WAR ECONOMY — V15.2 War Economy Arc                   */}
+        {/* ─────────────────────────────────────────────────────── */}
+        {tab === "economy" && (
+          <div className="v1101-tab-content" style={{ display: "flex", flexDirection: "column", gap: 10, padding: "10px 0" }}>
+            <div style={{ padding: "0 11px" }}>
+              <V152WarEconomyDashboard state={state} upd={upd} />
+            </div>
+          </div>
+        )}
+
+        {/* ─────────────────────────────────────────────────────── */}
+        {/* MEMORY CHAMBER — V15.4 Strategic Memory Core          */}
+        {/* ─────────────────────────────────────────────────────── */}
+        {tab === "memory" && (
+          <div className="v1101-tab-content" style={{ display: "flex", flexDirection: "column", gap: 10, padding: "10px 0" }}>
+            <V154MemoryChamberDashboard state={state} upd={upd} />
+          </div>
+        )}
+
+        {/* ─────────────────────────────────────────────────────── */}
+        {/* REALITY SIMULATOR — V15.7 Reality Simulator Arc        */}
+        {/* ─────────────────────────────────────────────────────── */}
+        {tab === "reality" && (
+          <div className="v1101-tab-content" style={{ display: "flex", flexDirection: "column", gap: 10, padding: "10px 0" }}>
+            <V157RealitySimulatorDashboard state={state} upd={upd} />
+          </div>
+        )}
+
+        {/* ─────────────────────────────────────────────────────── */}
+        {/* FUTURE CHAMBER — V15.5 Future Projection Engine Arc   */}
+        {/* ─────────────────────────────────────────────────────── */}
+        {tab === "future" && (
+          <div className="v1101-tab-content" style={{ display: "flex", flexDirection: "column", gap: 10, padding: "10px 0" }}>
+            <V155FutureProjectionDashboard state={state} upd={upd} />
+          </div>
+        )}
+
+        {/* ─────────────────────────────────────────────────────── */}
+        {/* LIFE OS — V15.1 Life Operating System                  */}
+        {/* ─────────────────────────────────────────────────────── */}
+        {tab === "lifeos" && (
+          <div className="v1101-tab-content" style={{ display: "flex", flexDirection: "column", gap: 10, padding: "10px 0" }}>
+            <div style={{ padding: "0 11px" }}>
+              <V151LifeOSDashboard state={state} upd={upd} />
+            </div>
+          </div>
+        )}
+
+        {/* ─────────────────────────────────────────────────────── */}
+        {/* WAR ROOM — V14.5 Strategic Campaign Command            */}
+        {/* ─────────────────────────────────────────────────────── */}
+        {tab === "warroom" && (
+          <div className="v1101-tab-content" style={{ display: "flex", flexDirection: "column", gap: 10, padding: "10px 0" }}>
+            {/* V15.2 WAR ECONOMY INTEL — injected into War Room */}
+            <div style={{ padding: "0 11px" }}>
+              <V152WarRoomEconomyIntel state={state} upd={upd} />
+            </div>
+            <V145WarRoomDashboard state={state} upd={upd} />
+          </div>
+        )}
+
+        {/* ─────────────────────────────────────────────────────── */}
         {/* COMMAND CENTER — V13.0 primary home screen             */}
         {/* Oracle Briefing + Reality Sync + Score unified here     */}
         {/* ─────────────────────────────────────────────────────── */}
         {(tab === "command" || tab === "home") && (
-          <div className="v1101-tab-content">
-            <V129CommandCenter state={state} upd={upd} setTab={setTab} />
-          </div>
+          <V1521CommandHome state={state} upd={upd} setTab={setTab} />
         )}
 
         {/* ─────────────────────────────────────────────────────── */}
@@ -37438,6 +38202,11 @@ function App() {
         {/* ─────────────────────────────────────────────────────── */}
         {(tab === "discipline" || tab === "wallet") && (
           <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+
+            {/* V14.6 TRX COMPOUND PROTOCOL — primary card */}
+            <div style={{ padding: "0 11px" }}>
+              <V146TRXProtocolCard state={state} upd={upd} />
+            </div>
 
             {/* Void Recommendation — conditional banner */}
             {(() => {
@@ -37620,6 +38389,18 @@ function App() {
         {/* ─────────────────────────────────────────────────────── */}
         {tab === "ai" && (
           <div className="v1101-tab-content" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+            {/* V15.3 ORACLE AVATAR — Living Intelligence */}
+            <div style={{ padding: "0 11px" }}>
+              <V153OracleAvatarCard state={state} upd={upd} />
+            </div>
+            {/* V15.6 COMMAND CHAMBER PANEL — Oracle tab */}
+            <div style={{ padding: "0 11px" }}>
+              <V156CommandChamberPanel state={state} upd={upd} />
+            </div>
+            {/* V15.3 ORACLE DAILY REPORT */}
+            <div style={{ padding: "0 11px" }}>
+              <V153DailyOracleReport state={state} />
+            </div>
             {/* V13.6 ANALYTICS CENTER */}
             <div style={{ padding: "0 11px" }}>
               <V136AnalyticsCenterCard state={state} />
@@ -37669,6 +38450,10 @@ function App() {
             <div style={{ padding: "0 11px" }}>
               <V127OracleBriefingCard state={state} />
             </div>
+            {/* V14.3 ORACLE INTELLIGENCE PANEL */}
+            <div style={{ padding: "0 11px" }}>
+              <V143IntelligencePanel state={state} upd={upd} />
+            </div>
             {/* Oracle Personality Selector */}
             <div style={{ padding: "0 11px" }}>
               <OracleVoiceArcCard state={state} upd={upd} />
@@ -37709,8 +38494,23 @@ function App() {
             <div style={{ padding: "0 11px" }}>
               <V133IdentityTimelineCard state={state} upd={upd} />
             </div>
+            {/* V14.9 VOICE ORACLE — living voice intelligence */}
+            <div style={{ padding: "0 11px" }}>
+              <V149VoiceOracleCard state={state} upd={upd} />
+            </div>
             {/* AI Oracle chat — anchors the tab */}
             <AIOracle state={state} upd={upd} />
+          </div>
+        )}
+
+        {/* ─────────────────────────────────────────────────────── */}
+        {/* ORACLE CONSCIOUSNESS — V14.7 Consciousness Arc         */}
+        {/* ─────────────────────────────────────────────────────── */}
+        {tab === "consciousness" && (
+          <div className="v1101-tab-content" style={{ display: "flex", flexDirection: "column", gap: 10, padding: "10px 0" }}>
+            <div style={{ padding: "0 11px" }}>
+              <V147OracleConsciousnessPanel state={state} upd={upd} />
+            </div>
           </div>
         )}
 
@@ -37720,10 +38520,53 @@ function App() {
         {/* MASTERY — domain mastery engine, radar, history        */}
         {/* V13.8 Mastery Engine Arc                               */}
         {/* ─────────────────────────────────────────────────────── */}
+        {/* ─────────────────────────────────────────────────────── */}
+        {/* SOVEREIGN — Identity OS, Constitution, Directives      */}
+        {/* V14.0 Sovereign Foundation Arc                          */}
+        {/* ─────────────────────────────────────────────────────── */}
+        {tab === "sovereign" && (
+          <div className="v1101-tab-content" style={{ display: "flex", flexDirection: "column", gap: 10, padding: "10px 0" }}>
+            {/* V15.0 SOVEREIGN AI CORE COMMAND PANEL */}
+            <div style={{ padding: "0 11px" }}>
+              <V150SovereignCommandPanel state={state} upd={upd} />
+            </div>
+            <div style={{ padding: "0 11px" }}>
+              <V140SovereignDashboard state={state} upd={upd} />
+            </div>
+            <div style={{ padding: "0 11px" }}>
+              <V140ConstitutionCard state={state} upd={upd} />
+            </div>
+            <div style={{ padding: "0 11px" }}>
+              <V140DirectivesCard state={state} upd={upd} />
+            </div>
+            <div style={{ padding: "0 11px" }}>
+              <V140LifeDirectionPanel state={state} />
+            </div>
+            <div style={{ padding: "0 11px" }}>
+              <V140LegacyArchiveCard state={state} upd={upd} />
+            </div>
+            <div style={{ padding: "0 11px" }}>
+              <V140WantedBoard state={state} upd={upd} />
+            </div>
+          </div>
+        )}
+
         {tab === "mastery" && (
           <div className="v1101-tab-content" style={{ display: "flex", flexDirection: "column", gap: 10, padding: "10px 0" }}>
             <div style={{ padding: "0 11px" }}>
               <V138MasteryDashboardCard state={state} />
+            </div>
+          </div>
+        )}
+
+        {/* ─────────────────────────────────────────────────────── */}
+        {/* MONEY — Money Command Center                           */}
+        {/* V14.1 Money Command Center Arc                         */}
+        {/* ─────────────────────────────────────────────────────── */}
+        {tab === "money" && (
+          <div className="v1101-tab-content" style={{ display: "flex", flexDirection: "column", gap: 10, padding: "10px 0" }}>
+            <div style={{ padding: "0 11px" }}>
+              <V141MoneyCommandCenter state={state} upd={upd} />
             </div>
           </div>
         )}
@@ -37761,6 +38604,11 @@ function App() {
               <V121WeatherControlCard state={state} upd={upd} />
             </V119SystemSection>
 
+            {/* ══ ATMOSPHERE ENGINE V15.8 ════════════════════════ */}
+            <V119SystemSection label="ATMOSPHERE ENGINE" icon="⬡">
+              <V158AtmosphereEngineCard state={state} upd={upd} />
+            </V119SystemSection>
+
             {/* ══ VOICE ═══════════════════════════════════════════ */}
             <V119SystemSection label="VOICE" icon="▷">
               <VoiceOracleSettingsCard state={state} upd={upd} />
@@ -37789,6 +38637,10 @@ function App() {
           </div>
         )}
       </div>
+      {/* V15.2.1 MORE MENU OVERLAY */}
+      {tab === "more" && (
+        <V1521MoreMenu setTab={setTab} onClose={() => setTab("command")} />
+      )}
       {/* V13.0 PREMIUM FLOATING NAV */}
       <V9NavBar active={tab} set={setTab} soundEngine={state.soundEngine} />
       {/* V9.3 VAULT FAB */}
@@ -37812,6 +38664,39 @@ function App() {
       <V132MemoryCoreEngine state={state} upd={upd} />
       {/* V13.3 IDENTITY TIMELINE ENGINE */}
       <V133IdentityTimelineEngine state={state} upd={upd} />
+      {/* V14.0 SOVEREIGN FOUNDATION ENGINE */}
+      <V140SovereignEngine state={state} upd={upd} />
+      {/* V14.2 COMMAND CENTER ARC ENGINE */}
+      <V142CommandCenterEngine state={state} upd={upd} />
+      {/* V14.3 ORACLE INTELLIGENCE ENGINE */}
+      <V143AnalysisEngine state={state} upd={upd} />
+      {/* V14.4 TACTICAL HUD ENGINE */}
+      <V144TacticalEngine state={state} upd={upd} />
+      {/* V14.5 WAR ROOM ENGINE */}
+      <V145WarRoomEngine state={state} upd={upd} />
+      {/* V14.7 ORACLE CONSCIOUSNESS ENGINE */}
+      <V147ConsciousnessEngine state={state} upd={upd} />
+      {/* V14.8 ORACLE MEMORY MATRIX ENGINE */}
+      <V148MemoryMatrixEngine state={state} upd={upd} />
+      {/* V14.9 VOICE ORACLE ENGINES */}
+      <V149ThreatAlertEngine state={state} upd={upd} />
+      <V149DailyReportEngine state={state} upd={upd} />
+      {/* V15.0 SOVEREIGN AI CORE ENGINE */}
+      <V150SovereignEngine state={state} upd={upd} />
+      {/* V15.1 LIFE OS ENGINE */}
+      <V151LifeOSEngine state={state} upd={upd} />
+      {/* V15.2 WAR ECONOMY ENGINE */}
+      <V152WarEconomyEngine state={state} upd={upd} />
+      {/* V15.3 ORACLE AVATAR ENGINE */}
+      <V153OracleAvatarEngine state={state} upd={upd} />
+      {/* V15.4 STRATEGIC MEMORY CORE ENGINE */}
+      <V154StrategicMemoryEngine state={state} upd={upd} />
+      {/* V14.1 MONEY COMMAND CENTER ENGINE */}
+      <V141MoneyEngine state={state} upd={upd} />
+      {/* V14.0 RANK EVOLUTION OVERLAY */}
+      {v140RankOverlay && (
+        <V140RankEvolutionOverlay evolution={v140RankOverlay} onDone={() => setV140RankOverlay(null)} />
+      )}
       {/* V13.8 MASTERY ENGINE */}
       <V138MasteryEngine state={state} upd={upd} onEvolution={evo => {
         setV138Evolution(evo);
@@ -37824,6 +38709,10 @@ function App() {
       <V134WeatherSoundSync state={state} />
       {/* V9.2 FLOATING SYSTEM NOTIFICATIONS */}
       <V92NotifStack />
+      {/* V15.3 ORACLE CHAMBER */}
+      <V153OracleChamber state={state} upd={upd} />
+      {/* V15.3 ORACLE TRANSMISSION OVERLAY */}
+      <V153TransmissionOverlay state={state} upd={upd} />
       {/* V8.6: System Window Notifications */}
       {sysWin && <SystemWindow msg={sysWin.msg} type={sysWin.type} onDone={() => setSysWin(null)} />}
       {/* V9: Rank Evolution Cinematic */}
@@ -46492,6 +47381,11 @@ const V137_ACHIEVEMENTS = [
   { id:"ach_void_survivor",   category:"SECRET",      title:"Void Survivor",            description:"Recovery comeback after very low state",                icon:"🕳",  rarity:"LEGENDARY", hidden:true,  points:100 },
   { id:"ach_unbreakable",     category:"SECRET",      title:"Unbreakable",              description:"30+ day streak or major comeback after breach",         icon:"💎", rarity:"LEGENDARY", hidden:true,  points:100 },
   { id:"ach_oracles_chosen",  category:"SECRET",      title:"Oracle's Chosen",          description:"Strong oracle usage with identity score 80+",          icon:"🌌", rarity:"MYTHIC",    hidden:true,  points:200 },
+  // ── ORACLE VOICE — V14.9 ──
+  { id:"first_transmission",  category:"ORACLE",      title:"First Transmission",        description:"Activate the Voice Oracle for the first time",          icon:"🎙", rarity:"COMMON",    hidden:false, points:15  },
+  { id:"oracle_listener",     category:"ORACLE",      title:"Oracle Listener",           description:"Hear 10 Oracle Morning Briefings",                      icon:"📻", rarity:"RARE",      hidden:false, points:30  },
+  { id:"command_master",      category:"ORACLE",      title:"Command Master",            description:"Issue 25 voice commands to the Oracle",                 icon:"🎤", rarity:"EPIC",      hidden:false, points:60  },
+  { id:"conscious_link",      category:"ORACLE",      title:"Conscious Link",            description:"100 total Voice Oracle interactions",                   icon:"◎",  rarity:"LEGENDARY", hidden:false, points:100 },
 ];
 
 // ─── V13.7 CONDITION CHECKER ──────────────────────────────────
@@ -46570,6 +47464,11 @@ function v137_checkCondition(ach, state) {
     case "ach_void_survivor":    return recoveryComeback;
     case "ach_unbreakable":      return streak >= 30 || (relapseCount > 0 && streak >= 14);
     case "ach_oracles_chosen":   return oracleMessages >= 100 && identScore >= 80;
+    // V14.9 Voice Oracle achievements
+    case "first_transmission":   return (state.voiceOracleV149?.voiceInteractionCount || 0) >= 1;
+    case "oracle_listener":      return (state.voiceOracleV149?.briefingsHeard || 0) >= 10;
+    case "command_master":       return (state.voiceOracleV149?.commandsIssued || 0) >= 25;
+    case "conscious_link":       return (state.voiceOracleV149?.voiceInteractionCount || 0) >= 100;
     default: return false;
   }
 }
@@ -46724,6 +47623,9 @@ function useV137AchievementRuntime(state, upd) {
     state.confMissions?.length,
     state.missionCommand?.missions?.length,
     state.weatherMode,
+    state.voiceOracleV149?.voiceInteractionCount,
+    state.voiceOracleV149?.briefingsHeard,
+    state.voiceOracleV149?.commandsIssued,
   ]); // eslint-disable-line
 
   const dismissToast = useCallback((id) => {
@@ -47976,4 +48878,19987 @@ function injectCSS_V138() {
 }
 
 // ─── END V13.8 MASTERY ENGINE ARC ────────────────────────────
+
+
+// ════════════════════════════════════════════════════════════
+// ASCENSION OS V14.0 — SOVEREIGN FOUNDATION ARC
+// ════════════════════════════════════════════════════════════
+
+// ─── V14.0 SOVEREIGN RANKS ────────────────────────────────────
+const SOVEREIGN_RANKS = [
+  { rank: "Civilian",   min: 0,  max: 20,  icon: "○",  color: "#556677", glow: "rgba(85,102,119,.3)" },
+  { rank: "Operator",   min: 21, max: 40,  icon: "◌",  color: "#9966cc", glow: "rgba(153,102,204,.3)" },
+  { rank: "Predator",   min: 41, max: 60,  icon: "◉",  color: "#00e5ff", glow: "rgba(0,229,255,.3)" },
+  { rank: "Monarch",    min: 61, max: 80,  icon: "⬡",  color: "#c9a84c", glow: "rgba(201,168,76,.3)" },
+  { rank: "Sovereign",  min: 81, max: 95,  icon: "♛",  color: "#ffd700", glow: "rgba(255,215,0,.35)" },
+  { rank: "Ascendant",  min: 96, max: 100, icon: "⚡",  color: "#ffffff", glow: "rgba(255,255,255,.4)" },
+];
+
+// ─── V14.0 INIT ────────────────────────────────────────────────
+const INIT_V140 = {
+  sovereignFoundation: {
+    identityScore: 0,
+    sovereignRank: "Civilian",
+    constitution: {
+      rules: [],
+      standards: [],
+      nonNegotiables: [],
+    },
+    directives: [],
+    legacyArchive: [],
+    honorRate: 100,
+    lastReviewDate: null,
+    history: [],
+    wantedGoals: [
+      { id: "wg_1", label: "ROG G16",        target: 1, current: 0, unit: "unit",  icon: "💻", category: "gear" },
+      { id: "wg_2", label: "5000 TRX",        target: 5000, current: 0, unit: "TRX",  icon: "💎", category: "finance" },
+      { id: "wg_3", label: "70 KG BODY",      target: 70,   current: 0, unit: "KG",   icon: "⚡", category: "body" },
+      { id: "wg_4", label: "OSCP",            target: 1,    current: 0, unit: "cert", icon: "🎯", category: "skill" },
+    ],
+  },
+};
+
+// ─── V14.0 MIGRATION GUARD ─────────────────────────────────────
+function v140_migrateState(saved) {
+  if (!saved.sovereignFoundation || typeof saved.sovereignFoundation !== "object") {
+    saved.sovereignFoundation = { ...INIT_V140.sovereignFoundation };
+  } else {
+    const def = INIT_V140.sovereignFoundation;
+    Object.keys(def).forEach(k => {
+      if (saved.sovereignFoundation[k] === undefined) saved.sovereignFoundation[k] = def[k];
+    });
+  }
+  const sf = saved.sovereignFoundation;
+  if (!sf.constitution || typeof sf.constitution !== "object") sf.constitution = { rules: [], standards: [], nonNegotiables: [] };
+  if (!Array.isArray(sf.constitution.rules)) sf.constitution.rules = [];
+  if (!Array.isArray(sf.constitution.standards)) sf.constitution.standards = [];
+  if (!Array.isArray(sf.constitution.nonNegotiables)) sf.constitution.nonNegotiables = [];
+  if (!Array.isArray(sf.directives)) sf.directives = [];
+  if (!Array.isArray(sf.legacyArchive)) sf.legacyArchive = [];
+  if (!Array.isArray(sf.history)) sf.history = [];
+  if (sf.honorRate === undefined) sf.honorRate = 100;
+  if (!Array.isArray(sf.wantedGoals)) sf.wantedGoals = [...INIT_V140.sovereignFoundation.wantedGoals];
+  return saved;
+}
+
+// ─── V14.0 IDENTITY SCORE CALCULATOR ──────────────────────────
+// 25% Execution + 20% Mastery + 20% Achievement + 15% Recovery + 10% Confidence + 10% Constitution
+function v140_calcIdentityScore(state) {
+  try {
+    // Execution (25%)
+    const execScore = (() => { try { return (state.executionEngine?.executionScore || 0); } catch { return 0; } })();
+    const execComponent = Math.round((execScore / 100) * 25);
+
+    // Mastery (20%)
+    const totalMastery = state.masteryEngine?.totalMastery || 0;
+    const masteryComponent = Math.min(20, Math.round((totalMastery / 5000) * 20));
+
+    // Achievement (20%)
+    const achievementPoints = state.achievementSystem?.achievementPoints || state.achievements?.unlocked?.length * 10 || 0;
+    const achievementComponent = Math.min(20, Math.round((achievementPoints / 500) * 20));
+
+    // Recovery (15%)
+    const recoveryScore = state.physiqueAscension?.recoveryScore || 100;
+    const recoveryComponent = Math.round((recoveryScore / 100) * 15);
+
+    // Confidence (10%)
+    const cxp = state.cxp || 0;
+    const confidenceComponent = Math.min(10, Math.round((cxp / 500) * 10));
+
+    // Constitution Honor Rate (10%)
+    const honorRate = state.sovereignFoundation?.honorRate ?? 100;
+    const constitutionComponent = Math.round((honorRate / 100) * 10);
+
+    const total = execComponent + masteryComponent + achievementComponent + recoveryComponent + confidenceComponent + constitutionComponent;
+    return Math.min(100, Math.max(0, total));
+  } catch {
+    return 0;
+  }
+}
+
+// ─── V14.0 SOVEREIGN RANK ──────────────────────────────────────
+function v140_getSovereignRank(score) {
+  let rankObj = SOVEREIGN_RANKS[0];
+  for (const r of SOVEREIGN_RANKS) {
+    if (score >= r.min) rankObj = r;
+  }
+  return rankObj;
+}
+
+// ─── V14.0 DOMAIN SCORES (for Life Direction Panel) ───────────
+function v140_getDomainScores(state) {
+  const execScore = state.executionEngine?.executionScore || 0;
+  const gymStreak = Math.min(100, (state.gym?.streak || 0) * 5);
+  const vaultBalance = Math.min(100, ((state.vaultBalance || 0) / 50) * 100);
+  const knowledgeDom = state.masteryEngine?.domains?.knowledge || 0;
+  const focusDom = state.masteryEngine?.domains?.focus || 0;
+
+  return {
+    Mind:     Math.round((execScore * 0.4 + focusDom * 0.6 / 50)),
+    Body:     Math.round(gymStreak),
+    Money:    Math.round(vaultBalance),
+    Learning: Math.round(Math.min(100, knowledgeDom / 30)),
+    Projects: Math.round(execScore * 0.6),
+  };
+}
+
+// ─── V14.0 GENERATE DIRECTIVES ────────────────────────────────
+const DIRECTIVE_POOL = [
+  { id: "recover_expand",  text: "Recover before expansion.",             xp: 15, masteryXP: 10, domain: "Body"     },
+  { id: "focus_session",   text: "Complete one focus session.",            xp: 20, masteryXP: 15, domain: "Mind"     },
+  { id: "protect_capital", text: "Protect capital. No revenge actions.",  xp: 10, masteryXP: 8,  domain: "Money"    },
+  { id: "train_body",      text: "Train body today. No excuses.",          xp: 15, masteryXP: 12, domain: "Body"     },
+  { id: "study_first",     text: "Study before entertainment.",            xp: 12, masteryXP: 10, domain: "Learning" },
+  { id: "vault_seal",      text: "Seal vault before end of day.",          xp: 10, masteryXP: 8,  domain: "Money"    },
+  { id: "review_const",    text: "Review your constitution.",              xp: 8,  masteryXP: 6,  domain: "Mind"     },
+  { id: "sleep_protect",   text: "Sleep before collapse. Protect energy.", xp: 12, masteryXP: 8,  domain: "Body"     },
+  { id: "mission_execute", text: "Execute your top priority mission.",     xp: 20, masteryXP: 15, domain: "Projects" },
+  { id: "log_reflection",  text: "Log one honest reflection.",             xp: 8,  masteryXP: 6,  domain: "Mind"     },
+];
+
+function v140_generateDirectives(state) {
+  const sf = state.sovereignFoundation || INIT_V140.sovereignFoundation;
+  const existing = (sf.directives || []).filter(d => d.status === "active");
+  if (existing.length >= 3) return sf.directives || [];
+
+  const completedIds = (sf.directives || []).map(d => d.directiveId);
+  const available = DIRECTIVE_POOL.filter(p => !completedIds.includes(p.id));
+  const needed = 3 - existing.length;
+  const picked = available.slice(0, needed);
+
+  const newDirectives = picked.map(p => ({
+    id: `dir_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`,
+    directiveId: p.id,
+    text: p.text,
+    xp: p.xp,
+    masteryXP: p.masteryXP,
+    domain: p.domain,
+    status: "active",
+    createdAt: new Date().toISOString().slice(0, 10),
+  }));
+
+  return [...existing, ...newDirectives];
+}
+
+// ─── V14.0 ORACLE SOVEREIGN MESSAGES ──────────────────────────
+function v140_getSovereignOracleMsg(state) {
+  try {
+    const sf = state.sovereignFoundation || INIT_V140.sovereignFoundation;
+    const domains = v140_getDomainScores(state);
+    const weakest = Object.entries(domains).sort((a, b) => a[1] - b[1])[0];
+    const strongest = Object.entries(domains).sort((a, b) => b[1] - a[1])[0];
+    const execScore = state.executionEngine?.executionScore || 0;
+    const recovScore = state.physiqueAscension?.recoveryScore || 100;
+    const rank = sf.sovereignRank || "Civilian";
+    const identityScore = sf.identityScore || 0;
+
+    // Use real data for oracle messages
+    if (recovScore < 50 && execScore > 60) return `Execution is rising. Recovery is falling. ${weakest[0]} needs attention before expansion.`;
+    if (execScore > 70) return `Execution engine is running. ${strongest[0]} is your strongest domain. Protect the momentum.`;
+    if (weakest[1] < 20) return `Your weakest domain is ${weakest[0]}. The sovereign addresses weakness before scaling strength.`;
+    if (sf.honorRate < 60) return `Constitution honor rate is falling. A sovereign who breaks his own rules has no foundation.`;
+    if (rank === "Civilian") return `Identity score: ${identityScore}/100. Every action compounds. The path to Sovereign begins now.`;
+    if (rank === "Monarch" || rank === "Sovereign") return `${rank} status confirmed. The system observes consistency, not ambition.`;
+    const trend = (state.masteryEngine?.totalMastery || 0) > 1000 ? "accelerating" : "building";
+    return `Mastery growth is ${trend}. The sovereign protects direction before intensity.`;
+  } catch {
+    return "The sovereign protects direction before intensity.";
+  }
+}
+
+// ─── V14.0 HONOR RATE CALCULATION ────────────────────────────
+function v140_calcHonorRate(sf) {
+  const all = [...(sf.constitution?.rules || []), ...(sf.constitution?.standards || []), ...(sf.constitution?.nonNegotiables || [])];
+  if (all.length === 0) return 100;
+  const honored = all.filter(r => r.honorCount > 0 || r.honorCount === undefined).length;
+  const violated = all.filter(r => (r.violateCount || 0) > 0).length;
+  if (honored + violated === 0) return 100;
+  const rate = Math.max(0, Math.round((honored / (honored + violated)) * 100));
+  return rate;
+}
+
+// ─── V14.0 CSS ─────────────────────────────────────────────────
+const CSS_V140 = `
+/* ══ ASCENSION OS V14.0 — SOVEREIGN FOUNDATION ARC ══ */
+
+/* ── KEYFRAMES ── */
+@keyframes v140-gold-pulse {
+  0%,100% { box-shadow:0 0 20px rgba(255,215,0,.2); }
+  50%     { box-shadow:0 0 40px rgba(255,215,0,.45); }
+}
+@keyframes v140-rank-in {
+  from { opacity:0; transform:scale(.85) translateY(20px); }
+  to   { opacity:1; transform:none; }
+}
+@keyframes v140-scan {
+  0%  { left:-60%; }
+  100%{ left:110%; }
+}
+@keyframes v140-glow-ring {
+  0%,100%{ opacity:.5; } 50%{ opacity:1; }
+}
+@keyframes v140-slide-in-right {
+  from { transform:translateX(100%); opacity:0; }
+  to   { transform:none; opacity:1; }
+}
+@keyframes v140-fade-in {
+  from{ opacity:0; transform:translateY(8px); }
+  to  { opacity:1; transform:none; }
+}
+@keyframes v140-rank-evo-in {
+  from{ opacity:0; transform:scale(.9); }
+  to  { opacity:1; transform:none; }
+}
+
+/* ── SOVEREIGN DASHBOARD CARD ── */
+.v140-sov-card {
+  background:linear-gradient(155deg,rgba(6,4,2,.97),rgba(14,10,2,.99));
+  border:1px solid rgba(255,215,0,.22); border-radius:var(--rad);
+  padding:15px 15px; position:relative; overflow:hidden;
+  animation:v140-gold-pulse 4s ease-in-out infinite;
+}
+.v140-sov-card::before {
+  content:''; position:absolute; top:0; left:0; right:0; height:1px;
+  background:linear-gradient(90deg,transparent,rgba(255,215,0,.7),transparent);
+}
+.v140-sov-scan {
+  position:absolute; top:0; left:-60%; width:50%; height:100%;
+  background:linear-gradient(90deg,transparent,rgba(255,215,0,.03),transparent);
+  animation:v140-scan 7s ease infinite; pointer-events:none;
+}
+.v140-sov-tag {
+  font-family:var(--fm); font-size:.34rem; letter-spacing:.3em;
+  color:rgba(255,215,0,.5); text-transform:uppercase; margin-bottom:9px;
+  display:flex; align-items:center; gap:6px;
+}
+.v140-sov-dot {
+  width:5px; height:5px; border-radius:50%;
+  background:rgba(255,215,0,.8); box-shadow:0 0 8px rgba(255,215,0,.5);
+  animation:syspulse 2s ease infinite;
+}
+.v140-sov-hero {
+  display:flex; align-items:center; gap:13px; margin-bottom:14px;
+  padding:12px 13px; background:rgba(0,0,0,.6); border-radius:12px;
+  border:1px solid rgba(255,215,0,.12);
+}
+.v140-sov-rank-icon { font-size:2.2rem; flex-shrink:0; line-height:1; }
+.v140-sov-rank-body { flex:1; }
+.v140-sov-rank-name {
+  font-family:var(--fh); font-size:1.1rem; font-weight:900;
+  letter-spacing:.18em; line-height:1.1; margin-bottom:2px;
+}
+.v140-sov-rank-sub {
+  font-family:var(--fm); font-size:.38rem; color:var(--dm);
+  letter-spacing:.12em; text-transform:uppercase; margin-bottom:6px;
+}
+.v140-sov-score-bar-wrap {
+  height:4px; background:rgba(255,255,255,.06); border-radius:2px; overflow:hidden;
+}
+.v140-sov-score-bar-fill {
+  height:100%; border-radius:2px; transition:width 1s ease;
+  background:linear-gradient(90deg,rgba(201,168,76,.7),rgba(255,215,0,.9));
+}
+.v140-sov-score-val {
+  font-family:var(--fm); font-size:.36rem; color:rgba(255,215,0,.5);
+  margin-top:4px; letter-spacing:.06em;
+}
+
+/* ── STATUS GRID ── */
+.v140-status-grid {
+  display:grid; grid-template-columns:1fr 1fr; gap:7px; margin-bottom:12px;
+}
+.v140-status-cell {
+  padding:9px 10px; border-radius:10px;
+  background:rgba(0,0,0,.5); border:1px solid rgba(255,255,255,.05);
+  display:flex; flex-direction:column; gap:3px;
+}
+.v140-status-label {
+  font-family:var(--fm); font-size:.32rem; letter-spacing:.12em;
+  color:var(--dm); text-transform:uppercase;
+}
+.v140-status-val {
+  font-family:var(--fh); font-size:.72rem; font-weight:900; line-height:1.1;
+}
+.v140-status-sub {
+  font-family:var(--fm); font-size:.34rem; color:rgba(255,255,255,.3); letter-spacing:.04em;
+}
+
+/* ── ORACLE LINE (SOVEREIGN) ── */
+.v140-oracle-line {
+  padding:11px 13px; border-radius:10px; margin-top:12px;
+  background:rgba(0,0,0,.55); border-left:2px solid rgba(255,215,0,.3);
+  font-family:var(--fb); font-size:.62rem; line-height:1.75;
+  color:rgba(240,220,160,.65); font-style:italic;
+}
+
+/* ── CONSTITUTION CARD ── */
+.v140-const-card {
+  background:linear-gradient(155deg,rgba(4,2,14,.96),rgba(8,4,20,.98));
+  border:1px solid rgba(180,85,255,.18); border-radius:var(--rad);
+  padding:14px 14px; position:relative; overflow:hidden;
+}
+.v140-const-card::before {
+  content:''; position:absolute; top:0; left:0; right:0; height:1px;
+  background:linear-gradient(90deg,transparent,rgba(180,85,255,.6),transparent);
+}
+.v140-const-tag {
+  font-family:var(--fm); font-size:.34rem; letter-spacing:.28em;
+  color:rgba(180,85,255,.5); text-transform:uppercase; margin-bottom:9px;
+  display:flex; align-items:center; gap:6px;
+}
+.v140-const-title {
+  font-family:var(--fh); font-size:.72rem; font-weight:900;
+  letter-spacing:.18em; color:var(--tx); margin-bottom:14px; text-transform:uppercase;
+}
+.v140-const-section-label {
+  font-family:var(--fm); font-size:.32rem; letter-spacing:.22em;
+  color:rgba(255,215,0,.45); text-transform:uppercase; margin-bottom:7px;
+  border-left:2px solid rgba(255,215,0,.2); padding-left:7px;
+}
+.v140-const-items { display:flex; flex-direction:column; gap:6px; margin-bottom:12px; }
+.v140-const-item {
+  display:flex; align-items:flex-start; gap:8px;
+  padding:8px 10px; border-radius:9px;
+  background:rgba(0,0,0,.4); border:1px solid rgba(255,255,255,.04);
+}
+.v140-const-item-text {
+  flex:1; font-family:var(--fb); font-size:.6rem; line-height:1.6; color:rgba(220,210,255,.8);
+}
+.v140-const-actions { display:flex; gap:5px; flex-shrink:0; }
+.v140-const-btn {
+  padding:4px 8px; border-radius:7px; font-family:var(--fm); font-size:.32rem;
+  font-weight:700; letter-spacing:.1em; cursor:pointer; border:1px solid;
+  background:transparent; transition:all .18s; -webkit-tap-highlight-color:transparent;
+  text-transform:uppercase;
+}
+.v140-const-btn-honor { color:rgba(0,255,136,.8); border-color:rgba(0,255,136,.3); }
+.v140-const-btn-honor:active { background:rgba(0,255,136,.1); }
+.v140-const-btn-violate { color:rgba(255,80,80,.8); border-color:rgba(255,80,80,.3); }
+.v140-const-btn-violate:active { background:rgba(255,80,80,.1); }
+.v140-const-btn-delete { color:rgba(255,255,255,.3); border-color:rgba(255,255,255,.1); }
+.v140-const-btn-delete:active { background:rgba(255,255,255,.05); }
+.v140-const-add-row {
+  display:flex; gap:7px; align-items:center; margin-top:8px;
+}
+.v140-const-input {
+  flex:1; background:rgba(0,0,0,.5); border:1px solid rgba(255,255,255,.08);
+  border-radius:9px; padding:8px 11px; font-family:var(--fb); font-size:.6rem;
+  color:var(--tx); outline:none; -webkit-appearance:none;
+}
+.v140-const-input:focus { border-color:rgba(180,85,255,.4); }
+.v140-const-add-btn {
+  padding:8px 13px; border-radius:9px; font-family:var(--fh); font-size:.36rem;
+  font-weight:700; letter-spacing:.1em; cursor:pointer;
+  background:rgba(180,85,255,.15); border:1px solid rgba(180,85,255,.35);
+  color:rgba(180,85,255,.9); text-transform:uppercase;
+  transition:all .18s; -webkit-tap-highlight-color:transparent;
+}
+.v140-const-add-btn:active { background:rgba(180,85,255,.25); }
+
+/* ── HONOR RATE BADGE ── */
+.v140-honor-badge {
+  display:inline-flex; align-items:center; gap:6px;
+  padding:5px 10px; border-radius:20px;
+  background:rgba(0,0,0,.4); border:1px solid rgba(255,215,0,.2);
+  font-family:var(--fh); font-size:.42rem; font-weight:700;
+  letter-spacing:.08em; color:rgba(255,215,0,.8);
+  margin-bottom:12px;
+}
+
+/* ── DIRECTIVES CARD ── */
+.v140-dir-card {
+  background:linear-gradient(155deg,rgba(2,6,18,.96),rgba(4,10,26,.98));
+  border:1px solid rgba(0,229,255,.15); border-radius:var(--rad);
+  padding:14px 14px;
+}
+.v140-dir-card::before {
+  content:''; position:absolute; top:0; left:0; right:0; height:1px;
+  background:linear-gradient(90deg,transparent,rgba(0,229,255,.5),transparent);
+}
+.v140-dir-title {
+  font-family:var(--fh); font-size:.72rem; font-weight:900;
+  letter-spacing:.18em; color:var(--tx); margin-bottom:12px; text-transform:uppercase;
+}
+.v140-dir-item {
+  padding:11px 12px; border-radius:10px; margin-bottom:8px;
+  background:rgba(0,0,0,.45); border:1px solid rgba(0,229,255,.1);
+  display:flex; align-items:flex-start; gap:9px;
+}
+.v140-dir-item-active { border-color:rgba(0,229,255,.2); }
+.v140-dir-domain {
+  font-family:var(--fm); font-size:.32rem; letter-spacing:.16em;
+  color:rgba(0,229,255,.55); text-transform:uppercase; margin-bottom:3px;
+}
+.v140-dir-text {
+  font-family:var(--fb); font-size:.62rem; line-height:1.6; color:rgba(200,230,255,.85);
+  margin-bottom:6px;
+}
+.v140-dir-reward {
+  font-family:var(--fm); font-size:.34rem; color:rgba(255,215,0,.5); letter-spacing:.06em;
+}
+.v140-dir-actions { display:flex; gap:5px; flex-direction:column; flex-shrink:0; }
+.v140-dir-btn {
+  padding:5px 9px; border-radius:7px; font-family:var(--fm); font-size:.32rem;
+  font-weight:700; letter-spacing:.1em; cursor:pointer; border:1px solid;
+  background:transparent; transition:all .18s; -webkit-tap-highlight-color:transparent;
+  text-transform:uppercase; white-space:nowrap;
+}
+.v140-dir-btn-accept { color:rgba(0,255,136,.8); border-color:rgba(0,255,136,.3); }
+.v140-dir-btn-accept:active { background:rgba(0,255,136,.1); }
+.v140-dir-btn-complete { color:rgba(255,215,0,.8); border-color:rgba(255,215,0,.3); }
+.v140-dir-btn-complete:active { background:rgba(255,215,0,.1); }
+.v140-dir-btn-dismiss { color:rgba(255,255,255,.3); border-color:rgba(255,255,255,.08); }
+.v140-dir-btn-dismiss:active { background:rgba(255,255,255,.05); }
+.v140-dir-empty {
+  font-family:var(--fm); font-size:.46rem; color:var(--dm);
+  text-align:center; padding:14px 0; font-style:italic;
+}
+
+/* ── LIFE DIRECTION PANEL ── */
+.v140-ld-card {
+  background:linear-gradient(155deg,rgba(2,8,18,.96),rgba(4,12,24,.98));
+  border:1px solid rgba(119,0,238,.18); border-radius:var(--rad); padding:14px 14px;
+}
+.v140-ld-title {
+  font-family:var(--fh); font-size:.72rem; font-weight:900;
+  letter-spacing:.18em; color:var(--tx); margin-bottom:12px; text-transform:uppercase;
+}
+.v140-ld-row {
+  display:flex; align-items:center; gap:10px; margin-bottom:8px;
+}
+.v140-ld-label {
+  font-family:var(--fm); font-size:.38rem; letter-spacing:.1em;
+  color:var(--dm); text-transform:uppercase; width:64px; flex-shrink:0;
+}
+.v140-ld-bar-wrap {
+  flex:1; height:4px; background:rgba(255,255,255,.06); border-radius:2px; overflow:hidden;
+}
+.v140-ld-bar-fill { height:100%; border-radius:2px; transition:width .8s ease; }
+.v140-ld-val {
+  font-family:var(--fh); font-size:.38rem; font-weight:700; width:30px; text-align:right;
+}
+.v140-ld-badge {
+  display:inline-block; padding:2px 8px; border-radius:6px;
+  font-family:var(--fm); font-size:.3rem; letter-spacing:.12em; text-transform:uppercase;
+  margin-left:6px; font-weight:700;
+}
+
+/* ── LEGACY ARCHIVE ── */
+.v140-arch-card {
+  background:linear-gradient(155deg,rgba(4,2,2,.97),rgba(10,4,4,.99));
+  border:1px solid rgba(255,100,50,.15); border-radius:var(--rad); padding:14px 14px;
+}
+.v140-arch-title {
+  font-family:var(--fh); font-size:.72rem; font-weight:900;
+  letter-spacing:.18em; color:var(--tx); margin-bottom:12px; text-transform:uppercase;
+}
+.v140-arch-item {
+  display:flex; align-items:flex-start; gap:9px;
+  padding:9px 11px; border-radius:9px; margin-bottom:7px;
+  background:rgba(0,0,0,.45); border:1px solid rgba(255,255,255,.04);
+}
+.v140-arch-type-badge {
+  padding:2px 7px; border-radius:5px; font-family:var(--fm); font-size:.28rem;
+  letter-spacing:.1em; text-transform:uppercase; font-weight:700; flex-shrink:0; margin-top:2px;
+}
+.v140-arch-body { flex:1; min-width:0; }
+.v140-arch-title-text {
+  font-family:var(--fh); font-size:.5rem; font-weight:700; letter-spacing:.1em;
+  color:var(--tx); margin-bottom:2px;
+}
+.v140-arch-desc {
+  font-family:var(--fb); font-size:.54rem; color:rgba(200,190,210,.6); line-height:1.6;
+}
+.v140-arch-date {
+  font-family:var(--fm); font-size:.32rem; color:rgba(255,255,255,.2); margin-top:3px;
+}
+.v140-arch-add-row {
+  display:flex; gap:7px; align-items:center; margin-top:10px;
+}
+.v140-arch-input {
+  flex:1; background:rgba(0,0,0,.5); border:1px solid rgba(255,255,255,.08);
+  border-radius:9px; padding:8px 11px; font-family:var(--fb); font-size:.6rem;
+  color:var(--tx); outline:none; -webkit-appearance:none;
+}
+.v140-arch-input:focus { border-color:rgba(255,100,50,.4); }
+.v140-arch-add-btn {
+  padding:8px 13px; border-radius:9px; font-family:var(--fh); font-size:.36rem;
+  font-weight:700; letter-spacing:.1em; cursor:pointer;
+  background:rgba(255,100,50,.15); border:1px solid rgba(255,100,50,.3);
+  color:rgba(255,140,80,.9); text-transform:uppercase;
+  transition:all .18s; -webkit-tap-highlight-color:transparent;
+}
+.v140-arch-add-btn:active { background:rgba(255,100,50,.25); }
+.v140-arch-empty {
+  font-family:var(--fm); font-size:.46rem; color:var(--dm);
+  text-align:center; padding:14px 0; font-style:italic;
+}
+
+/* ── WANTED BOARD ── */
+.v140-wanted-card {
+  background:linear-gradient(155deg,rgba(10,8,2,.97),rgba(18,14,2,.99));
+  border:1px solid rgba(255,215,0,.2); border-radius:var(--rad); padding:14px 14px;
+}
+.v140-wanted-header {
+  font-family:var(--fh); font-size:.72rem; font-weight:900;
+  letter-spacing:.22em; color:rgba(255,215,0,.9); margin-bottom:12px;
+  text-transform:uppercase; display:flex; align-items:center; gap:8px;
+}
+.v140-wanted-item {
+  padding:11px 12px; border-radius:10px; margin-bottom:8px;
+  background:rgba(0,0,0,.5); border:1px solid rgba(255,215,0,.08);
+  display:flex; align-items:center; gap:10px;
+}
+.v140-wanted-icon { font-size:1.4rem; flex-shrink:0; line-height:1; }
+.v140-wanted-body { flex:1; min-width:0; }
+.v140-wanted-label {
+  font-family:var(--fh); font-size:.58rem; font-weight:700; letter-spacing:.12em;
+  color:var(--tx); margin-bottom:4px;
+}
+.v140-wanted-bar-wrap {
+  height:3px; background:rgba(255,255,255,.06); border-radius:2px; overflow:hidden; margin-bottom:3px;
+}
+.v140-wanted-bar-fill {
+  height:100%; border-radius:2px; transition:width .8s ease;
+  background:linear-gradient(90deg,rgba(255,215,0,.5),rgba(255,215,0,.9));
+}
+.v140-wanted-pct {
+  font-family:var(--fm); font-size:.34rem; color:rgba(255,215,0,.6); letter-spacing:.06em;
+}
+.v140-wanted-controls { display:flex; gap:5px; flex-shrink:0; }
+.v140-wanted-ctrl-btn {
+  width:26px; height:26px; border-radius:7px; display:flex; align-items:center; justify-content:center;
+  font-size:.8rem; cursor:pointer; border:1px solid rgba(255,255,255,.1);
+  background:rgba(255,255,255,.03); color:rgba(255,255,255,.5);
+  -webkit-tap-highlight-color:transparent; transition:all .18s;
+}
+.v140-wanted-ctrl-btn:active { background:rgba(255,255,255,.1); }
+.v140-wanted-add-row {
+  display:flex; gap:7px; margin-top:10px; flex-wrap:wrap;
+}
+.v140-wanted-input {
+  flex:1; min-width:0; background:rgba(0,0,0,.5); border:1px solid rgba(255,255,255,.08);
+  border-radius:9px; padding:8px 11px; font-family:var(--fb); font-size:.6rem;
+  color:var(--tx); outline:none; -webkit-appearance:none;
+}
+.v140-wanted-input:focus { border-color:rgba(255,215,0,.4); }
+.v140-wanted-add-btn {
+  padding:8px 13px; border-radius:9px; font-family:var(--fh); font-size:.36rem;
+  font-weight:700; letter-spacing:.1em; cursor:pointer;
+  background:rgba(255,215,0,.12); border:1px solid rgba(255,215,0,.3);
+  color:rgba(255,215,0,.9); text-transform:uppercase;
+  transition:all .18s; -webkit-tap-highlight-color:transparent;
+}
+.v140-wanted-add-btn:active { background:rgba(255,215,0,.22); }
+
+/* ── RANK EVOLUTION OVERLAY ── */
+.v140-rank-evo-overlay {
+  position:fixed; inset:0; z-index:900; display:flex; align-items:center; justify-content:center;
+  background:rgba(0,0,0,.85); pointer-events:none;
+  animation:v140-fade-in .35s ease both;
+}
+.v140-rank-evo-inner {
+  padding:32px 28px; border-radius:20px; text-align:center; max-width:340px; width:90%;
+  background:linear-gradient(160deg,rgba(8,6,2,.98),rgba(20,16,2,.99));
+  border:1px solid rgba(255,215,0,.45);
+  box-shadow:0 0 60px rgba(255,215,0,.25);
+  animation:v140-rank-evo-in .5s cubic-bezier(.16,1,.3,1) both;
+}
+.v140-rank-evo-label {
+  font-family:var(--fm); font-size:.34rem; letter-spacing:.36em;
+  color:rgba(255,215,0,.6); text-transform:uppercase; margin-bottom:10px;
+}
+.v140-rank-evo-icon { font-size:3.5rem; line-height:1; margin-bottom:10px; }
+.v140-rank-evo-transition {
+  font-family:var(--fh); font-size:1.1rem; font-weight:900;
+  letter-spacing:.14em; color:rgba(255,215,0,.95);
+  text-shadow:0 0 30px rgba(255,215,0,.5); margin-bottom:6px;
+}
+.v140-rank-evo-subtitle {
+  font-family:var(--fb); font-size:.62rem; color:rgba(200,180,100,.6); line-height:1.6;
+}
+`;
+
+function injectCSS_V140() {
+  if (document.getElementById("asc-v140-css")) return;
+  const s = document.createElement("style");
+  s.id = "asc-v140-css";
+  s.textContent = CSS_V140;
+  document.head.appendChild(s);
+}
+
+// ─── V14.0 SOVEREIGN ENGINE (observer) ────────────────────────
+function V140SovereignEngine({ state, upd }) {
+  const prevRankRef = useRef(null);
+
+  useEffect(() => {
+    injectCSS_V140();
+  }, []);
+
+  useEffect(() => {
+    const sf = state.sovereignFoundation || INIT_V140.sovereignFoundation;
+    const newScore = v140_calcIdentityScore(state);
+    const newRankObj = v140_getSovereignRank(newScore);
+    const honorRate = v140_calcHonorRate(sf);
+
+    // Generate directives if needed
+    const updatedDirectives = v140_generateDirectives({ ...state, sovereignFoundation: sf });
+
+    const hasChanged = newScore !== (sf.identityScore || 0)
+      || newRankObj.rank !== (sf.sovereignRank || "Civilian")
+      || honorRate !== (sf.honorRate ?? 100)
+      || updatedDirectives.length !== (sf.directives || []).length;
+
+    if (hasChanged) {
+      upd({
+        sovereignFoundation: {
+          ...sf,
+          identityScore: newScore,
+          sovereignRank: newRankObj.rank,
+          honorRate,
+          directives: updatedDirectives,
+        }
+      });
+
+      // Rank evolution detection
+      if (prevRankRef.current && prevRankRef.current !== newRankObj.rank) {
+        // Add to legacy archive
+        const archEntry = {
+          id: `arch_${Date.now()}`,
+          type: "MASTERY",
+          title: `RANK EVOLUTION: ${newRankObj.rank.toUpperCase()}`,
+          description: `Evolved from ${prevRankRef.current} to ${newRankObj.rank}.`,
+          ts: Date.now(),
+          date: new Date().toISOString().slice(0, 10),
+        };
+        const updatedArchive = [...(sf.legacyArchive || []), archEntry].slice(-100);
+        // Record timeline event
+        let it = state.identityTimeline || {};
+        try { it = v133_recordEntry(it, "mastery", `SOVEREIGN EVOLUTION: ${newRankObj.rank}`, `Identity rank evolved to ${newRankObj.rank}.`, "HIGH"); } catch {}
+        upd({
+          sovereignFoundation: {
+            ...sf,
+            identityScore: newScore,
+            sovereignRank: newRankObj.rank,
+            honorRate,
+            directives: updatedDirectives,
+            legacyArchive: updatedArchive,
+          },
+          identityTimeline: it,
+        });
+        // Sound and haptic
+        try {
+          const se = state.soundEngine;
+          if (se?.enabled && se?.audioUnlocked) {
+            setTimeout(() => { try { playLevelUp(se.masterVolume || 0.6); } catch {} }, 300);
+          }
+        } catch {}
+        if (navigator.vibrate) navigator.vibrate([100, 80, 200, 80, 400]);
+      }
+      prevRankRef.current = newRankObj.rank;
+    } else {
+      if (!prevRankRef.current) prevRankRef.current = sf.sovereignRank || "Civilian";
+    }
+  }, [
+    state.executionEngine?.executionScore,
+    state.masteryEngine?.totalMastery,
+    state.achievementSystem?.achievementPoints,
+    state.physiqueAscension?.recoveryScore,
+    state.cxp,
+    state.sovereignFoundation?.honorRate,
+    state.sovereignFoundation?.constitution,
+  ]); // eslint-disable-line
+
+  return null;
+}
+
+// ─── V14.0 RANK EVOLUTION OVERLAY ──────────────────────────────
+function V140RankEvolutionOverlay({ evolution, onDone }) {
+  useEffect(() => {
+    const t = setTimeout(onDone, 5000);
+    return () => clearTimeout(t);
+  }, []); // eslint-disable-line
+
+  if (!evolution) return null;
+  const { oldRank, newRank } = evolution;
+  const rankObj = v140_getSovereignRank(SOVEREIGN_RANKS.find(r => r.rank === newRank)?.min || 0);
+
+  return (
+    <div className="v140-rank-evo-overlay">
+      <div className="v140-rank-evo-inner" style={{ borderColor: rankObj.color + "88", boxShadow: `0 0 60px ${rankObj.glow}` }}>
+        <div className="v140-rank-evo-label">SOVEREIGN EVOLUTION</div>
+        <div className="v140-rank-evo-icon" style={{ textShadow: `0 0 30px ${rankObj.glow}` }}>{rankObj.icon}</div>
+        <div className="v140-rank-evo-transition" style={{ color: rankObj.color }}>
+          {oldRank} → {newRank}
+        </div>
+        <div className="v140-rank-evo-subtitle">
+          Identity recognized. The system has updated your standing.
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── V14.0 SOVEREIGN DASHBOARD CARD ───────────────────────────
+function V140SovereignDashboard({ state, upd }) {
+  useEffect(() => { injectCSS_V140(); }, []);
+
+  const sf = state.sovereignFoundation || INIT_V140.sovereignFoundation;
+  const score = sf.identityScore || 0;
+  const rankObj = v140_getSovereignRank(score);
+  const oracleMsg = v140_getSovereignOracleMsg(state);
+  const domains = v140_getDomainScores(state);
+  const weakest = Object.entries(domains).sort((a, b) => a[1] - b[1])[0];
+  const strongest = Object.entries(domains).sort((a, b) => b[1] - a[1])[0];
+  const execTier = (() => { try { return state.executionEngine?.executionScore >= 50 ? "ACTIVE" : "DORMANT"; } catch { return "—"; } })();
+  const recovTier = (() => { const r = state.physiqueAscension?.recoveryScore || 100; return r >= 80 ? "OPTIMAL" : r >= 50 ? "STABLE" : "LOW"; })();
+  const activeDirective = (sf.directives || []).find(d => d.status === "active");
+  const honorRate = sf.honorRate ?? 100;
+
+  const nextRankObj = SOVEREIGN_RANKS.find(r => r.min > score) || null;
+
+  return (
+    <div className="v140-sov-card">
+      <div className="v140-sov-scan" aria-hidden="true" />
+      <div className="v140-sov-tag">
+        <div className="v140-sov-dot" />
+        SOVEREIGN OS · V14.0
+      </div>
+
+      {/* Hero rank block */}
+      <div className="v140-sov-hero">
+        <div className="v140-sov-rank-icon" style={{ textShadow: `0 0 20px ${rankObj.glow}` }}>
+          {rankObj.icon}
+        </div>
+        <div className="v140-sov-rank-body">
+          <div className="v140-sov-rank-name" style={{ color: rankObj.color }}>
+            {rankObj.rank.toUpperCase()}
+          </div>
+          <div className="v140-sov-rank-sub">IDENTITY RANK</div>
+          <div className="v140-sov-score-bar-wrap">
+            <div className="v140-sov-score-bar-fill" style={{ width: `${score}%` }} />
+          </div>
+          <div className="v140-sov-score-val">
+            IDENTITY SCORE {score}/100
+            {nextRankObj && ` · NEXT: ${nextRankObj.rank} at ${nextRankObj.min}`}
+          </div>
+        </div>
+      </div>
+
+      {/* Status grid */}
+      <div className="v140-status-grid">
+        <div className="v140-status-cell">
+          <div className="v140-status-label">DIRECTIVE</div>
+          <div className="v140-status-val" style={{ fontSize: ".52rem", color: "rgba(0,229,255,.9)" }}>
+            {activeDirective ? activeDirective.domain : "NONE"}
+          </div>
+          <div className="v140-status-sub">
+            {activeDirective ? activeDirective.text.slice(0, 28) + "…" : "—"}
+          </div>
+        </div>
+        <div className="v140-status-cell">
+          <div className="v140-status-label">HONOR RATE</div>
+          <div className="v140-status-val" style={{ color: honorRate >= 70 ? "rgba(0,255,136,.9)" : honorRate >= 40 ? "rgba(255,215,0,.9)" : "rgba(255,80,80,.9)" }}>
+            {honorRate}%
+          </div>
+          <div className="v140-status-sub">Constitution</div>
+        </div>
+        <div className="v140-status-cell">
+          <div className="v140-status-label">WEAKEST</div>
+          <div className="v140-status-val" style={{ fontSize: ".56rem", color: "rgba(255,100,80,.9)" }}>
+            {weakest[0]}
+          </div>
+          <div className="v140-status-sub">{weakest[1]}/100</div>
+        </div>
+        <div className="v140-status-cell">
+          <div className="v140-status-label">STRONGEST</div>
+          <div className="v140-status-val" style={{ fontSize: ".56rem", color: "rgba(0,255,136,.9)" }}>
+            {strongest[0]}
+          </div>
+          <div className="v140-status-sub">{strongest[1]}/100</div>
+        </div>
+        <div className="v140-status-cell">
+          <div className="v140-status-label">EXECUTION</div>
+          <div className="v140-status-val" style={{ fontSize: ".62rem", color: execTier === "ACTIVE" ? "rgba(0,229,255,.9)" : "rgba(120,120,160,.8)" }}>
+            {execTier}
+          </div>
+          <div className="v140-status-sub">{state.executionEngine?.executionScore || 0}/100</div>
+        </div>
+        <div className="v140-status-cell">
+          <div className="v140-status-label">RECOVERY</div>
+          <div className="v140-status-val" style={{ fontSize: ".62rem", color: recovTier === "OPTIMAL" ? "rgba(0,255,136,.9)" : recovTier === "STABLE" ? "rgba(255,215,0,.9)" : "rgba(255,80,80,.9)" }}>
+            {recovTier}
+          </div>
+          <div className="v140-status-sub">{state.physiqueAscension?.recoveryScore || 100}/100</div>
+        </div>
+      </div>
+
+      {/* Oracle line */}
+      <div className="v140-oracle-line">"{oracleMsg}"</div>
+    </div>
+  );
+}
+
+// ─── V14.0 CONSTITUTION CARD ───────────────────────────────────
+function V140ConstitutionCard({ state, upd }) {
+  useEffect(() => { injectCSS_V140(); }, []);
+  const [newText, setNewText] = useState("");
+  const [activeSection, setActiveSection] = useState("rules");
+
+  const sf = state.sovereignFoundation || INIT_V140.sovereignFoundation;
+  const constitution = sf.constitution || { rules: [], standards: [], nonNegotiables: [] };
+
+  const sectionKey = activeSection;
+  const items = constitution[sectionKey] || [];
+
+  function addItem() {
+    const text = newText.trim();
+    if (!text) return;
+    const item = { id: `c_${Date.now()}`, text, honorCount: 0, violateCount: 0, addedAt: new Date().toISOString().slice(0, 10) };
+    const updated = {
+      ...constitution,
+      [sectionKey]: [...items, item],
+    };
+    let it = state.identityTimeline || {};
+    try { it = v133_recordEntry(it, "discipline", `CONSTITUTION UPDATED`, `Added to ${sectionKey}: ${text}`, "MEDIUM"); } catch {}
+    upd({ sovereignFoundation: { ...sf, constitution: updated }, identityTimeline: it });
+    setNewText("");
+  }
+
+  function honor(id) {
+    const updated = {
+      ...constitution,
+      [sectionKey]: items.map(i => i.id === id ? { ...i, honorCount: (i.honorCount || 0) + 1 } : i),
+    };
+    // Recalculate honor rate
+    const allItems = [...(updated.rules || []), ...(updated.standards || []), ...(updated.nonNegotiables || [])];
+    const honored = allItems.filter(r => (r.honorCount || 0) > 0).length;
+    const violated = allItems.filter(r => (r.violateCount || 0) > 0).length;
+    const honorRate = honored + violated > 0 ? Math.max(0, Math.round((honored / (honored + violated)) * 100)) : 100;
+    // Timeline
+    let it = state.identityTimeline || {};
+    try { it = v133_recordEntry(it, "discipline", "CONSTITUTION HONORED", items.find(i => i.id === id)?.text || "", "LOW"); } catch {}
+    upd({ sovereignFoundation: { ...sf, constitution: updated, honorRate }, identityTimeline: it });
+  }
+
+  function violate(id) {
+    const updated = {
+      ...constitution,
+      [sectionKey]: items.map(i => i.id === id ? { ...i, violateCount: (i.violateCount || 0) + 1 } : i),
+    };
+    const allItems = [...(updated.rules || []), ...(updated.standards || []), ...(updated.nonNegotiables || [])];
+    const honored = allItems.filter(r => (r.honorCount || 0) > 0).length;
+    const violated = allItems.filter(r => (r.violateCount || 0) > 0).length;
+    const honorRate = honored + violated > 0 ? Math.max(0, Math.round((honored / (honored + violated)) * 100)) : 100;
+    let it = state.identityTimeline || {};
+    try { it = v133_recordEntry(it, "discipline", "CONSTITUTION VIOLATED", items.find(i => i.id === id)?.text || "", "HIGH"); } catch {}
+    upd({ sovereignFoundation: { ...sf, constitution: updated, honorRate }, identityTimeline: it });
+  }
+
+  function deleteItem(id) {
+    const updated = { ...constitution, [sectionKey]: items.filter(i => i.id !== id) };
+    upd({ sovereignFoundation: { ...sf, constitution: updated } });
+  }
+
+  const SECTIONS = [
+    { key: "rules",          label: "Rules"          },
+    { key: "standards",      label: "Standards"      },
+    { key: "nonNegotiables", label: "Non-Negotiables" },
+  ];
+
+  return (
+    <div className="v140-const-card">
+      <div className="v140-const-tag">
+        <div className="v140-sov-dot" />
+        SOVEREIGN CONSTITUTION
+      </div>
+      <div className="v140-const-title">CONSTITUTION</div>
+
+      {/* Honor Rate Badge */}
+      <div className="v140-honor-badge">
+        ⚖ HONOR RATE: {sf.honorRate ?? 100}%
+      </div>
+
+      {/* Section tabs */}
+      <div className="v138-tabs" style={{ marginBottom: 10 }}>
+        {SECTIONS.map(s => (
+          <button key={s.key}
+            className={"v138-tab" + (activeSection === s.key ? " active" : "")}
+            onClick={() => setActiveSection(s.key)}>
+            {s.label}
+          </button>
+        ))}
+      </div>
+
+      {/* Items */}
+      <div className="v140-const-items">
+        {items.length === 0 && (
+          <div style={{ fontFamily: "var(--fm)", fontSize: ".46rem", color: "var(--dm)", padding: "10px 0", textAlign: "center", fontStyle: "italic" }}>
+            No {activeSection} defined. Add your first one.
+          </div>
+        )}
+        {items.map(item => (
+          <div key={item.id} className="v140-const-item">
+            <div className="v140-const-item-text">{item.text}</div>
+            <div style={{ fontFamily: "var(--fm)", fontSize: ".3rem", color: "var(--dm)", flexShrink: 0, marginRight: 6, textAlign: "center" }}>
+              <div style={{ color: "rgba(0,255,136,.6)" }}>✓{item.honorCount || 0}</div>
+              <div style={{ color: "rgba(255,80,80,.6)" }}>✗{item.violateCount || 0}</div>
+            </div>
+            <div className="v140-const-actions">
+              <button className="v140-const-btn v140-const-btn-honor" onClick={() => honor(item.id)}>✓</button>
+              <button className="v140-const-btn v140-const-btn-violate" onClick={() => violate(item.id)}>✗</button>
+              <button className="v140-const-btn v140-const-btn-delete" onClick={() => deleteItem(item.id)}>×</button>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* Add new */}
+      <div className="v140-const-add-row">
+        <input
+          className="v140-const-input"
+          placeholder={`Add to ${activeSection}…`}
+          value={newText}
+          onChange={e => setNewText(e.target.value)}
+          onKeyDown={e => e.key === "Enter" && addItem()}
+          maxLength={120}
+        />
+        <button className="v140-const-add-btn" onClick={addItem}>Add</button>
+      </div>
+    </div>
+  );
+}
+
+// ─── V14.0 DIRECTIVES CARD ─────────────────────────────────────
+function V140DirectivesCard({ state, upd }) {
+  useEffect(() => { injectCSS_V140(); }, []);
+  const sf = state.sovereignFoundation || INIT_V140.sovereignFoundation;
+  const directives = (sf.directives || []).filter(d => d.status !== "dismissed");
+
+  function acceptDirective(id) {
+    const updated = (sf.directives || []).map(d => d.id === id ? { ...d, status: "accepted" } : d);
+    upd({ sovereignFoundation: { ...sf, directives: updated } });
+  }
+
+  function completeDirective(id) {
+    const dir = directives.find(d => d.id === id);
+    if (!dir) return;
+    const updated = (sf.directives || []).map(d => d.id === id ? { ...d, status: "completed" } : d);
+    // XP reward
+    const newXp = (state.xp || 0) + (dir.xp || 10);
+    // Archive entry
+    const archEntry = {
+      id: `arch_${Date.now()}`,
+      type: "DISCIPLINE",
+      title: `DIRECTIVE COMPLETED: ${dir.domain}`,
+      description: dir.text,
+      ts: Date.now(),
+      date: new Date().toISOString().slice(0, 10),
+    };
+    const updatedArchive = [...(sf.legacyArchive || []), archEntry].slice(-100);
+    // Mastery XP
+    const me = state.masteryEngine || {};
+    const domKey = dir.domain === "Mind" ? "focus" : dir.domain === "Body" ? "fitness" : dir.domain === "Money" ? "finance" : dir.domain === "Learning" ? "knowledge" : "discipline";
+    const updatedDomains = { ...(me.domains || {}), [domKey]: ((me.domains || {})[domKey] || 0) + (dir.masteryXP || 5) };
+    let it = state.identityTimeline || {};
+    try { it = v133_recordEntry(it, "mastery", "DIRECTIVE COMPLETED", dir.text, "MEDIUM"); } catch {}
+    upd({
+      sovereignFoundation: { ...sf, directives: updated, legacyArchive: updatedArchive },
+      xp: newXp,
+      masteryEngine: { ...me, domains: updatedDomains },
+      identityTimeline: it,
+    });
+  }
+
+  function dismissDirective(id) {
+    const updated = (sf.directives || []).map(d => d.id === id ? { ...d, status: "dismissed" } : d);
+    upd({ sovereignFoundation: { ...sf, directives: updated } });
+  }
+
+  const activeDirectives = directives.filter(d => d.status === "active" || d.status === "accepted");
+
+  return (
+    <div className="v140-dir-card" style={{ position: "relative" }}>
+      <div className="v140-const-tag" style={{ color: "rgba(0,229,255,.5)" }}>
+        <div style={{ width: 5, height: 5, borderRadius: "50%", background: "rgba(0,229,255,.8)", boxShadow: "0 0 8px rgba(0,229,255,.5)", animation: "syspulse 2s ease infinite" }} />
+        STRATEGIC DIRECTIVES
+      </div>
+      <div className="v140-dir-title">DIRECTIVES</div>
+      {activeDirectives.length === 0 ? (
+        <div className="v140-dir-empty">All directives completed. New ones will be generated.</div>
+      ) : (
+        activeDirectives.map(dir => (
+          <div key={dir.id} className={"v140-dir-item" + (dir.status === "accepted" ? " v140-dir-item-active" : "")}>
+            <div style={{ flex: 1 }}>
+              <div className="v140-dir-domain">{dir.domain}</div>
+              <div className="v140-dir-text">{dir.text}</div>
+              <div className="v140-dir-reward">+{dir.xp} XP · +{dir.masteryXP} Mastery XP</div>
+            </div>
+            <div className="v140-dir-actions">
+              {dir.status === "active" && (
+                <button className="v140-dir-btn v140-dir-btn-accept" onClick={() => acceptDirective(dir.id)}>Accept</button>
+              )}
+              {dir.status === "accepted" && (
+                <button className="v140-dir-btn v140-dir-btn-complete" onClick={() => completeDirective(dir.id)}>Done</button>
+              )}
+              <button className="v140-dir-btn v140-dir-btn-dismiss" onClick={() => dismissDirective(dir.id)}>✕</button>
+            </div>
+          </div>
+        ))
+      )}
+    </div>
+  );
+}
+
+// ─── V14.0 LIFE DIRECTION PANEL ────────────────────────────────
+function V140LifeDirectionPanel({ state }) {
+  useEffect(() => { injectCSS_V140(); }, []);
+
+  const domains = v140_getDomainScores(state);
+  const entries = Object.entries(domains);
+  const weakest = [...entries].sort((a, b) => a[1] - b[1])[0];
+  const strongest = [...entries].sort((a, b) => b[1] - a[1])[0];
+
+  const domainColors = {
+    Mind:     "#bb55ff",
+    Body:     "#00ff88",
+    Money:    "#ffd700",
+    Learning: "#00e5ff",
+    Projects: "#ff6644",
+  };
+
+  const oracleMsg = v140_getSovereignOracleMsg(state);
+
+  return (
+    <div className="v140-ld-card">
+      <div className="v140-const-tag" style={{ color: "rgba(119,0,238,.6)" }}>
+        <div style={{ width: 5, height: 5, borderRadius: "50%", background: "rgba(119,0,238,.8)", animation: "syspulse 2s ease infinite" }} />
+        LIFE DIRECTION
+      </div>
+      <div className="v140-ld-title">CURRENT TRAJECTORY</div>
+
+      {entries.map(([name, val]) => {
+        const isWeakest = name === weakest[0];
+        const isStrongest = name === strongest[0];
+        const color = domainColors[name] || "#bb55ff";
+        return (
+          <div key={name} className="v140-ld-row">
+            <div className="v140-ld-label">{name}</div>
+            <div className="v140-ld-bar-wrap">
+              <div className="v140-ld-bar-fill" style={{ width: `${val}%`, background: color + "bb" }} />
+            </div>
+            <div className="v140-ld-val" style={{ color }}>{val}</div>
+            {isWeakest && <span className="v140-ld-badge" style={{ background: "rgba(255,80,80,.12)", color: "rgba(255,80,80,.8)", border: "1px solid rgba(255,80,80,.2)" }}>Weakest</span>}
+            {isStrongest && <span className="v140-ld-badge" style={{ background: "rgba(0,255,136,.1)", color: "rgba(0,255,136,.8)", border: "1px solid rgba(0,255,136,.2)" }}>Strongest</span>}
+          </div>
+        );
+      })}
+
+      <div className="v140-oracle-line" style={{ marginTop: 10 }}>"{oracleMsg}"</div>
+    </div>
+  );
+}
+
+// ─── V14.0 LEGACY ARCHIVE CARD ─────────────────────────────────
+function V140LegacyArchiveCard({ state, upd }) {
+  useEffect(() => { injectCSS_V140(); }, []);
+  const [newTitle, setNewTitle] = useState("");
+  const [newDesc, setNewDesc] = useState("");
+  const [activeType, setActiveType] = useState("LIFE_EVENT");
+
+  const sf = state.sovereignFoundation || INIT_V140.sovereignFoundation;
+  const archive = [...(sf.legacyArchive || [])].reverse().slice(0, 20);
+
+  const TYPES = [
+    { key: "VICTORY",      color: "#ffd700", bg: "rgba(255,215,0,.15)"  },
+    { key: "FAILURE",      color: "#ff4455", bg: "rgba(255,68,85,.12)"  },
+    { key: "DISCIPLINE",   color: "#bb55ff", bg: "rgba(187,85,255,.12)" },
+    { key: "MASTERY",      color: "#00e5ff", bg: "rgba(0,229,255,.12)"  },
+    { key: "TURNING_POINT",color: "#ff8844", bg: "rgba(255,136,68,.12)" },
+    { key: "LIFE_EVENT",   color: "#00ff88", bg: "rgba(0,255,136,.1)"   },
+  ];
+
+  function getTypeStyle(type) {
+    return TYPES.find(t => t.key === type) || TYPES[5];
+  }
+
+  function addEntry() {
+    const title = newTitle.trim();
+    if (!title) return;
+    const entry = {
+      id: `arch_${Date.now()}`,
+      type: activeType,
+      title: title.toUpperCase(),
+      description: newDesc.trim(),
+      ts: Date.now(),
+      date: new Date().toISOString().slice(0, 10),
+    };
+    const updatedArchive = [...(sf.legacyArchive || []), entry].slice(-100);
+    let it = state.identityTimeline || {};
+    try { it = v133_recordEntry(it, "mastery", `LEGACY: ${entry.title}`, entry.description || "", "MEDIUM"); } catch {}
+    upd({ sovereignFoundation: { ...sf, legacyArchive: updatedArchive }, identityTimeline: it });
+    setNewTitle("");
+    setNewDesc("");
+  }
+
+  return (
+    <div className="v140-arch-card">
+      <div className="v140-const-tag" style={{ color: "rgba(255,100,50,.5)" }}>
+        <div style={{ width: 5, height: 5, borderRadius: "50%", background: "rgba(255,100,50,.8)", animation: "syspulse 2s ease infinite" }} />
+        LEGACY ARCHIVE
+      </div>
+      <div className="v140-arch-title">LEGACY ARCHIVE</div>
+
+      {/* Type selector */}
+      <div className="v138-tabs" style={{ marginBottom: 10, flexWrap: "wrap" }}>
+        {TYPES.map(t => (
+          <button key={t.key}
+            className={"v138-tab" + (activeType === t.key ? " active" : "")}
+            onClick={() => setActiveType(t.key)}
+            style={{ fontSize: ".32rem" }}>
+            {t.key.replace("_", " ")}
+          </button>
+        ))}
+      </div>
+
+      {/* Archive entries */}
+      {archive.length === 0 && <div className="v140-arch-empty">No legacy events recorded. Begin writing your history.</div>}
+      {archive.map(entry => {
+        const ts = getTypeStyle(entry.type);
+        return (
+          <div key={entry.id} className="v140-arch-item">
+            <div className="v140-arch-type-badge" style={{ color: ts.color, background: ts.bg, border: `1px solid ${ts.color}44` }}>
+              {(entry.type || "EVENT").replace("_", " ")}
+            </div>
+            <div className="v140-arch-body">
+              <div className="v140-arch-title-text" style={{ color: ts.color }}>{entry.title}</div>
+              {entry.description && <div className="v140-arch-desc">{entry.description}</div>}
+              <div className="v140-arch-date">{entry.date || new Date(entry.ts).toISOString().slice(0, 10)}</div>
+            </div>
+          </div>
+        );
+      })}
+
+      {/* Add entry */}
+      <div className="v140-arch-add-row" style={{ flexDirection: "column", gap: 6 }}>
+        <input
+          className="v140-arch-input"
+          placeholder="Event title…"
+          value={newTitle}
+          onChange={e => setNewTitle(e.target.value)}
+          maxLength={80}
+        />
+        <div style={{ display: "flex", gap: 7 }}>
+          <input
+            className="v140-arch-input"
+            placeholder="Description (optional)…"
+            value={newDesc}
+            onChange={e => setNewDesc(e.target.value)}
+            maxLength={200}
+          />
+          <button className="v140-arch-add-btn" onClick={addEntry}>Log</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── V14.0 WANTED BOARD ────────────────────────────────────────
+function V140WantedBoard({ state, upd }) {
+  useEffect(() => { injectCSS_V140(); }, []);
+  const [showAdd, setShowAdd] = useState(false);
+  const [newLabel, setNewLabel] = useState("");
+  const [newTarget, setNewTarget] = useState("");
+  const [newIcon, setNewIcon] = useState("🎯");
+
+  const sf = state.sovereignFoundation || INIT_V140.sovereignFoundation;
+  const goals = sf.wantedGoals || [...INIT_V140.sovereignFoundation.wantedGoals];
+
+  function updateProgress(id, delta) {
+    const updated = goals.map(g => {
+      if (g.id !== id) return g;
+      const newCurrent = Math.max(0, Math.min(g.target, (g.current || 0) + delta));
+      return { ...g, current: newCurrent };
+    });
+    upd({ sovereignFoundation: { ...sf, wantedGoals: updated } });
+  }
+
+  function deleteGoal(id) {
+    upd({ sovereignFoundation: { ...sf, wantedGoals: goals.filter(g => g.id !== id) } });
+  }
+
+  function addGoal() {
+    const label = newLabel.trim();
+    const target = parseFloat(newTarget) || 1;
+    if (!label) return;
+    const goal = {
+      id: `wg_${Date.now()}`,
+      label: label.toUpperCase(),
+      target,
+      current: 0,
+      unit: "",
+      icon: newIcon || "🎯",
+      category: "custom",
+    };
+    upd({ sovereignFoundation: { ...sf, wantedGoals: [...goals, goal] } });
+    setNewLabel(""); setNewTarget(""); setNewIcon("🎯"); setShowAdd(false);
+  }
+
+  return (
+    <div className="v140-wanted-card">
+      <div className="v140-wanted-header">
+        🎯 WANTED
+        <button
+          onClick={() => setShowAdd(v => !v)}
+          style={{ marginLeft: "auto", fontSize: ".38rem", padding: "4px 10px", borderRadius: 8, fontFamily: "var(--fm)", fontWeight: 700, letterSpacing: ".1em", cursor: "pointer", background: "rgba(255,215,0,.1)", border: "1px solid rgba(255,215,0,.3)", color: "rgba(255,215,0,.8)" }}>
+          {showAdd ? "CANCEL" : "+ ADD"}
+        </button>
+      </div>
+
+      {goals.map(goal => {
+        const pct = goal.target > 0 ? Math.min(100, Math.round((goal.current / goal.target) * 100)) : 0;
+        return (
+          <div key={goal.id} className="v140-wanted-item">
+            <div className="v140-wanted-icon">{goal.icon}</div>
+            <div className="v140-wanted-body">
+              <div className="v140-wanted-label">{goal.label}</div>
+              <div className="v140-wanted-bar-wrap">
+                <div className="v140-wanted-bar-fill" style={{ width: `${pct}%` }} />
+              </div>
+              <div className="v140-wanted-pct">
+                {goal.current}/{goal.target} {goal.unit} — {pct}%
+              </div>
+            </div>
+            <div className="v140-wanted-controls">
+              <button className="v140-wanted-ctrl-btn" onClick={() => updateProgress(goal.id, -1)}>−</button>
+              <button className="v140-wanted-ctrl-btn" onClick={() => updateProgress(goal.id, 1)}>+</button>
+              <button className="v140-wanted-ctrl-btn" onClick={() => deleteGoal(goal.id)} style={{ fontSize: ".6rem" }}>×</button>
+            </div>
+          </div>
+        );
+      })}
+
+      {showAdd && (
+        <div className="v140-wanted-add-row">
+          <input className="v140-wanted-input" placeholder="Goal name…" value={newLabel} onChange={e => setNewLabel(e.target.value)} maxLength={40} />
+          <input className="v140-wanted-input" placeholder="Target (number)…" value={newTarget} onChange={e => setNewTarget(e.target.value)} type="number" style={{ width: 80, flex: "none" }} />
+          <input className="v140-wanted-input" placeholder="Icon emoji" value={newIcon} onChange={e => setNewIcon(e.target.value)} style={{ width: 50, flex: "none" }} maxLength={2} />
+          <button className="v140-wanted-add-btn" onClick={addGoal}>Add</button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ─── END V14.0 SOVEREIGN FOUNDATION ARC ──────────────────────
+
+// ══════════════════════════════════════════════════════════════
+//  ASCENSION OS V14.1 — MONEY COMMAND CENTER ARC
+// ══════════════════════════════════════════════════════════════
+// NEW IN V14.1:
+//   · MONEY CORE STATE — moneyCore (capital, protection, journal, rules)
+//   · MONEY DASHBOARD — capital grid, P/L, discipline score, 5K goal
+//   · CAPITAL PROTECTION ENGINE — protected vs risk capital
+//   · TRADE JOURNAL — date/reason/emotion/result/TRX/lesson per entry
+//   · DISCIPLINE RULES — default 5 rules, HONORED/VIOLATED marking
+//   · ORACLE MONEY ANALYSIS — context-aware finance oracle messages
+//   · MONEY SCORE ENGINE — 0–100 from protection/honor/control/journal
+//   · TIMELINE INTEGRATION — trade/rule/milestone events
+//   · ALL PREVIOUS SYSTEMS INTACT · NO BREAKING CHANGES
+// ══════════════════════════════════════════════════════════════
+
+// ─── V14.1 INIT ───────────────────────────────────────────────
+const INIT_V141 = {
+  moneyCore: {
+    capital: 0,
+    protectedCapital: 0,
+    riskCapital: 0,
+    dailyTarget: 0,
+    dailyResult: 0,
+    weeklyResult: 0,
+    disciplineScore: 100,
+    tradeJournal: [],
+    rules: [
+      { id: "r1", text: "No revenge trading", status: "neutral" },
+      { id: "r2", text: "Stop after daily target", status: "neutral" },
+      { id: "r3", text: "Stop after 2 losses", status: "neutral" },
+      { id: "r4", text: "Protect capital first", status: "neutral" },
+      { id: "r5", text: "No emotional entry", status: "neutral" },
+    ],
+    lastUpdated: null,
+  },
+};
+
+// ─── V14.1 MIGRATION GUARD ────────────────────────────────────
+function v141_migrateState(saved) {
+  if (!saved.moneyCore || typeof saved.moneyCore !== "object") {
+    saved.moneyCore = { ...INIT_V141.moneyCore };
+  } else {
+    const def = INIT_V141.moneyCore;
+    Object.keys(def).forEach(k => {
+      if (saved.moneyCore[k] === undefined) saved.moneyCore[k] = def[k];
+    });
+  }
+  if (!Array.isArray(saved.moneyCore.tradeJournal)) saved.moneyCore.tradeJournal = [];
+  if (!Array.isArray(saved.moneyCore.rules) || saved.moneyCore.rules.length === 0) {
+    saved.moneyCore.rules = [...INIT_V141.moneyCore.rules];
+  }
+  return saved;
+}
+
+// ─── V14.2 MIGRATION GUARD ────────────────────────────────────
+function v142_migrateState(saved) {
+  if (!saved.commandCenterV2 || typeof saved.commandCenterV2 !== "object") {
+    saved.commandCenterV2 = { ...INIT_V142.commandCenterV2 };
+  } else {
+    const def = INIT_V142.commandCenterV2;
+    Object.keys(def).forEach(k => {
+      if (saved.commandCenterV2[k] === undefined) saved.commandCenterV2[k] = def[k];
+    });
+  }
+  if (!saved.commandCenterV2.domainScores || typeof saved.commandCenterV2.domainScores !== "object") {
+    saved.commandCenterV2.domainScores = { mind: 0, body: 0, money: 0, learning: 0, projects: 0 };
+  }
+  if (!Array.isArray(saved.commandCenterV2.activeThreats)) saved.commandCenterV2.activeThreats = [];
+  if (!Array.isArray(saved.commandCenterV2.todayOrders)) saved.commandCenterV2.todayOrders = [];
+  return saved;
+}
+
+// ─── V14.3 MIGRATION ──────────────────────────────────────────
+function v143_migrateState(saved) {
+  if (!saved.oracleIntelligence || typeof saved.oracleIntelligence !== "object") {
+    saved.oracleIntelligence = { ...INIT_V143.oracleIntelligence };
+  } else {
+    const def = INIT_V143.oracleIntelligence;
+    Object.keys(def).forEach(k => {
+      if (saved.oracleIntelligence[k] === undefined) saved.oracleIntelligence[k] = def[k];
+    });
+  }
+  if (!Array.isArray(saved.oracleIntelligence.recommendations)) saved.oracleIntelligence.recommendations = [];
+  if (!Array.isArray(saved.oracleIntelligence.history)) saved.oracleIntelligence.history = [];
+  return saved;
+}
+
+// ─── V14.3 THREAT DETECTION V2 ────────────────────────────────
+function v143_detectThreatLevel(state) {
+  const today = new Date().toISOString().slice(0, 10);
+  let score = 0;
+  const gym = state.gym || {};
+  if (gym.lastWorkout !== today) score++;
+  const ee = state.executionEngine || {};
+  const focusSessions = ee.focusSessionHistory || [];
+  const focusToday = focusSessions.some(s => s.date === today);
+  if (!focusToday) score++;
+  const mc = state.missionCommand || {};
+  const missions = mc.missions || [];
+  const missionsDone = missions.filter(m => m.completed).length;
+  if (missionsDone === 0 && missions.length > 0) score++;
+  const cc2 = state.commandCenterV2 || {};
+  const scores = cc2.domainScores || {};
+  const learningScore = scores.learning || 0;
+  if (learningScore < 30) score++;
+  const disc = state.discipline || {};
+  if (disc.breachCount > 0 || disc.crimsonLock) score++;
+  if (score === 0) return "GREEN";
+  if (score === 1) return "YELLOW";
+  if (score <= 3) return "RED";
+  return "CRITICAL";
+}
+
+// ─── V14.3 DOMAIN ANALYZER ────────────────────────────────────
+function v143_analyzeDomains(state) {
+  const cc2 = state.commandCenterV2 || {};
+  const scores = cc2.domainScores || { mind: 0, body: 0, money: 0, learning: 0, projects: 0 };
+  const domains = ["mind", "body", "money", "learning", "projects"];
+  let strongest = domains[0];
+  let weakest = domains[0];
+  domains.forEach(d => {
+    if ((scores[d] || 0) > (scores[strongest] || 0)) strongest = d;
+    if ((scores[d] || 0) < (scores[weakest] || 0)) weakest = d;
+  });
+  return { strongest, weakest, scores };
+}
+
+// ─── V14.3 DAILY COMMAND ENGINE ───────────────────────────────
+function v143_generateDailyCommand(weakestDomain, threatLevel) {
+  const commands = {
+    learning: [
+      "Study 30 minutes before entertainment.",
+      "Read one chapter before checking your phone.",
+      "Learning is infrastructure. Invest 30 minutes today.",
+    ],
+    body: [
+      "Train today before 7 PM.",
+      "Gym before anything else today.",
+      "Your body is your primary asset. Train it.",
+    ],
+    money: [
+      "No unnecessary spending today.",
+      "Review your capital before any trades.",
+      "Protect capital first. Profit is secondary.",
+    ],
+    mind: [
+      "Complete one focus session before switching tasks.",
+      "Silence before stimulation. 10 minutes of stillness first.",
+      "One mission completed before any entertainment.",
+    ],
+    projects: [
+      "Move at least one project forward today.",
+      "One directive completed before end of day.",
+      "Progress compounds. Touch your goals today.",
+    ],
+  };
+  const threatCommands = {
+    CRITICAL: "CRITICAL STATE: Stop all non-essential activity. Reestablish protocol now.",
+    RED: "Red alert active. Execute one key discipline task immediately.",
+  };
+  if (threatLevel === "CRITICAL" || threatLevel === "RED") return threatCommands[threatLevel];
+  const pool = commands[weakestDomain] || commands.mind;
+  return pool[Math.floor((Date.now() / 86400000)) % pool.length];
+}
+
+// ─── V14.3 ORACLE RECOMMENDATIONS ENGINE ──────────────────────
+function v143_generateRecommendations(state, weakestDomain, threatLevel) {
+  const today = new Date().toISOString().slice(0, 10);
+  const gym = state.gym || {};
+  const ee = state.executionEngine || {};
+  const mc = state.missionCommand || {};
+  const missions = mc.missions || [];
+  const missionsDone = missions.filter(m => m.completed).length;
+  const focusSessions = ee.focusSessionHistory || [];
+  const focusToday = focusSessions.some(s => s.date === today);
+  const gymToday = gym.lastWorkout === today;
+
+  const pool = [];
+  if (!gymToday) pool.push("Log Workout");
+  if (!focusToday) pool.push("Complete Focus Session");
+  if (missionsDone < missions.length && missions.length > 0) pool.push("Complete Daily Missions");
+  const domainActions = {
+    learning: "Read 30 Minutes",
+    money: "Review Trade Journal",
+    mind: "10 Minute Meditation",
+    body: "Protein & Hydration Check",
+    projects: "Advance One Directive",
+  };
+  if (weakestDomain && domainActions[weakestDomain]) pool.push(domainActions[weakestDomain]);
+  if (threatLevel === "RED" || threatLevel === "CRITICAL") pool.unshift("Reestablish Discipline Protocol");
+  // Deduplicate, take top 3
+  const unique = [...new Set(pool)];
+  return unique.slice(0, 3);
+}
+
+// ─── V14.3 ORACLE SPEECH GENERATOR ───────────────────────────
+function v143_generateSpeech(state, weakestDomain, strongestDomain, threatLevel) {
+  const lines = [];
+  const discScore = state.discipline?.score || 100;
+  const gymStreak = state.gym?.streak || 0;
+  const moneyScore = state.commandCenterV2?.domainScores?.money || 0;
+
+  // Discipline status
+  if (discScore >= 80) lines.push("Discipline is healthy.");
+  else if (discScore >= 50) lines.push("Discipline requires attention.");
+  else lines.push("Discipline breach detected.");
+
+  // Money engine status
+  if (moneyScore >= 70) lines.push("Money engine stable.");
+  else if (moneyScore >= 40) lines.push("Money discipline weakening.");
+  else lines.push("Capital protection at risk.");
+
+  // Body progress
+  if (gymStreak >= 5) lines.push("Body progress compounding.");
+  else if (gymStreak >= 2) lines.push("Body progress building.");
+  else lines.push("Body progress slowing.");
+
+  // Weakest domain
+  if (weakestDomain === "learning") lines.push("Learning requires attention.");
+  else if (weakestDomain === "mind") lines.push("Mental discipline needs focus.");
+  else if (weakestDomain === "projects") lines.push("Project momentum fading.");
+
+  return lines;
+}
+
+// ─── V14.3 ANALYSIS RUNNER ────────────────────────────────────
+function v143_runAnalysis(state, upd) {
+  const { strongest, weakest } = v143_analyzeDomains(state);
+  const threatLevel = v143_detectThreatLevel(state);
+  const dailyCommand = v143_generateDailyCommand(weakest, threatLevel);
+  const recommendations = v143_generateRecommendations(state, weakest, threatLevel);
+  const speech = v143_generateSpeech(state, weakest, strongest, threatLevel);
+  const oi = state.oracleIntelligence || { ...INIT_V143.oracleIntelligence };
+  const historyEntry = {
+    ts: Date.now(),
+    command: dailyCommand,
+    threatLevel,
+    strongestDomain: strongest,
+    weakestDomain: weakest,
+  };
+  const history = [...(oi.history || []), historyEntry].slice(-30);
+  upd({
+    oracleIntelligence: {
+      ...oi,
+      mode: "advisor",
+      dailyCommand,
+      strongestDomain: strongest,
+      weakestDomain: weakest,
+      threatLevel,
+      recommendations,
+      history,
+      lastAnalysis: Date.now(),
+      speechLines: speech,
+    },
+  });
+}
+
+// ─── V14.3 COMMAND BRIEFING CARD ──────────────────────────────
+function V143CommandBriefingCard({ state }) {
+  useEffect(() => { injectCSS_V143(); }, []);
+  const oi = state.oracleIntelligence || INIT_V143.oracleIntelligence;
+  const threat = oi.threatLevel || "LOW";
+  const command = oi.dailyCommand || "Analyzing state...";
+  const weakest = oi.weakestDomain || "—";
+  const tlClass = threat.toLowerCase();
+  return (
+    <div className="v143-briefing-card">
+      <div className="v143-bc-tag"><div className="v143-bc-dot" />TODAY'S BRIEFING</div>
+      <div className="v143-bc-title">◈ COMMAND BRIEFING</div>
+      <div className="v143-bc-grid">
+        <div className="v143-bc-row mission">
+          <div className="v143-bc-label">Mission</div>
+          <div className="v143-bc-val">Protect Momentum</div>
+        </div>
+        <div className="v143-bc-row threat">
+          <div className="v143-bc-label">Threat</div>
+          <div className="v143-bc-val">
+            {weakest !== "—" ? `${weakest.charAt(0).toUpperCase() + weakest.slice(1)} Not Optimized` : "Scanning..."}
+          </div>
+        </div>
+        <div className="v143-bc-row action">
+          <div className="v143-bc-label">Action</div>
+          <div className="v143-bc-val">{command}</div>
+        </div>
+      </div>
+      <div style={{ marginTop: 10, display: "flex", alignItems: "center", gap: 8 }}>
+        <div className={`v143-threat-badge ${threat}`}>
+          <div style={{ width: 5, height: 5, borderRadius: "50%", background: "currentColor", animation: "syspulse 2s ease infinite" }} />
+          {threat}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── V14.3 LIVE ADVISOR PANEL ─────────────────────────────────
+function V143LiveAdvisorPanel({ state }) {
+  useEffect(() => { injectCSS_V143(); }, []);
+  const oi = state.oracleIntelligence || INIT_V143.oracleIntelligence;
+  const threat = oi.threatLevel || "LOW";
+  const strongest = (oi.strongestDomain || "PROJECTS").toUpperCase();
+  const nextAction = (oi.recommendations && oi.recommendations[0]) || "FOCUS SESSION";
+  const tlValCls = threat === "GREEN" ? "green" : threat === "YELLOW" ? "yellow" : threat === "CRITICAL" ? "critical" : "red";
+  return (
+    <div className="v143-advisor-panel">
+      <div className="v143-advisor-title">
+        <div style={{ width: 6, height: 6, borderRadius: "50%", background: "var(--gr)", boxShadow: "0 0 8px rgba(0,255,136,.5)", animation: "syspulse 2s ease infinite" }} />
+        LIVE ADVISOR
+      </div>
+      <div className="v143-advisor-grid">
+        <div className="v143-adv-cell">
+          <div className="v143-adv-label">Status</div>
+          <div className="v143-adv-val online">ONLINE</div>
+        </div>
+        <div className="v143-adv-cell">
+          <div className="v143-adv-label">Focus</div>
+          <div className="v143-adv-val" style={{ color: "var(--cy)", fontSize: ".5rem" }}>{strongest}</div>
+        </div>
+        <div className="v143-adv-cell">
+          <div className="v143-adv-label">Threat</div>
+          <div className={`v143-adv-val ${tlValCls}`}>{threat}</div>
+        </div>
+        <div className="v143-adv-cell">
+          <div className="v143-adv-label">Next Action</div>
+          <div className="v143-adv-val" style={{ fontSize: ".44rem", color: "var(--tx)" }}>{nextAction}</div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── V14.3 DAILY COMMAND STRIP ────────────────────────────────
+function V143DailyCommandStrip({ state }) {
+  useEffect(() => { injectCSS_V143(); }, []);
+  const oi = state.oracleIntelligence || INIT_V143.oracleIntelligence;
+  const command = oi.dailyCommand || "Analyzing state...";
+  return (
+    <div className="v143-daily-command">
+      <div className="v143-dc-tag">◈ TODAY'S COMMAND</div>
+      <div className="v143-dc-text">"{command}"</div>
+    </div>
+  );
+}
+
+// ─── V14.3 DOMAIN ANALYSIS HEADER ────────────────────────────
+function V143DomainAnalysisHeader({ state }) {
+  useEffect(() => { injectCSS_V143(); }, []);
+  const oi = state.oracleIntelligence || INIT_V143.oracleIntelligence;
+  const strongest = (oi.strongestDomain || "—").toUpperCase();
+  const weakest = (oi.weakestDomain || "—").toUpperCase();
+  return (
+    <div className="v143-domain-analysis">
+      <div className="v143-da-cell strongest">
+        <div className="v143-da-label">Strongest</div>
+        <div className="v143-da-domain">{strongest}</div>
+      </div>
+      <div className="v143-da-cell weakest">
+        <div className="v143-da-label">Weakest</div>
+        <div className="v143-da-domain">{weakest}</div>
+      </div>
+    </div>
+  );
+}
+
+// ─── V14.3 ORACLE SPEECH CARD ────────────────────────────────
+function V143OracleSpeechCard({ state }) {
+  useEffect(() => { injectCSS_V143(); }, []);
+  const oi = state.oracleIntelligence || INIT_V143.oracleIntelligence;
+  const lines = oi.speechLines || [];
+  if (lines.length === 0) return null;
+  return (
+    <div className="v143-oracle-speech">
+      {lines.map((line, i) => (
+        <div key={i} className="v143-speech-line">"{line}"</div>
+      ))}
+    </div>
+  );
+}
+
+// ─── V14.3 ORACLE RECOMMENDATIONS CARD ───────────────────────
+function V143RecommendationsCard({ state }) {
+  useEffect(() => { injectCSS_V143(); }, []);
+  const oi = state.oracleIntelligence || INIT_V143.oracleIntelligence;
+  const recs = oi.recommendations || [];
+  if (recs.length === 0) return null;
+  return (
+    <div className="v143-recs-card">
+      <div className="v143-recs-title">
+        <span style={{ fontSize: ".8rem" }}>◈</span>
+        TOP ACTIONS
+      </div>
+      <div className="v143-recs-list">
+        {recs.map((rec, i) => (
+          <div key={i} className="v143-rec-item">
+            <div className="v143-rec-num">{i + 1}.</div>
+            <div className="v143-rec-text">{rec}</div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// ─── V14.3 ORACLE HISTORY TIMELINE ───────────────────────────
+function V143OracleHistoryTimeline({ state }) {
+  useEffect(() => { injectCSS_V143(); }, []);
+  const oi = state.oracleIntelligence || INIT_V143.oracleIntelligence;
+  const history = [...(oi.history || [])].reverse();
+
+  function relTime(ts) {
+    const diff = Date.now() - ts;
+    const mins = Math.floor(diff / 60000);
+    if (mins < 60) return `${mins}m ago`;
+    const hrs = Math.floor(mins / 60);
+    if (hrs < 24) return `${hrs}h ago`;
+    return `${Math.floor(hrs / 24)}d ago`;
+  }
+
+  if (history.length === 0) return (
+    <div className="v143-history-card">
+      <div className="v143-hist-title">ORACLE HISTORY</div>
+      <div style={{ fontFamily: "var(--fm)", fontSize: ".48rem", color: "var(--dm)", padding: "8px 0" }}>
+        No analyses yet. Oracle is learning your state.
+      </div>
+    </div>
+  );
+
+  return (
+    <div className="v143-history-card">
+      <div className="v143-hist-title">ORACLE HISTORY</div>
+      <div className="v143-hist-list">
+        {history.slice(0, 15).map((entry, i) => {
+          const tlCls = entry.threatLevel === "GREEN" ? "v143-hist-tl-green" : entry.threatLevel === "YELLOW" ? "v143-hist-tl-yellow" : "v143-hist-tl-red";
+          return (
+            <div key={i} className={`v143-hist-entry ${tlCls}`}>
+              <div className="v143-hist-ts">{relTime(entry.ts)}</div>
+              <div className="v143-hist-body">
+                <div className="v143-hist-cmd">{entry.command}</div>
+                <div className="v143-hist-meta">
+                  {entry.threatLevel} · {entry.weakestDomain ? `Weak: ${entry.weakestDomain}` : ""}
+                </div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+// ─── V14.3 INTELLIGENCE PANEL (Oracle Tab) ───────────────────
+function V143IntelligencePanel({ state, upd }) {
+  useEffect(() => { injectCSS_V143(); }, []);
+  const oi = state.oracleIntelligence || INIT_V143.oracleIntelligence;
+
+  return (
+    <div className="v143-intel-panel">
+      {/* Header status */}
+      <div className="v143-intel-header">
+        <div className="v143-ih-left">
+          <div className="v143-ih-tag">ORACLE INTELLIGENCE</div>
+          <div className="v143-ih-status">ADVISOR MODE</div>
+          <div className="v143-ih-mode">Strategic Analysis Active</div>
+        </div>
+        <div className="v143-ih-dot" />
+      </div>
+
+      {/* Domain Analysis */}
+      <V143DomainAnalysisHeader state={state} />
+
+      {/* Daily Command */}
+      <V143DailyCommandStrip state={state} />
+
+      {/* Live Advisor */}
+      <V143LiveAdvisorPanel state={state} />
+
+      {/* Recommendations */}
+      <V143RecommendationsCard state={state} />
+
+      {/* Speech */}
+      <V143OracleSpeechCard state={state} />
+
+      {/* History */}
+      <V143OracleHistoryTimeline state={state} />
+    </div>
+  );
+}
+
+// ─── V14.3 BACKGROUND ANALYSIS ENGINE ────────────────────────
+function V143AnalysisEngine({ state, upd }) {
+  // Run analysis once on mount and when domain scores change
+  const lastAnalysis = state.oracleIntelligence?.lastAnalysis || 0;
+  useEffect(() => {
+    const now = Date.now();
+    // Re-analyze every 5 minutes or if never analyzed
+    if (now - lastAnalysis > 5 * 60 * 1000) {
+      v143_runAnalysis(state, upd);
+    }
+  }, []); // eslint-disable-line
+
+  // Re-analyze when domain scores change
+  const domainScores = state.commandCenterV2?.domainScores;
+  useEffect(() => {
+    if (domainScores) {
+      v143_runAnalysis(state, upd);
+    }
+  }, [JSON.stringify(domainScores)]); // eslint-disable-line
+
+  return null;
+}
+
+// ─── V14.1 MONEY SCORE CALCULATOR ────────────────────────────
+function v141_calcMoneyScore(state) {
+  const mc = state.moneyCore || INIT_V141.moneyCore;
+  const capital = mc.capital || 0;
+  const protected_ = mc.protectedCapital || 0;
+  const rules = mc.rules || [];
+  const journal = mc.tradeJournal || [];
+
+  // 1. Capital protection ratio (0–25 pts)
+  let protRatio = capital > 0 ? Math.min(1, protected_ / capital) : 1;
+  const protScore = Math.round(protRatio * 25);
+
+  // 2. Rule honor rate (0–35 pts)
+  const honored = rules.filter(r => r.status === "honored").length;
+  const violated = rules.filter(r => r.status === "violated").length;
+  const total = honored + violated;
+  const honorRate = total > 0 ? honored / total : 1;
+  const honorScore = Math.round(honorRate * 35);
+
+  // 3. Loss control (0–25 pts) — penalty per emotional/revenge loss
+  const recentLosses = journal.slice(-10).filter(t => t.result === "LOSS").length;
+  const emotLosses = journal.slice(-10).filter(t => t.result === "LOSS" && t.emotion && t.emotion !== "calm" && t.emotion !== "neutral").length;
+  const lossControlScore = Math.max(0, 25 - recentLosses * 4 - emotLosses * 3);
+
+  // 4. Journal consistency (0–15 pts) — reward logging
+  const journalScore = Math.min(15, journal.length * 2);
+
+  return Math.min(100, protScore + honorScore + lossControlScore + journalScore);
+}
+
+// ─── V14.1 ORACLE MONEY MESSAGES ─────────────────────────────
+const MONEY_ORACLE_MESSAGES = [
+  { cond: s => {
+    const mc = s.moneyCore || {};
+    const cap = mc.capital || 0;
+    const prot = mc.protectedCapital || 0;
+    return cap > 0 && prot / cap >= 0.6;
+  }, msg: "Capital protection is strong. The discipline of preservation builds empires." },
+  { cond: s => {
+    const mc = s.moneyCore || {};
+    const cap = mc.capital || 0;
+    const risk = mc.riskCapital || 0;
+    return cap > 0 && risk / cap > 0.7;
+  }, msg: "Risk exposure is too high. Protecting capital is not weakness — it is survival." },
+  { cond: s => {
+    const journal = (s.moneyCore || {}).tradeJournal || [];
+    return journal.slice(-5).some(t => t.result === "LOSS" && t.emotion && t.emotion !== "calm");
+  }, msg: "Loss after emotional entry detected. The market does not care about your feelings. Pause." },
+  { cond: s => {
+    const mc = s.moneyCore || {};
+    const losses = ((mc.tradeJournal || []).filter(t => t.result === "LOSS")).length;
+    const daily = mc.dailyResult || 0;
+    return losses >= 2 || daily < -(mc.dailyTarget || 0) * 0.5;
+  }, msg: "Stop trading. The protocol has been reached. Discipline means knowing when to walk away." },
+  { cond: s => {
+    const mc = s.moneyCore || {};
+    const score = mc.disciplineScore || 0;
+    const daily = mc.dailyResult || 0;
+    return daily > 0 && score < 60;
+  }, msg: "Profit without discipline is danger. Luck is not an edge. Build the process." },
+  { cond: s => {
+    const mc = s.moneyCore || {};
+    const daily = mc.dailyTarget || 0;
+    const result = mc.dailyResult || 0;
+    return daily > 0 && result >= daily;
+  }, msg: "Daily target reached. The disciplined trader closes the session now. No more." },
+  { cond: s => (s.moneyCore?.capital || 0) === 0,
+    msg: "Capital is not yet set. Define your position before entering any field of battle." },
+  { cond: () => true,
+    msg: "The market rewards patience and punishes emotion. Every decision is a test of identity." },
+];
+
+function v141_getMoneyOracleMsg(state) {
+  for (const entry of MONEY_ORACLE_MESSAGES) {
+    try { if (entry.cond(state)) return entry.msg; } catch {}
+  }
+  return MONEY_ORACLE_MESSAGES[MONEY_ORACLE_MESSAGES.length - 1].msg;
+}
+
+// ─── V14.1 MONEY CSS ──────────────────────────────────────────
+const CSS_V141 = `
+/* ══ ASCENSION OS V14.1 — MONEY COMMAND CENTER ══ */
+
+@keyframes v141-scan { 0%{left:-60%} 100%{left:110%} }
+@keyframes v141-pulse { 0%,100%{opacity:.6} 50%{opacity:1} }
+@keyframes v141-bar-in { from{width:0} to{width:var(--bar-w)} }
+@keyframes v141-glow-pulse {
+  0%,100%{ box-shadow:0 0 18px rgba(255,215,0,.12); }
+  50%    { box-shadow:0 0 32px rgba(255,215,0,.28); }
+}
+@keyframes v141-score-ring {
+  0%,100%{ stroke-dashoffset:var(--dash-off); }
+}
+
+/* ── MAIN CARD ── */
+.v141-mcc {
+  background:linear-gradient(160deg,rgba(6,5,0,.98),rgba(14,11,2,.99));
+  border:1px solid rgba(255,215,0,.22);
+  border-radius:var(--rad); padding:16px 14px;
+  position:relative; overflow:hidden;
+}
+.v141-mcc::before {
+  content:''; position:absolute; top:0; left:0; right:0; height:1px;
+  background:linear-gradient(90deg,transparent,rgba(255,215,0,.7),transparent);
+}
+.v141-mcc-scan {
+  position:absolute; top:0; left:-60%; width:50%; height:100%;
+  background:linear-gradient(90deg,transparent,rgba(255,215,0,.025),transparent);
+  animation:v141-scan 7s ease infinite; pointer-events:none;
+}
+.v141-mcc-tag {
+  font-family:var(--fm); font-size:.34rem; letter-spacing:.3em;
+  color:rgba(255,215,0,.5); text-transform:uppercase; margin-bottom:8px;
+  display:flex; align-items:center; gap:6px;
+}
+.v141-mcc-dot {
+  width:5px; height:5px; border-radius:50%;
+  background:rgba(255,215,0,.85); box-shadow:0 0 8px rgba(255,215,0,.5);
+  animation:v141-pulse 2s ease infinite;
+}
+.v141-mcc-title {
+  font-family:var(--fh); font-size:.8rem; font-weight:900;
+  letter-spacing:.22em; color:rgba(255,215,0,.95); margin-bottom:16px;
+  text-shadow:0 0 22px rgba(255,215,0,.3);
+}
+
+/* ── TABS ── */
+.v141-tabs {
+  display:flex; gap:5px; flex-wrap:wrap; margin-bottom:14px; overflow-x:auto;
+  -webkit-overflow-scrolling:touch;
+}
+.v141-tab {
+  padding:5px 11px; border-radius:8px; font-family:var(--fh); font-size:.36rem;
+  font-weight:700; letter-spacing:.1em; cursor:pointer; transition:all .18s;
+  background:rgba(255,215,0,.04); border:1px solid rgba(255,215,0,.1);
+  color:rgba(255,215,0,.4); -webkit-tap-highlight-color:transparent;
+  text-transform:uppercase; white-space:nowrap; flex-shrink:0;
+}
+.v141-tab.active {
+  background:rgba(255,215,0,.12); border-color:rgba(255,215,0,.5);
+  color:rgba(255,215,0,.95); box-shadow:0 0 10px rgba(255,215,0,.12);
+}
+
+/* ── DASHBOARD GRID ── */
+.v141-dash-grid {
+  display:grid; grid-template-columns:1fr 1fr; gap:7px; margin-bottom:14px;
+}
+.v141-dash-cell {
+  padding:10px 11px; border-radius:11px;
+  background:rgba(0,0,0,.55); border:1px solid rgba(255,215,0,.08);
+  display:flex; flex-direction:column; gap:3px;
+}
+.v141-cell-label {
+  font-family:var(--fm); font-size:.32rem; letter-spacing:.14em;
+  color:rgba(255,215,0,.4); text-transform:uppercase;
+}
+.v141-cell-val {
+  font-family:var(--fh); font-size:.9rem; font-weight:900; line-height:1.1;
+}
+.v141-cell-sub {
+  font-family:var(--fm); font-size:.32rem; color:rgba(255,255,255,.25); letter-spacing:.06em;
+}
+
+/* ── 5K GOAL PROGRESS ── */
+.v141-goal-wrap {
+  margin-bottom:14px; padding:11px 13px; border-radius:12px;
+  background:rgba(0,0,0,.5); border:1px solid rgba(255,215,0,.12);
+}
+.v141-goal-header {
+  display:flex; align-items:center; justify-content:space-between; margin-bottom:7px;
+}
+.v141-goal-label {
+  font-family:var(--fm); font-size:.36rem; letter-spacing:.2em;
+  color:rgba(255,215,0,.6); text-transform:uppercase;
+}
+.v141-goal-pct {
+  font-family:var(--fh); font-size:.6rem; font-weight:900;
+  color:rgba(255,215,0,.9);
+}
+.v141-goal-bar-outer {
+  height:4px; background:rgba(255,255,255,.05); border-radius:3px; overflow:hidden;
+}
+.v141-goal-bar-fill {
+  height:100%; border-radius:3px; transition:width .9s ease;
+  background:linear-gradient(90deg,rgba(255,180,0,.6),rgba(255,215,0,.95));
+  box-shadow:0 0 10px rgba(255,215,0,.4);
+}
+.v141-goal-meta {
+  display:flex; justify-content:space-between; margin-top:5px;
+  font-family:var(--fm); font-size:.32rem; color:rgba(255,255,255,.25);
+}
+
+/* ── MONEY SCORE RING ── */
+.v141-score-section {
+  display:flex; align-items:center; gap:16px; padding:12px 13px;
+  background:rgba(0,0,0,.5); border-radius:13px;
+  border:1px solid rgba(255,215,0,.1); margin-bottom:14px;
+}
+.v141-score-ring-wrap { flex-shrink:0; position:relative; }
+.v141-score-center {
+  position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+  flex-direction:column; gap:0;
+}
+.v141-score-num {
+  font-family:var(--fh); font-size:.9rem; font-weight:900;
+  color:rgba(255,215,0,.95); line-height:1;
+}
+.v141-score-lbl {
+  font-family:var(--fm); font-size:.28rem; letter-spacing:.12em;
+  color:rgba(255,215,0,.4); text-transform:uppercase;
+}
+.v141-score-body { flex:1; min-width:0; }
+.v141-score-title {
+  font-family:var(--fh); font-size:.6rem; font-weight:900; letter-spacing:.14em;
+  color:var(--tx); margin-bottom:3px;
+}
+.v141-score-breakdown {
+  font-family:var(--fm); font-size:.38rem; color:rgba(255,255,255,.4);
+  line-height:1.7;
+}
+
+/* ── ORACLE ── */
+.v141-oracle {
+  padding:11px 13px; border-radius:11px; margin-bottom:14px;
+  background:rgba(255,215,0,.03); border:1px solid rgba(255,215,0,.12);
+  font-family:var(--fb); font-size:.62rem; color:rgba(220,195,120,.65);
+  font-style:italic; line-height:1.75;
+}
+
+/* ── PROTECTION ENGINE ── */
+.v141-protect-section { margin-bottom:14px; }
+.v141-protect-title {
+  font-family:var(--fh); font-size:.54rem; font-weight:700; letter-spacing:.18em;
+  color:rgba(255,215,0,.8); margin-bottom:10px; text-transform:uppercase;
+}
+.v141-protect-inputs {
+  display:flex; flex-direction:column; gap:8px;
+}
+.v141-input-row {
+  display:flex; align-items:center; gap:9px;
+}
+.v141-input-label {
+  font-family:var(--fm); font-size:.36rem; letter-spacing:.1em;
+  color:rgba(255,215,0,.45); text-transform:uppercase; min-width:90px; flex-shrink:0;
+}
+.v141-input {
+  flex:1; background:rgba(0,0,0,.6); border:1px solid rgba(255,215,0,.18);
+  border-radius:9px; padding:8px 11px; font-family:var(--fh); font-size:.56rem;
+  color:rgba(255,215,0,.9); outline:none; -webkit-appearance:none;
+  letter-spacing:.06em;
+}
+.v141-input:focus { border-color:rgba(255,215,0,.5); box-shadow:0 0 10px rgba(255,215,0,.1); }
+.v141-risk-warning {
+  padding:9px 11px; border-radius:10px; margin-top:9px;
+  background:rgba(255,60,60,.07); border:1px solid rgba(255,60,60,.3);
+  font-family:var(--fm); font-size:.44rem; color:rgba(255,120,100,.85);
+  letter-spacing:.06em; display:flex; align-items:center; gap:7px;
+}
+.v141-protect-stats {
+  display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px; margin-top:10px;
+}
+.v141-protect-cell {
+  padding:8px 9px; border-radius:9px; background:rgba(0,0,0,.5);
+  border:1px solid rgba(255,215,0,.07); display:flex; flex-direction:column; gap:2px;
+}
+.v141-save-btn {
+  padding:9px 18px; border-radius:10px; font-family:var(--fh); font-size:.42rem;
+  font-weight:700; letter-spacing:.14em; cursor:pointer;
+  background:rgba(255,215,0,.1); border:1px solid rgba(255,215,0,.35);
+  color:rgba(255,215,0,.9); text-transform:uppercase;
+  transition:all .18s; -webkit-tap-highlight-color:transparent;
+  width:100%; margin-top:8px;
+}
+.v141-save-btn:active { background:rgba(255,215,0,.2); }
+
+/* ── TRADE JOURNAL ── */
+.v141-journal-section { }
+.v141-journal-title {
+  font-family:var(--fh); font-size:.54rem; font-weight:700; letter-spacing:.18em;
+  color:rgba(255,215,0,.8); margin-bottom:10px; text-transform:uppercase;
+}
+.v141-trade-form {
+  display:flex; flex-direction:column; gap:8px; margin-bottom:14px;
+  padding:12px 13px; background:rgba(0,0,0,.4); border-radius:12px;
+  border:1px solid rgba(255,215,0,.1);
+}
+.v141-form-row { display:flex; gap:8px; align-items:center; }
+.v141-form-label {
+  font-family:var(--fm); font-size:.32rem; letter-spacing:.1em;
+  color:rgba(255,215,0,.4); text-transform:uppercase; min-width:68px; flex-shrink:0;
+}
+.v141-select {
+  flex:1; background:rgba(0,0,0,.7); border:1px solid rgba(255,215,0,.18);
+  border-radius:8px; padding:7px 10px; font-family:var(--fm); font-size:.5rem;
+  color:rgba(255,215,0,.85); outline:none; -webkit-appearance:none; appearance:none;
+}
+.v141-result-btns { display:flex; gap:6px; flex:1; }
+.v141-result-btn {
+  flex:1; padding:7px 4px; border-radius:8px; font-family:var(--fh);
+  font-size:.38rem; font-weight:700; letter-spacing:.08em; cursor:pointer;
+  border:1px solid; transition:all .18s; text-transform:uppercase;
+  -webkit-tap-highlight-color:transparent;
+}
+.v141-result-btn.win    { border-color:rgba(0,255,136,.3); color:rgba(0,255,136,.6); background:rgba(0,255,136,.04); }
+.v141-result-btn.loss   { border-color:rgba(255,60,60,.3); color:rgba(255,100,80,.6); background:rgba(255,60,60,.04); }
+.v141-result-btn.be     { border-color:rgba(255,215,0,.3); color:rgba(255,215,0,.6); background:rgba(255,215,0,.04); }
+.v141-result-btn.active.win  { background:rgba(0,255,136,.14); border-color:rgba(0,255,136,.7); color:rgba(0,255,136,.95); }
+.v141-result-btn.active.loss { background:rgba(255,60,60,.14); border-color:rgba(255,100,80,.7); color:rgba(255,100,80,.95); }
+.v141-result-btn.active.be   { background:rgba(255,215,0,.14); border-color:rgba(255,215,0,.7); color:rgba(255,215,0,.95); }
+.v141-add-trade-btn {
+  padding:9px 18px; border-radius:10px; font-family:var(--fh); font-size:.42rem;
+  font-weight:700; letter-spacing:.14em; cursor:pointer;
+  background:rgba(255,215,0,.12); border:1px solid rgba(255,215,0,.4);
+  color:rgba(255,215,0,.95); text-transform:uppercase;
+  transition:all .18s; -webkit-tap-highlight-color:transparent; width:100%;
+}
+.v141-add-trade-btn:active { background:rgba(255,215,0,.22); }
+
+/* ── TRADE LIST ── */
+.v141-trade-list { display:flex; flex-direction:column; gap:7px; }
+.v141-trade-item {
+  padding:10px 12px; border-radius:11px;
+  background:rgba(0,0,0,.5); position:relative; overflow:hidden;
+  border-left:3px solid;
+}
+.v141-trade-item.win  { border-color:rgba(0,255,136,.5); }
+.v141-trade-item.loss { border-color:rgba(255,80,80,.5); }
+.v141-trade-item.be   { border-color:rgba(255,215,0,.4); }
+.v141-trade-header {
+  display:flex; align-items:center; justify-content:space-between; margin-bottom:4px;
+}
+.v141-trade-date {
+  font-family:var(--fm); font-size:.32rem; color:rgba(255,255,255,.3); letter-spacing:.08em;
+}
+.v141-trade-result-badge {
+  font-family:var(--fh); font-size:.38rem; font-weight:700; letter-spacing:.1em; padding:2px 8px;
+  border-radius:5px;
+}
+.v141-trade-result-badge.win  { background:rgba(0,255,136,.1); color:rgba(0,255,136,.9); }
+.v141-trade-result-badge.loss { background:rgba(255,80,80,.1); color:rgba(255,100,80,.9); }
+.v141-trade-result-badge.be   { background:rgba(255,215,0,.1); color:rgba(255,215,0,.9); }
+.v141-trade-reason {
+  font-family:var(--fb); font-size:.56rem; color:var(--tx); line-height:1.5; margin-bottom:3px;
+}
+.v141-trade-meta {
+  display:flex; gap:10px; flex-wrap:wrap;
+  font-family:var(--fm); font-size:.34rem; color:rgba(255,255,255,.3);
+}
+.v141-trade-lesson {
+  margin-top:5px; padding:6px 9px; border-radius:7px;
+  background:rgba(255,215,0,.04); border-left:2px solid rgba(255,215,0,.2);
+  font-family:var(--fb); font-size:.5rem; color:rgba(220,195,120,.6); line-height:1.6;
+  font-style:italic;
+}
+.v141-journal-empty {
+  font-family:var(--fm); font-size:.46rem; color:var(--dm);
+  text-align:center; padding:18px 0; font-style:italic;
+}
+
+/* ── DISCIPLINE RULES ── */
+.v141-rules-section { }
+.v141-rules-title {
+  font-family:var(--fh); font-size:.54rem; font-weight:700; letter-spacing:.18em;
+  color:rgba(255,215,0,.8); margin-bottom:10px; text-transform:uppercase;
+}
+.v141-rule-item {
+  display:flex; align-items:center; gap:10px; padding:10px 12px;
+  border-radius:10px; margin-bottom:7px;
+  background:rgba(0,0,0,.5);
+  border:1px solid rgba(255,255,255,.05);
+  transition:border-color .2s;
+}
+.v141-rule-item.honored { border-color:rgba(0,255,136,.25); background:rgba(0,255,136,.04); }
+.v141-rule-item.violated { border-color:rgba(255,60,60,.25); background:rgba(255,60,60,.04); }
+.v141-rule-text {
+  flex:1; font-family:var(--fb); font-size:.6rem; color:var(--tx); line-height:1.45;
+}
+.v141-rule-btns { display:flex; gap:5px; flex-shrink:0; }
+.v141-rule-btn {
+  padding:5px 10px; border-radius:7px; font-family:var(--fh); font-size:.34rem;
+  font-weight:700; letter-spacing:.08em; cursor:pointer; transition:all .18s;
+  -webkit-tap-highlight-color:transparent; text-transform:uppercase;
+}
+.v141-rule-btn.honor {
+  background:rgba(0,255,136,.06); border:1px solid rgba(0,255,136,.2);
+  color:rgba(0,255,136,.6);
+}
+.v141-rule-btn.honor.active {
+  background:rgba(0,255,136,.15); border-color:rgba(0,255,136,.6); color:rgba(0,255,136,.95);
+}
+.v141-rule-btn.violate {
+  background:rgba(255,60,60,.06); border:1px solid rgba(255,60,60,.2);
+  color:rgba(255,100,80,.6);
+}
+.v141-rule-btn.violate.active {
+  background:rgba(255,60,60,.15); border-color:rgba(255,100,80,.6); color:rgba(255,100,80,.95);
+}
+.v141-rules-reset-btn {
+  margin-top:8px; padding:7px 15px; border-radius:9px; font-family:var(--fh);
+  font-size:.36rem; font-weight:700; letter-spacing:.1em; cursor:pointer;
+  background:rgba(255,215,0,.05); border:1px solid rgba(255,215,0,.18);
+  color:rgba(255,215,0,.5); transition:all .18s; -webkit-tap-highlight-color:transparent;
+}
+.v141-rules-reset-btn:active { background:rgba(255,215,0,.12); }
+
+/* ── P/L TRACKING ── */
+.v141-pl-section { margin-bottom:14px; }
+.v141-pl-title {
+  font-family:var(--fh); font-size:.54rem; font-weight:700; letter-spacing:.18em;
+  color:rgba(255,215,0,.8); margin-bottom:10px; text-transform:uppercase;
+}
+.v141-pl-grid {
+  display:grid; grid-template-columns:1fr 1fr; gap:7px; margin-bottom:9px;
+}
+.v141-pl-input-row { display:flex; gap:8px; align-items:center; }
+.v141-pl-label {
+  font-family:var(--fm); font-size:.34rem; letter-spacing:.1em;
+  color:rgba(255,215,0,.4); text-transform:uppercase; min-width:80px; flex-shrink:0;
+}
+`;
+
+function injectCSS_V141() {
+  if (document.getElementById("asc-v141-css")) return;
+  const s = document.createElement("style");
+  s.id = "asc-v141-css";
+  s.textContent = CSS_V141;
+  document.head.appendChild(s);
+}
+
+// ─── V14.1 SCORE RING SVG ─────────────────────────────────────
+function V141ScoreRing({ score }) {
+  const r = 38;
+  const circ = 2 * Math.PI * r;
+  const fill = (score / 100) * circ;
+  const color = score >= 80 ? "rgba(0,255,136,.85)" : score >= 50 ? "rgba(255,215,0,.85)" : "rgba(255,80,80,.85)";
+  return (
+    <div className="v141-score-ring-wrap" style={{ width: 90, height: 90 }}>
+      <svg width="90" height="90" viewBox="0 0 90 90" aria-hidden="true">
+        <circle cx="45" cy="45" r={r} fill="none" stroke="rgba(255,215,0,.06)" strokeWidth="5" />
+        <circle cx="45" cy="45" r={r} fill="none" stroke={color}
+          strokeWidth="5" strokeLinecap="round"
+          strokeDasharray={`${fill} ${circ}`}
+          strokeDashoffset={circ * 0.25}
+          style={{ transition: "stroke-dasharray .9s ease", filter: `drop-shadow(0 0 6px ${color})` }}
+        />
+      </svg>
+      <div className="v141-score-center">
+        <div className="v141-score-num" style={{ color }}>{score}</div>
+        <div className="v141-score-lbl">SCORE</div>
+      </div>
+    </div>
+  );
+}
+
+// ─── V14.1 MONEY ENGINE (observer) ────────────────────────────
+function V141MoneyEngine({ state, upd }) {
+  useEffect(() => { injectCSS_V141(); }, []);
+
+  // Auto-calc riskCapital whenever capital or protectedCapital changes
+  useEffect(() => {
+    const mc = state.moneyCore || INIT_V141.moneyCore;
+    const risk = Math.max(0, (mc.capital || 0) - (mc.protectedCapital || 0));
+    if (risk !== (mc.riskCapital || 0)) {
+      upd({ moneyCore: { ...mc, riskCapital: risk } });
+    }
+  }, [state.moneyCore?.capital, state.moneyCore?.protectedCapital]); // eslint-disable-line
+
+  return null;
+}
+
+// ─── V14.1 MONEY COMMAND CENTER MAIN CARD ─────────────────────
+function V141MoneyCommandCenter({ state, upd }) {
+  useEffect(() => { injectCSS_V141(); }, []);
+  const [tab, setTab] = useState("dashboard");
+
+  return (
+    <div className="v141-mcc">
+      <div className="v141-mcc-scan" aria-hidden="true" />
+      <div className="v141-mcc-tag">
+        <div className="v141-mcc-dot" />
+        MONEY COMMAND CENTER · V14.1
+      </div>
+      <div className="v141-mcc-title">MONEY COMMAND CENTER</div>
+
+      <div className="v141-tabs">
+        {[
+          { id: "dashboard", label: "DASHBOARD" },
+          { id: "capital",   label: "CAPITAL"   },
+          { id: "pl",        label: "P/L"        },
+          { id: "journal",   label: "JOURNAL"    },
+          { id: "rules",     label: "RULES"      },
+        ].map(t => (
+          <button key={t.id}
+            className={`v141-tab${tab === t.id ? " active" : ""}`}
+            onClick={() => setTab(t.id)}>
+            {t.label}
+          </button>
+        ))}
+      </div>
+
+      {tab === "dashboard" && <V141Dashboard state={state} upd={upd} />}
+      {tab === "capital"   && <V141CapitalProtection state={state} upd={upd} />}
+      {tab === "pl"        && <V141PLTracker state={state} upd={upd} />}
+      {tab === "journal"   && <V141TradeJournal state={state} upd={upd} />}
+      {tab === "rules"     && <V141DisciplineRules state={state} upd={upd} />}
+    </div>
+  );
+}
+
+// ─── V14.1 DASHBOARD ──────────────────────────────────────────
+function V141Dashboard({ state, upd }) {
+  const mc = state.moneyCore || INIT_V141.moneyCore;
+  const score = mc.disciplineScore || 0;
+  const capital = mc.capital || 0;
+  const protected_ = mc.protectedCapital || 0;
+  const risk = mc.riskCapital || 0;
+  const daily = mc.dailyResult || 0;
+  const weekly = mc.weeklyResult || 0;
+  const target = mc.dailyTarget || 0;
+  const TRX_GOAL = 5000;
+  const goalPct = capital > 0 ? Math.min(100, Math.round((capital / TRX_GOAL) * 100)) : 0;
+  const oracleMsg = v141_getMoneyOracleMsg(state);
+  const scoreColor = score >= 80 ? "rgba(0,255,136,.9)" : score >= 50 ? "rgba(255,215,0,.9)" : "rgba(255,80,80,.9)";
+
+  const plColor = (v) => v > 0 ? "rgba(0,255,136,.9)" : v < 0 ? "rgba(255,80,80,.9)" : "rgba(255,215,0,.7)";
+  const plSign = (v) => v > 0 ? "+" : "";
+
+  return (
+    <div>
+      {/* Score + Oracle */}
+      <div className="v141-score-section">
+        <V141ScoreRing score={score} />
+        <div className="v141-score-body">
+          <div className="v141-score-title">DISCIPLINE SCORE</div>
+          <div className="v141-score-breakdown">
+            Protection · Honor Rate<br />
+            Loss Control · Journal
+          </div>
+        </div>
+      </div>
+
+      {/* Capital grid */}
+      <div className="v141-dash-grid">
+        <div className="v141-dash-cell">
+          <div className="v141-cell-label">Total Capital</div>
+          <div className="v141-cell-val" style={{ color: "rgba(255,215,0,.9)", fontSize: ".82rem" }}>
+            {capital.toLocaleString()}
+          </div>
+          <div className="v141-cell-sub">TRX</div>
+        </div>
+        <div className="v141-dash-cell">
+          <div className="v141-cell-label">Protected</div>
+          <div className="v141-cell-val" style={{ color: "rgba(0,255,136,.85)", fontSize: ".82rem" }}>
+            {protected_.toLocaleString()}
+          </div>
+          <div className="v141-cell-sub">LOCKED SAFE</div>
+        </div>
+        <div className="v141-dash-cell">
+          <div className="v141-cell-label">Risk Capital</div>
+          <div className="v141-cell-val" style={{ color: risk > capital * 0.5 ? "rgba(255,80,80,.9)" : "rgba(255,215,0,.8)", fontSize: ".82rem" }}>
+            {risk.toLocaleString()}
+          </div>
+          <div className="v141-cell-sub">DEPLOYABLE</div>
+        </div>
+        <div className="v141-dash-cell">
+          <div className="v141-cell-label">Daily P/L</div>
+          <div className="v141-cell-val" style={{ color: plColor(daily), fontSize: ".82rem" }}>
+            {plSign(daily)}{daily.toLocaleString()}
+          </div>
+          <div className="v141-cell-sub">TODAY</div>
+        </div>
+        <div className="v141-dash-cell">
+          <div className="v141-cell-label">Weekly P/L</div>
+          <div className="v141-cell-val" style={{ color: plColor(weekly), fontSize: ".82rem" }}>
+            {plSign(weekly)}{weekly.toLocaleString()}
+          </div>
+          <div className="v141-cell-sub">THIS WEEK</div>
+        </div>
+        <div className="v141-dash-cell">
+          <div className="v141-cell-label">Daily Target</div>
+          <div className="v141-cell-val" style={{ color: daily >= target && target > 0 ? "rgba(0,255,136,.9)" : "rgba(255,215,0,.7)", fontSize: ".82rem" }}>
+            {target.toLocaleString()}
+          </div>
+          <div className="v141-cell-sub">{daily >= target && target > 0 ? "✓ REACHED" : "TRX TARGET"}</div>
+        </div>
+      </div>
+
+      {/* 5000 TRX Goal */}
+      <div className="v141-goal-wrap">
+        <div className="v141-goal-header">
+          <div className="v141-goal-label">5000 TRX GOAL</div>
+          <div className="v141-goal-pct">{goalPct}%</div>
+        </div>
+        <div className="v141-goal-bar-outer">
+          <div className="v141-goal-bar-fill" style={{ width: `${goalPct}%` }} />
+        </div>
+        <div className="v141-goal-meta">
+          <span>{capital.toLocaleString()} TRX</span>
+          <span>{(TRX_GOAL - capital).toLocaleString()} remaining</span>
+        </div>
+      </div>
+
+      {/* Oracle */}
+      <div className="v141-oracle">
+        "{oracleMsg}"
+      </div>
+    </div>
+  );
+}
+
+// ─── V14.1 CAPITAL PROTECTION ─────────────────────────────────
+function V141CapitalProtection({ state, upd }) {
+  const mc = state.moneyCore || INIT_V141.moneyCore;
+  const [capital, setCapital] = useState(String(mc.capital || 0));
+  const [protected_, setProtected] = useState(String(mc.protectedCapital || 0));
+  const [target, setTarget] = useState(String(mc.dailyTarget || 0));
+
+  const capNum = parseFloat(capital) || 0;
+  const protNum = parseFloat(protected_) || 0;
+  const riskNum = Math.max(0, capNum - protNum);
+  const riskPct = capNum > 0 ? Math.round((riskNum / capNum) * 100) : 0;
+  const highRisk = riskPct > 50;
+
+  function save() {
+    let it = state.identityTimeline || {};
+    try { it = v133_recordEntry(it, "discipline", "CAPITAL UPDATED", `Capital: ${capNum} TRX, Protected: ${protNum} TRX`, "MEDIUM"); } catch {}
+    upd({
+      moneyCore: {
+        ...mc,
+        capital: capNum,
+        protectedCapital: protNum,
+        riskCapital: riskNum,
+        dailyTarget: parseFloat(target) || 0,
+        lastUpdated: new Date().toISOString().slice(0, 10),
+      },
+      identityTimeline: it,
+    });
+  }
+
+  const protColor = (v) => v >= 80 ? "rgba(0,255,136,.9)" : v >= 50 ? "rgba(255,215,0,.9)" : "rgba(255,80,80,.9)";
+  const protPct = capNum > 0 ? Math.round((protNum / capNum) * 100) : 0;
+
+  return (
+    <div className="v141-protect-section">
+      <div className="v141-protect-title">CAPITAL PROTECTION ENGINE</div>
+      <div className="v141-protect-inputs">
+        <div className="v141-input-row">
+          <div className="v141-input-label">Total Capital</div>
+          <input className="v141-input" type="number" value={capital} onChange={e => setCapital(e.target.value)} placeholder="0" />
+        </div>
+        <div className="v141-input-row">
+          <div className="v141-input-label">Protected</div>
+          <input className="v141-input" type="number" value={protected_} onChange={e => setProtected(e.target.value)} placeholder="0" />
+        </div>
+        <div className="v141-input-row">
+          <div className="v141-input-label">Daily Target</div>
+          <input className="v141-input" type="number" value={target} onChange={e => setTarget(e.target.value)} placeholder="0" />
+        </div>
+      </div>
+      <div className="v141-protect-stats">
+        <div className="v141-protect-cell">
+          <div className="v141-cell-label">Risk Capital</div>
+          <div className="v141-cell-val" style={{ color: highRisk ? "rgba(255,80,80,.9)" : "rgba(255,215,0,.8)", fontSize: ".78rem" }}>
+            {riskNum.toLocaleString()}
+          </div>
+        </div>
+        <div className="v141-protect-cell">
+          <div className="v141-cell-label">Risk %</div>
+          <div className="v141-cell-val" style={{ color: highRisk ? "rgba(255,80,80,.9)" : "rgba(255,215,0,.8)", fontSize: ".78rem" }}>
+            {riskPct}%
+          </div>
+        </div>
+        <div className="v141-protect-cell">
+          <div className="v141-cell-label">Protected %</div>
+          <div className="v141-cell-val" style={{ color: protColor(protPct), fontSize: ".78rem" }}>
+            {protPct}%
+          </div>
+        </div>
+      </div>
+      {highRisk && (
+        <div className="v141-risk-warning">
+          ⚠ Risk exposure exceeds 50% of capital. Reduce or protect more capital before trading.
+        </div>
+      )}
+      <button className="v141-save-btn" onClick={save}>SAVE CAPITAL ALLOCATION</button>
+    </div>
+  );
+}
+
+// ─── V14.1 P/L TRACKER ────────────────────────────────────────
+function V141PLTracker({ state, upd }) {
+  const mc = state.moneyCore || INIT_V141.moneyCore;
+  const [daily, setDaily] = useState(String(mc.dailyResult || 0));
+  const [weekly, setWeekly] = useState(String(mc.weeklyResult || 0));
+
+  const dailyNum = parseFloat(daily) || 0;
+  const weeklyNum = parseFloat(weekly) || 0;
+  const target = mc.dailyTarget || 0;
+  const targetReached = target > 0 && dailyNum >= target;
+  const plColor = (v) => v > 0 ? "rgba(0,255,136,.9)" : v < 0 ? "rgba(255,80,80,.9)" : "rgba(255,215,0,.7)";
+
+  function save() {
+    let it = state.identityTimeline || {};
+    if (targetReached) {
+      try { it = v133_recordEntry(it, "discipline", "DAILY TARGET REACHED", `+${dailyNum} TRX — Target: ${target} TRX`, "HIGH"); } catch {}
+    }
+    upd({
+      moneyCore: {
+        ...mc,
+        dailyResult: dailyNum,
+        weeklyResult: weeklyNum,
+        lastUpdated: new Date().toISOString().slice(0, 10),
+      },
+      identityTimeline: it,
+    });
+  }
+
+  return (
+    <div className="v141-pl-section">
+      <div className="v141-pl-title">P/L TRACKER</div>
+      <div className="v141-dash-grid" style={{ marginBottom: 10 }}>
+        <div className="v141-dash-cell">
+          <div className="v141-cell-label">Daily Target</div>
+          <div className="v141-cell-val" style={{ color: "rgba(255,215,0,.8)", fontSize: ".78rem" }}>{target}</div>
+          <div className="v141-cell-sub">TRX</div>
+        </div>
+        <div className="v141-dash-cell">
+          <div className="v141-cell-label">Status</div>
+          <div className="v141-cell-val" style={{ color: targetReached ? "rgba(0,255,136,.9)" : "rgba(255,215,0,.5)", fontSize: ".6rem" }}>
+            {targetReached ? "✓ REACHED" : "IN PROGRESS"}
+          </div>
+        </div>
+      </div>
+      <div style={{ display: "flex", flexDirection: "column", gap: 8, marginBottom: 10 }}>
+        <div className="v141-pl-input-row">
+          <div className="v141-pl-label">Daily P/L</div>
+          <input className="v141-input" type="number" value={daily} onChange={e => setDaily(e.target.value)} placeholder="0" />
+        </div>
+        <div className="v141-pl-input-row">
+          <div className="v141-pl-label">Weekly P/L</div>
+          <input className="v141-input" type="number" value={weekly} onChange={e => setWeekly(e.target.value)} placeholder="0" />
+        </div>
+      </div>
+      <div className="v141-dash-grid">
+        <div className="v141-dash-cell">
+          <div className="v141-cell-label">Daily P/L</div>
+          <div className="v141-cell-val" style={{ color: plColor(dailyNum), fontSize: ".78rem" }}>
+            {dailyNum > 0 ? "+" : ""}{dailyNum}
+          </div>
+        </div>
+        <div className="v141-dash-cell">
+          <div className="v141-cell-label">Weekly P/L</div>
+          <div className="v141-cell-val" style={{ color: plColor(weeklyNum), fontSize: ".78rem" }}>
+            {weeklyNum > 0 ? "+" : ""}{weeklyNum}
+          </div>
+        </div>
+      </div>
+      <button className="v141-save-btn" onClick={save} style={{ marginTop: 10 }}>SAVE P/L DATA</button>
+    </div>
+  );
+}
+
+// ─── V14.1 TRADE JOURNAL ──────────────────────────────────────
+function V141TradeJournal({ state, upd }) {
+  const mc = state.moneyCore || INIT_V141.moneyCore;
+  const journal = mc.tradeJournal || [];
+  const today = new Date().toISOString().slice(0, 10);
+
+  const [reason, setReason] = useState("");
+  const [emotion, setEmotion] = useState("calm");
+  const [result, setResult] = useState("WIN");
+  const [amount, setAmount] = useState("");
+  const [lesson, setLesson] = useState("");
+
+  const EMOTIONS = ["calm", "neutral", "anxious", "greedy", "fearful", "confident", "frustrated", "revenge"];
+  const RESULTS = ["WIN", "LOSS", "BREAKEVEN"];
+
+  function addTrade() {
+    const r = reason.trim();
+    if (!r) return;
+    const entry = {
+      id: `tr_${Date.now()}`,
+      date: today,
+      reason: r,
+      emotion,
+      result,
+      amount: parseFloat(amount) || 0,
+      lesson: lesson.trim(),
+      ts: Date.now(),
+    };
+    const updated = [entry, ...journal].slice(0, 200);
+
+    // Timeline integration
+    let it = state.identityTimeline || {};
+    const resultLabel = result === "WIN" ? "TRADE WIN" : result === "LOSS" ? "TRADE LOSS" : "TRADE BREAKEVEN";
+    const severity = result === "LOSS" ? "HIGH" : result === "WIN" ? "MEDIUM" : "LOW";
+    try { it = v133_recordEntry(it, "discipline", resultLabel, `${r} · Emotion: ${emotion} · ${entry.amount} TRX`, severity); } catch {}
+
+    upd({ moneyCore: { ...mc, tradeJournal: updated }, identityTimeline: it });
+    setReason(""); setEmotion("calm"); setResult("WIN"); setAmount(""); setLesson("");
+  }
+
+  return (
+    <div className="v141-journal-section">
+      <div className="v141-journal-title">TRADE JOURNAL</div>
+
+      {/* Add form */}
+      <div className="v141-trade-form">
+        <div className="v141-form-row">
+          <div className="v141-form-label">Reason</div>
+          <input className="v141-input" value={reason} onChange={e => setReason(e.target.value)}
+            placeholder="Entry reason…" maxLength={120} />
+        </div>
+        <div className="v141-form-row">
+          <div className="v141-form-label">Emotion</div>
+          <select className="v141-select" value={emotion} onChange={e => setEmotion(e.target.value)}>
+            {EMOTIONS.map(em => <option key={em} value={em}>{em}</option>)}
+          </select>
+        </div>
+        <div className="v141-form-row">
+          <div className="v141-form-label">Result</div>
+          <div className="v141-result-btns">
+            {RESULTS.map(r => (
+              <button key={r}
+                className={`v141-result-btn ${r.toLowerCase()}${result === r ? " active" : ""}`}
+                onClick={() => setResult(r)}>
+                {r === "BREAKEVEN" ? "B/E" : r}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="v141-form-row">
+          <div className="v141-form-label">TRX Amount</div>
+          <input className="v141-input" type="number" value={amount}
+            onChange={e => setAmount(e.target.value)} placeholder="0" />
+        </div>
+        <div className="v141-form-row">
+          <div className="v141-form-label">Lesson</div>
+          <input className="v141-input" value={lesson} onChange={e => setLesson(e.target.value)}
+            placeholder="What did you learn?" maxLength={200} />
+        </div>
+        <button className="v141-add-trade-btn" onClick={addTrade}>+ LOG TRADE</button>
+      </div>
+
+      {/* Journal list */}
+      {journal.length === 0 ? (
+        <div className="v141-journal-empty">No trades logged yet. Begin writing your financial history.</div>
+      ) : (
+        <div className="v141-trade-list">
+          {journal.slice(0, 30).map(entry => {
+            const cls = entry.result === "WIN" ? "win" : entry.result === "LOSS" ? "loss" : "be";
+            return (
+              <div key={entry.id} className={`v141-trade-item ${cls}`}>
+                <div className="v141-trade-header">
+                  <div className="v141-trade-date">{entry.date}</div>
+                  <div className={`v141-trade-result-badge ${cls}`}>{entry.result}</div>
+                </div>
+                <div className="v141-trade-reason">{entry.reason}</div>
+                <div className="v141-trade-meta">
+                  <span>Emotion: {entry.emotion}</span>
+                  {entry.amount !== 0 && <span>{entry.amount > 0 ? "+" : ""}{entry.amount} TRX</span>}
+                </div>
+                {entry.lesson && <div className="v141-trade-lesson">📖 {entry.lesson}</div>}
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ─── V14.1 DISCIPLINE RULES ───────────────────────────────────
+function V141DisciplineRules({ state, upd }) {
+  const mc = state.moneyCore || INIT_V141.moneyCore;
+  const rules = mc.rules && mc.rules.length > 0
+    ? mc.rules
+    : [...INIT_V141.moneyCore.rules];
+
+  const honored = rules.filter(r => r.status === "honored").length;
+  const violated = rules.filter(r => r.status === "violated").length;
+  const total = honored + violated;
+  const honorPct = total > 0 ? Math.round((honored / total) * 100) : 100;
+
+  function setStatus(id, status) {
+    const prev = rules.find(r => r.id === id) || {};
+    const newStatus = prev.status === status ? "neutral" : status;
+    const updated = rules.map(r => r.id === id ? { ...r, status: newStatus } : r);
+
+    let it = state.identityTimeline || {};
+    const ruleText = (rules.find(r => r.id === id) || {}).text || "";
+    if (newStatus === "honored") {
+      try { it = v133_recordEntry(it, "discipline", "RULE HONORED", ruleText, "LOW"); } catch {}
+    } else if (newStatus === "violated") {
+      try { it = v133_recordEntry(it, "discipline", "RULE VIOLATED", ruleText, "HIGH"); } catch {}
+    }
+
+    upd({ moneyCore: { ...mc, rules: updated }, identityTimeline: it });
+  }
+
+  function resetRules() {
+    upd({ moneyCore: { ...mc, rules: INIT_V141.moneyCore.rules.map(r => ({ ...r, status: "neutral" })) } });
+  }
+
+  return (
+    <div className="v141-rules-section">
+      <div className="v141-rules-title">DISCIPLINE RULES</div>
+
+      {/* Honor rate */}
+      <div className="v141-goal-wrap" style={{ marginBottom: 12 }}>
+        <div className="v141-goal-header">
+          <div className="v141-goal-label">HONOR RATE</div>
+          <div className="v141-goal-pct" style={{
+            color: honorPct >= 80 ? "rgba(0,255,136,.9)" : honorPct >= 50 ? "rgba(255,215,0,.9)" : "rgba(255,80,80,.9)"
+          }}>{honorPct}%</div>
+        </div>
+        <div className="v141-goal-bar-outer">
+          <div className="v141-goal-bar-fill" style={{
+            width: `${honorPct}%`,
+            background: honorPct >= 80
+              ? "linear-gradient(90deg,rgba(0,200,100,.6),rgba(0,255,136,.9))"
+              : honorPct >= 50
+              ? "linear-gradient(90deg,rgba(200,150,0,.6),rgba(255,215,0,.9))"
+              : "linear-gradient(90deg,rgba(200,50,50,.6),rgba(255,80,80,.9))",
+          }} />
+        </div>
+        <div className="v141-goal-meta">
+          <span>{honored} honored · {violated} violated</span>
+          <span>{rules.filter(r => r.status === "neutral").length} neutral</span>
+        </div>
+      </div>
+
+      {rules.map(rule => (
+        <div key={rule.id} className={`v141-rule-item${rule.status !== "neutral" ? ` ${rule.status}` : ""}`}>
+          <div className="v141-rule-text">{rule.text}</div>
+          <div className="v141-rule-btns">
+            <button
+              className={`v141-rule-btn honor${rule.status === "honored" ? " active" : ""}`}
+              onClick={() => setStatus(rule.id, "honored")}>
+              ✓
+            </button>
+            <button
+              className={`v141-rule-btn violate${rule.status === "violated" ? " active" : ""}`}
+              onClick={() => setStatus(rule.id, "violated")}>
+              ✗
+            </button>
+          </div>
+        </div>
+      ))}
+
+      <button className="v141-rules-reset-btn" onClick={resetRules}>RESET ALL RULES</button>
+    </div>
+  );
+}
+
+// ─── END V14.1 MONEY COMMAND CENTER ARC ──────────────────────
+
+// ════════════════════════════════════════════════════════════
+// ASCENSION OS V14.2 — COMMAND CENTER ARC
+// ════════════════════════════════════════════════════════════
+
+// ─── V14.2 INIT ───────────────────────────────────────────────
+const INIT_V142 = {
+  commandCenterV2: {
+    dayCompletion: 0,
+    strongestDomain: null,
+    weakestDomain: null,
+    activeThreats: [],
+    todayOrders: [],
+    missionStatus: "ACTIVE",
+    lastBriefing: null,
+    domainScores: { mind: 0, body: 0, money: 0, learning: 0, projects: 0 },
+  },
+};
+
+// ─── V14.3 ORACLE INTELLIGENCE ARC INIT ──────────────────────
+const INIT_V143 = {
+  oracleIntelligence: {
+    mode: "advisor",
+    dailyCommand: "",
+    strongestDomain: "",
+    weakestDomain: "",
+    threatLevel: "LOW",
+    recommendations: [],
+    history: [],
+    lastAnalysis: null,
+  },
+};
+
+// ─── V14.3 CSS ────────────────────────────────────────────────
+const CSS_V143 = `
+/* ════════════════════════════════════════════════════════
+   ASCENSION OS V14.3 — ORACLE INTELLIGENCE ARC STYLES
+════════════════════════════════════════════════════════ */
+
+/* ── COMMAND BRIEFING CARD ── */
+.v143-briefing-card {
+  border-radius: 13px; padding: 15px 14px;
+  background: linear-gradient(155deg, rgba(0,6,22,.97), rgba(2,2,12,.99));
+  border: 1px solid rgba(0,229,255,.22);
+  position: relative; overflow: hidden; margin-bottom: 10px;
+}
+.v143-briefing-card::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(0,229,255,.55), transparent);
+}
+.v143-bc-tag {
+  font-family: var(--fm); font-size: .36rem; letter-spacing: .3em;
+  color: rgba(0,200,255,.5); text-transform: uppercase;
+  display: flex; align-items: center; gap: 6px; margin-bottom: 10px;
+}
+.v143-bc-dot {
+  width: 5px; height: 5px; border-radius: 50%;
+  background: rgba(0,200,255,.8); box-shadow: 0 0 6px rgba(0,200,255,.5);
+  animation: syspulse 2s ease infinite;
+}
+.v143-bc-title {
+  font-family: var(--fh); font-size: .62rem; font-weight: 900;
+  letter-spacing: .18em; color: var(--cy); text-transform: uppercase;
+  text-shadow: 0 0 14px rgba(0,229,255,.3); margin-bottom: 12px;
+}
+.v143-bc-grid {
+  display: flex; flex-direction: column; gap: 8px;
+}
+.v143-bc-row {
+  display: flex; align-items: flex-start; gap: 10px;
+  padding: 9px 11px; border-radius: 10px;
+  background: rgba(0,0,0,.4); border: 1px solid rgba(255,255,255,.05);
+}
+.v143-bc-row.mission { border-color: rgba(0,229,255,.12); }
+.v143-bc-row.threat  { border-color: rgba(255,0,44,.14); }
+.v143-bc-row.action  { border-color: rgba(0,255,136,.12); }
+.v143-bc-label {
+  font-family: var(--fm); font-size: .36rem; letter-spacing: .2em;
+  color: var(--dm); text-transform: uppercase; min-width: 52px; padding-top: 1px;
+}
+.v143-bc-val {
+  font-family: var(--fb); font-size: .72rem; font-weight: 600; color: var(--tx); flex: 1;
+}
+.v143-bc-row.mission .v143-bc-val { color: var(--cy); }
+.v143-bc-row.threat .v143-bc-val  { color: rgba(255,100,100,.85); }
+.v143-bc-row.action .v143-bc-val  { color: rgba(0,220,100,.85); }
+
+/* ── LIVE ADVISOR PANEL ── */
+.v143-advisor-panel {
+  border-radius: 13px; padding: 14px;
+  background: rgba(0,4,16,.92); border: 1px solid rgba(119,0,238,.22);
+  position: relative; overflow: hidden; margin-bottom: 10px;
+}
+.v143-advisor-panel::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(180,100,255,.45), transparent);
+}
+.v143-advisor-title {
+  font-family: var(--fh); font-size: .44rem; font-weight: 700;
+  letter-spacing: .24em; color: rgba(180,100,255,.6); text-transform: uppercase;
+  margin-bottom: 10px; display: flex; align-items: center; gap: 7px;
+}
+.v143-advisor-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 7px;
+}
+.v143-adv-cell {
+  padding: 8px 10px; border-radius: 9px;
+  background: rgba(0,0,0,.38); border: 1px solid rgba(255,255,255,.05);
+  display: flex; flex-direction: column; gap: 3px;
+}
+.v143-adv-label {
+  font-family: var(--fm); font-size: .34rem; color: var(--dm);
+  text-transform: uppercase; letter-spacing: .1em;
+}
+.v143-adv-val {
+  font-family: var(--fh); font-size: .58rem; font-weight: 900;
+  letter-spacing: .06em;
+}
+.v143-adv-val.online  { color: var(--gr); }
+.v143-adv-val.low     { color: var(--gr); }
+.v143-adv-val.yellow  { color: var(--go); }
+.v143-adv-val.red     { color: var(--r); }
+.v143-adv-val.critical{ color: var(--r); animation: breach-txt-glitch 1.8s ease infinite; }
+
+/* ── DAILY COMMAND STRIP ── */
+.v143-daily-command {
+  padding: 11px 13px; border-radius: 11px; margin-bottom: 10px;
+  background: linear-gradient(135deg, rgba(119,0,238,.08), rgba(0,0,0,.55));
+  border: 1px solid rgba(119,0,238,.28);
+  position: relative; overflow: hidden;
+}
+.v143-daily-command::after {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(180,100,255,.4), transparent);
+}
+.v143-dc-tag {
+  font-family: var(--fm); font-size: .35rem; letter-spacing: .28em;
+  color: rgba(180,100,255,.5); text-transform: uppercase; margin-bottom: 5px;
+}
+.v143-dc-text {
+  font-family: var(--fb); font-size: .76rem; font-weight: 600;
+  color: rgba(220,210,255,.9); line-height: 1.45;
+}
+
+/* ── ORACLE SPEECH CARD ── */
+.v143-oracle-speech {
+  padding: 12px 13px; border-radius: 11px; margin-bottom: 10px;
+  border-left: 2px solid var(--cy);
+  background: rgba(0,229,255,.03);
+  font-family: var(--fm); font-size: .52rem;
+  color: rgba(160,220,255,.65); font-style: italic; line-height: 1.75;
+}
+.v143-speech-line { margin-bottom: 4px; }
+.v143-speech-line:last-child { margin-bottom: 0; }
+
+/* ── DOMAIN ANALYSIS V143 ── */
+.v143-domain-analysis {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 7px;
+  margin-bottom: 10px;
+}
+.v143-da-cell {
+  padding: 10px 11px; border-radius: 10px;
+  display: flex; flex-direction: column; gap: 4px; overflow: hidden;
+}
+.v143-da-cell.strongest {
+  background: rgba(0,255,136,.04); border: 1px solid rgba(0,255,136,.2);
+}
+.v143-da-cell.weakest {
+  background: rgba(255,0,44,.04); border: 1px solid rgba(255,0,44,.18);
+}
+.v143-da-label {
+  font-family: var(--fm); font-size: .34rem; letter-spacing: .2em;
+  color: var(--dm); text-transform: uppercase;
+}
+.v143-da-domain {
+  font-family: var(--fh); font-size: .8rem; font-weight: 900;
+  letter-spacing: .1em; text-transform: uppercase;
+}
+.v143-da-cell.strongest .v143-da-domain { color: var(--gr); text-shadow: 0 0 10px rgba(0,255,136,.3); }
+.v143-da-cell.weakest   .v143-da-domain { color: var(--r);  text-shadow: 0 0 10px rgba(255,0,44,.2); }
+
+/* ── ORACLE RECOMMENDATIONS ── */
+.v143-recs-card {
+  border-radius: 12px; padding: 13px 14px;
+  background: rgba(0,0,0,.45); border: 1px solid rgba(255,215,0,.14);
+  margin-bottom: 10px;
+}
+.v143-recs-title {
+  font-family: var(--fh); font-size: .42rem; font-weight: 700;
+  letter-spacing: .22em; color: rgba(255,215,0,.5); text-transform: uppercase;
+  margin-bottom: 9px; display: flex; align-items: center; gap: 6px;
+}
+.v143-recs-list { display: flex; flex-direction: column; gap: 6px; }
+.v143-rec-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px 10px; border-radius: 9px;
+  background: rgba(255,255,255,.024); border: 1px solid rgba(255,255,255,.05);
+}
+.v143-rec-num {
+  font-family: var(--fh); font-size: .44rem; font-weight: 900;
+  color: rgba(255,215,0,.5); min-width: 14px;
+}
+.v143-rec-text {
+  font-family: var(--fb); font-size: .7rem; font-weight: 500; color: var(--tx);
+}
+
+/* ── ORACLE HISTORY TIMELINE ── */
+.v143-history-card {
+  border-radius: 12px; padding: 13px 14px;
+  background: rgba(0,0,0,.4); border: 1px solid rgba(255,255,255,.06);
+  margin-bottom: 10px;
+}
+.v143-hist-title {
+  font-family: var(--fh); font-size: .42rem; font-weight: 700;
+  letter-spacing: .22em; color: var(--dm); text-transform: uppercase;
+  margin-bottom: 9px;
+}
+.v143-hist-list { display: flex; flex-direction: column; gap: 5px; max-height: 220px; overflow-y: auto; }
+.v143-hist-entry {
+  display: flex; align-items: flex-start; gap: 9px; padding: 7px 9px;
+  border-radius: 8px; background: rgba(255,255,255,.018);
+  border: 1px solid rgba(255,255,255,.04);
+}
+.v143-hist-ts {
+  font-family: var(--fm); font-size: .34rem; color: var(--dm);
+  letter-spacing: .06em; white-space: nowrap; padding-top: 2px;
+}
+.v143-hist-body { flex: 1; }
+.v143-hist-cmd {
+  font-family: var(--fb); font-size: .64rem; font-weight: 600; color: var(--tx);
+  line-height: 1.3; margin-bottom: 2px;
+}
+.v143-hist-meta {
+  font-family: var(--fm); font-size: .34rem; color: var(--dm); letter-spacing: .05em;
+}
+.v143-hist-tl-green  { border-left: 2px solid var(--gr); }
+.v143-hist-tl-yellow { border-left: 2px solid var(--go); }
+.v143-hist-tl-red    { border-left: 2px solid var(--r); }
+
+/* ── THREAT LEVEL BADGE ── */
+.v143-threat-badge {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 3px 9px; border-radius: 6px;
+  font-family: var(--fh); font-size: .42rem; font-weight: 700; letter-spacing: .1em;
+}
+.v143-threat-badge.GREEN    { background: rgba(0,255,136,.08); border: 1px solid rgba(0,255,136,.25); color: var(--gr); }
+.v143-threat-badge.YELLOW   { background: rgba(255,215,0,.07); border: 1px solid rgba(255,215,0,.22); color: var(--go); }
+.v143-threat-badge.RED      { background: rgba(255,0,44,.07);  border: 1px solid rgba(255,0,44,.22);  color: var(--r);  }
+.v143-threat-badge.CRITICAL { background: rgba(255,0,44,.1);   border: 1px solid rgba(255,0,44,.35);  color: var(--r);
+  animation: breach-txt-glitch 2s ease infinite; }
+
+/* ── ORACLE INTELLIGENCE PANEL (Oracle tab) ── */
+.v143-intel-panel {
+  display: flex; flex-direction: column; gap: 10px;
+}
+.v143-intel-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 12px 14px; border-radius: 12px;
+  background: linear-gradient(145deg, rgba(0,4,20,.96), rgba(2,2,12,.99));
+  border: 1px solid rgba(0,229,255,.2);
+}
+.v143-ih-left { display: flex; flex-direction: column; gap: 4px; }
+.v143-ih-tag {
+  font-family: var(--fm); font-size: .36rem; letter-spacing: .3em;
+  color: rgba(0,200,255,.45); text-transform: uppercase;
+}
+.v143-ih-status {
+  font-family: var(--fh); font-size: .7rem; font-weight: 900;
+  letter-spacing: .12em; color: var(--cy);
+}
+.v143-ih-mode {
+  font-family: var(--fm); font-size: .38rem; color: rgba(0,180,255,.5); letter-spacing: .08em;
+}
+.v143-ih-dot {
+  width: 10px; height: 10px; border-radius: 50%;
+  background: var(--gr); box-shadow: 0 0 10px rgba(0,255,136,.5);
+  animation: syspulse 2s ease infinite;
+}
+`;
+
+function injectCSS_V143() {
+  if (document.getElementById("asc-v143-css")) return;
+  const s = document.createElement("style");
+  s.id = "asc-v143-css";
+  s.textContent = CSS_V143;
+  document.head.appendChild(s);
+}
+injectCSS_V143();
+
+// ─── V14.2 DOMAIN SCORE ENGINE ────────────────────────────────
+function v142_calcDomainScores(state) {
+  const today = new Date().toISOString().slice(0, 10);
+
+  // BODY
+  const gym = state.gym || {};
+  const gymDoneToday = gym.lastWorkout === today;
+  const gymStreak = gym.streak || 0;
+  const bodyRaw = (gymDoneToday ? 40 : 0) + Math.min(40, gymStreak * 4) + Math.min(20, (state.physiqueAscension?.currentWeight ? 10 : 0));
+  const body = Math.min(100, Math.round(bodyRaw));
+
+  // MIND
+  const mc = state.missionCommand || {};
+  const missions = mc.missions || [];
+  const missionsDone = missions.filter(m => m.completed).length;
+  const totalMissions = missions.length || 1;
+  const missionPct = Math.round((missionsDone / totalMissions) * 100);
+  const shadowScore = state.shadowMirrorSystem?.shadowScore || state.shadowMirror?.score || 0;
+  const auraScore = state.auraScore || 0;
+  const mind = Math.min(100, Math.round(missionPct * 0.4 + (auraScore * 0.4) + Math.min(20, (100 - shadowScore) * 0.2)));
+
+  // MONEY
+  const moneyCore = state.moneyCore || {};
+  const moneyScore = moneyCore.disciplineScore || 0;
+  const tradeJournal = moneyCore.tradeJournal || [];
+  const hasJournalToday = tradeJournal.some(t => t.date === today);
+  const money = Math.min(100, Math.round(moneyScore * 0.7 + (hasJournalToday ? 30 : 0)));
+
+  // LEARNING
+  const ee = state.executionEngine || {};
+  const focusSessions = ee.weeklyObjectives || [];
+  const focusDone = focusSessions.filter(o => o.completed).length;
+  const focusTotal = focusSessions.length || 1;
+  const focusPct = Math.round((focusDone / focusTotal) * 100);
+  const masteryDomains = state.masteryEngine?.domains || {};
+  const avgMastery = Object.values(masteryDomains).length > 0
+    ? Math.round(Object.values(masteryDomains).reduce((a, d) => a + (d.xp || 0), 0) / Object.values(masteryDomains).length / 10)
+    : 0;
+  const learning = Math.min(100, Math.round(focusPct * 0.5 + Math.min(50, avgMastery)));
+
+  // PROJECTS
+  const sf = state.sovereignFoundation || {};
+  const wantedGoals = sf.wantedGoals || [];
+  const completedGoals = wantedGoals.filter(g => g.status === "complete" || g.completed).length;
+  const totalGoals = wantedGoals.length || 1;
+  const goalPct = Math.round((completedGoals / totalGoals) * 100);
+  const directives = sf.directives || [];
+  const activeDirs = directives.filter(d => d.status === "active").length;
+  const projects = Math.min(100, Math.round(goalPct * 0.6 + Math.min(40, activeDirs * 10)));
+
+  return { mind, body, money, learning, projects };
+}
+
+// ─── V14.2 DAY COMPLETION ENGINE ──────────────────────────────
+function v142_calcDayCompletion(state) {
+  const today = new Date().toISOString().slice(0, 10);
+  let score = 0;
+  let total = 0;
+
+  // Mission completion (25%)
+  const mc = state.missionCommand || {};
+  const missions = mc.missions || [];
+  if (missions.length > 0) {
+    total += 25;
+    const done = missions.filter(m => m.completed).length;
+    score += Math.round((done / missions.length) * 25);
+  }
+
+  // Gym (20%)
+  total += 20;
+  if ((state.gym || {}).lastWorkout === today) score += 20;
+
+  // Journal (20%)
+  total += 20;
+  const tradeJournal = (state.moneyCore || {}).tradeJournal || [];
+  if (tradeJournal.some(t => t.date === today)) score += 20;
+
+  // Recovery / Presence (15%)
+  total += 15;
+  const pa = state.physiqueAscension || {};
+  const dailyKey = `presence_${today}`;
+  const presenceDone = ((pa.dailyChecklist || {})[dailyKey] || []).length;
+  if (presenceDone >= 1) score += 15;
+
+  // Trade discipline (20%)
+  total += 20;
+  const moneyScore = (state.moneyCore || {}).disciplineScore || 0;
+  score += Math.round(moneyScore * 0.2);
+
+  return total > 0 ? Math.min(100, Math.round((score / total) * 100)) : 0;
+}
+
+// ─── V14.2 THREAT DETECTION ────────────────────────────────────
+function v142_detectThreats(state) {
+  const threats = [];
+  const today = new Date();
+  const todayStr = today.toISOString().slice(0, 10);
+
+  // No gym 3 days
+  const gym = state.gym || {};
+  const lastWorkout = gym.lastWorkout;
+  if (lastWorkout) {
+    const daysSince = Math.floor((today - new Date(lastWorkout)) / 86400000);
+    if (daysSince >= 3) threats.push({ id: "no_gym", icon: "⚠", msg: `NO GYM FOR ${daysSince} DAYS`, severity: "HIGH" });
+  } else if (!gym.lastWorkout) {
+    threats.push({ id: "no_gym", icon: "⚠", msg: "NO GYM LOGGED", severity: "MEDIUM" });
+  }
+
+  // No journal
+  const tradeJournal = (state.moneyCore || {}).tradeJournal || [];
+  const recentJournal = tradeJournal.filter(t => {
+    const d = new Date(t.ts || 0);
+    return (today - d) < 2 * 86400000;
+  });
+  if (recentJournal.length === 0) threats.push({ id: "no_journal", icon: "⚠", msg: "NO JOURNAL IN 2 DAYS", severity: "MEDIUM" });
+
+  // Revenge trading
+  const d = state.discipline || {};
+  if (d.todayLosses >= 2 || d.crimsonLock) {
+    threats.push({ id: "revenge_trade", icon: "⚠", msg: "REVENGE TRADING RISK", severity: "HIGH" });
+  }
+
+  // Recovery collapse
+  const auraScore = state.auraScore || 0;
+  if (auraScore < 30) threats.push({ id: "recovery", icon: "⚠", msg: "RECOVERY DECLINING", severity: "HIGH" });
+
+  // Mission failure
+  const mc = state.missionCommand || {};
+  const missions = mc.missions || [];
+  const aborted = missions.filter(m => m.status === "aborted").length;
+  if (aborted >= 2) threats.push({ id: "mission_fail", icon: "⚠", msg: "MISSION FAILURE PATTERN", severity: "MEDIUM" });
+
+  // Relapse risk (shadow score high)
+  const shadowScore = state.shadowMirrorSystem?.shadowScore || 0;
+  if (shadowScore > 65) threats.push({ id: "relapse", icon: "⚠", msg: "RELAPSE RISK INCREASING", severity: "HIGH" });
+
+  return threats;
+}
+
+// ─── V14.2 TODAY ORDERS GENERATOR ─────────────────────────────
+function v142_generateTodayOrders(state) {
+  const today = new Date().toISOString().slice(0, 10);
+  const gym = state.gym || {};
+  const tradeJournal = (state.moneyCore || {}).tradeJournal || [];
+  const pa = state.physiqueAscension || {};
+  const dailyKey = `presence_${today}`;
+  const presenceDone = ((pa.dailyChecklist || {})[dailyKey] || []).length;
+  const mc = state.missionCommand || {};
+  const missions = mc.missions || [];
+  const ee = state.executionEngine || {};
+  const focusDone = (ee.weeklyObjectives || []).some(o => o.completed);
+
+  return [
+    { id: "gym", label: "GYM PROTOCOL", icon: "◉", done: gym.lastWorkout === today },
+    { id: "journal", label: "TRADE JOURNAL", icon: "◈", done: tradeJournal.some(t => t.date === today) },
+    { id: "diet", label: "DIET LOG", icon: "◆", done: !!pa.dietLogs && Object.keys(pa.dietLogs || {}).some(k => k.includes(today)) },
+    { id: "shadow", label: "SHADOW JOURNAL", icon: "◇", done: (state.shadowMirrorSystem?.history || []).some(h => h.date === today) },
+    { id: "focus", label: "FOCUS SESSION", icon: "▷", done: focusDone },
+    { id: "recovery", label: "RECOVERY CHECK", icon: "◎", done: presenceDone >= 1 },
+    { id: "mission", label: "MISSION COMPLETE", icon: "★", done: missions.some(m => m.completed) },
+  ];
+}
+
+// ─── V14.2 DYNAMIC BRIEFING ────────────────────────────────────
+function v142_generateBriefing(state) {
+  const domainScores = v142_calcDomainScores(state);
+  const domains = ["mind", "body", "money", "learning", "projects"];
+  const sorted = [...domains].sort((a, b) => domainScores[b] - domainScores[a]);
+  const strongest = sorted[0];
+  const weakest = sorted[sorted.length - 1];
+  const dayCompletion = v142_calcDayCompletion(state);
+  const disciplineScore = state.discipline?.score || 100;
+  const streak = state.discipline?.streak || 0;
+  const identityScore = state.sovereignFoundation?.identityScore || 0;
+
+  const priorityMap = {
+    body: "Complete Gym Protocol",
+    money: "Update Trade Journal",
+    mind: "Complete Shadow Journal",
+    learning: "Begin Focus Session",
+    projects: "Review Directives",
+  };
+
+  const hour = new Date().getHours();
+  const greeting = hour < 12 ? "GOOD MORNING" : hour < 17 ? "GOOD AFTERNOON" : "GOOD EVENING";
+
+  return {
+    greeting,
+    disciplineScore: Math.round(disciplineScore),
+    identityScore: Math.round(identityScore),
+    streak,
+    strongestDomain: strongest.toUpperCase(),
+    weakestDomain: weakest.toUpperCase(),
+    priority: priorityMap[weakest] || "Review Mission Status",
+    missionStatus: "ACTIVE",
+    dayCompletion,
+    domainScores,
+  };
+}
+
+// ─── V14.2 CSS ────────────────────────────────────────────────
+const CSS_V142 = `
+/* ══ ASCENSION OS V14.2 — COMMAND CENTER ARC ══ */
+
+/* ── V142 SCAN LINE EFFECT ── */
+@keyframes v142-scan {
+  0%   { transform: translateY(-100%); opacity: 0; }
+  10%  { opacity: .6; }
+  90%  { opacity: .2; }
+  100% { transform: translateY(100vh); opacity: 0; }
+}
+@keyframes v142-pulse-border {
+  0%,100% { box-shadow: 0 0 12px rgba(0,229,255,.12), inset 0 0 8px rgba(0,229,255,.04); }
+  50%     { box-shadow: 0 0 28px rgba(0,229,255,.22), inset 0 0 14px rgba(0,229,255,.07); }
+}
+@keyframes v142-status-blink {
+  0%,100% { opacity: 1; }
+  50%     { opacity: .3; }
+}
+@keyframes v142-threat-pulse {
+  0%,100% { border-color: rgba(255,0,68,.35); box-shadow: 0 0 10px rgba(255,0,68,.1); }
+  50%     { border-color: rgba(255,0,68,.7);  box-shadow: 0 0 20px rgba(255,0,68,.25); }
+}
+@keyframes v142-domain-fill {
+  from { stroke-dashoffset: 283; }
+}
+@keyframes v142-cc-enter {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes v142-radar-spin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+@keyframes v142-glow-breathe {
+  0%,100% { opacity: .6; }
+  50%     { opacity: 1; }
+}
+
+/* ── CC WRAPPER ── */
+.v142-cc {
+  display: flex; flex-direction: column; gap: 10px;
+  animation: v142-cc-enter .22s cubic-bezier(.16,1,.3,1);
+  position: relative;
+}
+
+/* ── BRIEFING CARD ── */
+.v142-briefing {
+  background: linear-gradient(160deg, rgba(0,30,50,.85), rgba(2,2,10,.92));
+  border: 1px solid rgba(0,229,255,.22);
+  border-radius: 16px; padding: 18px 16px;
+  position: relative; overflow: hidden;
+  animation: v142-pulse-border 4s ease infinite;
+}
+.v142-briefing::before {
+  content: ''; position: absolute; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(0,229,255,.4), transparent);
+  animation: v142-scan 6s linear infinite;
+  pointer-events: none;
+}
+.v142-briefing-corner {
+  position: absolute; top: 10px; right: 12px;
+  font-family: var(--fm); font-size: .34rem;
+  color: rgba(0,229,255,.4); letter-spacing: .18em;
+  display: flex; align-items: center; gap: 5px;
+}
+.v142-briefing-corner-dot {
+  width: 5px; height: 5px; border-radius: 50%;
+  background: rgba(0,229,255,.7);
+  box-shadow: 0 0 6px rgba(0,229,255,.6);
+  animation: v142-status-blink 1.4s ease infinite;
+}
+.v142-greeting {
+  font-family: var(--fm); font-size: .38rem;
+  color: rgba(0,229,255,.55); letter-spacing: .22em;
+  text-transform: uppercase; margin-bottom: 3px;
+}
+.v142-callsign {
+  font-family: var(--fh); font-size: 1.05rem; font-weight: 900;
+  color: var(--tx); letter-spacing: .06em;
+  text-shadow: 0 0 20px rgba(0,229,255,.25);
+  line-height: 1; margin-bottom: 14px;
+}
+.v142-briefing-stats {
+  display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 8px;
+  margin-bottom: 14px;
+}
+.v142-bstat {
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  padding: 8px 4px; border-radius: 10px;
+  background: rgba(0,0,0,.35); border: 1px solid rgba(255,255,255,.06);
+}
+.v142-bstat-lbl {
+  font-family: var(--fm); font-size: .35rem;
+  color: var(--dm); letter-spacing: .1em; text-transform: uppercase;
+}
+.v142-bstat-val {
+  font-family: var(--fh); font-size: .8rem; font-weight: 900; line-height: 1;
+}
+.v142-briefing-divider {
+  height: 1px; background: linear-gradient(90deg, transparent, rgba(0,229,255,.15), transparent);
+  margin: 10px 0;
+}
+.v142-briefing-row {
+  display: flex; justify-content: space-between; align-items: flex-start;
+  gap: 8px; flex-wrap: wrap;
+}
+.v142-briefing-item {
+  display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 100px;
+}
+.v142-bi-label {
+  font-family: var(--fm); font-size: .34rem;
+  color: rgba(0,229,255,.45); letter-spacing: .18em; text-transform: uppercase;
+}
+.v142-bi-value {
+  font-family: var(--fh); font-size: .54rem; font-weight: 700;
+  color: var(--tx); letter-spacing: .06em;
+}
+.v142-bi-value.strong { color: var(--gr); text-shadow: 0 0 8px var(--grg); }
+.v142-bi-value.weak   { color: var(--go); text-shadow: 0 0 8px var(--gog); }
+.v142-bi-value.active { color: var(--cy); text-shadow: 0 0 8px var(--cyg); }
+.v142-bi-value.priority { color: rgba(255,215,0,.9); }
+
+/* ── DAY COMPLETION CARD ── */
+.v142-completion-card {
+  background: rgba(2,6,18,.88);
+  border: 1px solid rgba(0,255,136,.18);
+  border-radius: 14px; padding: 14px 15px;
+  position: relative; overflow: hidden;
+}
+.v142-completion-header {
+  display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;
+}
+.v142-completion-title {
+  font-family: var(--fh); font-size: .5rem; font-weight: 700;
+  letter-spacing: .18em; color: var(--dm); text-transform: uppercase;
+}
+.v142-completion-pct {
+  font-family: var(--fh); font-size: 1.6rem; font-weight: 900;
+  line-height: 1;
+}
+.v142-completion-bar {
+  height: 3px; background: rgba(255,255,255,.06);
+  border-radius: 3px; overflow: hidden; margin-bottom: 8px;
+}
+.v142-completion-fill {
+  height: 100%; border-radius: 3px;
+  transition: width .8s ease;
+}
+.v142-completion-sub {
+  font-family: var(--fm); font-size: .38rem;
+  color: var(--dm); letter-spacing: .08em;
+}
+
+/* ── DOMAIN PANEL ── */
+.v142-domain-panel {
+  background: rgba(2,4,14,.9);
+  border: 1px solid rgba(119,0,238,.2);
+  border-radius: 14px; padding: 14px 15px;
+}
+.v142-domain-header {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 12px;
+}
+.v142-domain-title {
+  font-family: var(--fh); font-size: .5rem; font-weight: 700;
+  letter-spacing: .18em; color: var(--dm); text-transform: uppercase;
+}
+.v142-domain-list { display: flex; flex-direction: column; gap: 7px; }
+.v142-domain-row {
+  display: flex; align-items: center; gap: 8px;
+}
+.v142-domain-name {
+  font-family: var(--fm); font-size: .42rem;
+  letter-spacing: .1em; color: var(--tx);
+  width: 64px; flex-shrink: 0; text-transform: uppercase;
+}
+.v142-domain-bar-outer {
+  flex: 1; height: 5px; background: rgba(255,255,255,.06);
+  border-radius: 3px; overflow: hidden;
+}
+.v142-domain-bar-fill {
+  height: 100%; border-radius: 3px;
+  transition: width .8s ease;
+}
+.v142-domain-score {
+  font-family: var(--fh); font-size: .46rem; font-weight: 700;
+  width: 30px; text-align: right; flex-shrink: 0;
+}
+
+/* ── PENTAGON RADAR ── */
+.v142-radar-wrap {
+  display: flex; flex-direction: column; align-items: center;
+  gap: 8px; padding: 10px 0;
+}
+.v142-radar-title {
+  font-family: var(--fm); font-size: .36rem;
+  color: rgba(0,229,255,.45); letter-spacing: .22em;
+  text-transform: uppercase;
+}
+.v142-radar-svg {
+  width: 180px; height: 180px;
+  filter: drop-shadow(0 0 12px rgba(0,229,255,.12));
+}
+.v142-radar-labels {
+  position: relative; width: 180px; height: 0;
+}
+
+/* ── ORDERS PANEL ── */
+.v142-orders-panel {
+  background: rgba(2,4,14,.9);
+  border: 1px solid rgba(255,215,0,.15);
+  border-radius: 14px; padding: 14px 15px;
+}
+.v142-orders-header {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 11px;
+}
+.v142-orders-title {
+  font-family: var(--fh); font-size: .5rem; font-weight: 700;
+  letter-spacing: .18em; color: var(--go); text-transform: uppercase;
+  text-shadow: 0 0 10px var(--gog);
+}
+.v142-orders-pct {
+  font-family: var(--fh); font-size: .54rem; font-weight: 700;
+  color: var(--go);
+}
+.v142-orders-list { display: flex; flex-direction: column; gap: 6px; }
+.v142-order-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px 10px; border-radius: 9px;
+  background: rgba(0,0,0,.3);
+  border: 1px solid rgba(255,255,255,.05);
+  transition: all .15s; cursor: default;
+}
+.v142-order-item.done {
+  background: rgba(0,255,136,.04);
+  border-color: rgba(0,255,136,.2);
+}
+.v142-order-check {
+  width: 16px; height: 16px; border-radius: 4px;
+  border: 1.5px solid rgba(255,255,255,.2);
+  flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+  font-size: .5rem;
+}
+.v142-order-item.done .v142-order-check {
+  background: rgba(0,255,136,.15); border-color: rgba(0,255,136,.5);
+  color: var(--gr);
+}
+.v142-order-icon {
+  font-size: .7rem; color: var(--dm); flex-shrink: 0;
+}
+.v142-order-label {
+  font-family: var(--fh); font-size: .46rem; font-weight: 600;
+  letter-spacing: .1em; color: var(--tx); text-transform: uppercase;
+  flex: 1;
+}
+.v142-order-item.done .v142-order-label { color: var(--dm); }
+
+/* ── THREAT PANEL ── */
+.v142-threat-panel {
+  display: flex; flex-direction: column; gap: 7px;
+}
+.v142-threat-card {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 12px; border-radius: 10px;
+  background: rgba(255,0,44,.05);
+  border: 1px solid rgba(255,0,44,.35);
+  animation: v142-threat-pulse 2s ease infinite;
+}
+.v142-threat-card.MEDIUM {
+  background: rgba(255,140,0,.05);
+  border-color: rgba(255,140,0,.3);
+  animation: none; border-color: rgba(255,140,0,.3);
+}
+.v142-threat-icon {
+  font-size: .9rem; flex-shrink: 0;
+  color: var(--r);
+}
+.v142-threat-card.MEDIUM .v142-threat-icon { color: orange; }
+.v142-threat-msg {
+  font-family: var(--fh); font-size: .48rem; font-weight: 700;
+  letter-spacing: .1em; color: var(--r); text-transform: uppercase;
+}
+.v142-threat-card.MEDIUM .v142-threat-msg { color: orange; }
+
+/* ── CC ORACLE CARD ── */
+.v142-oracle-card {
+  background: rgba(4,2,14,.9);
+  border: 1px solid rgba(187,85,255,.18);
+  border-radius: 14px; padding: 14px 15px;
+  position: relative; overflow: hidden;
+}
+.v142-oracle-card::before {
+  content: ''; position: absolute; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(187,85,255,.3), transparent);
+  animation: v142-scan 8s linear infinite;
+  pointer-events: none; top: 0;
+}
+.v142-oracle-header {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 10px;
+}
+.v142-oracle-title {
+  font-family: var(--fh); font-size: .5rem; font-weight: 700;
+  letter-spacing: .18em; color: var(--pl); text-transform: uppercase;
+  text-shadow: 0 0 10px var(--pg);
+}
+.v142-oracle-personality {
+  font-family: var(--fm); font-size: .36rem;
+  color: var(--dm); letter-spacing: .1em;
+}
+.v142-oracle-lines { display: flex; flex-direction: column; gap: 6px; }
+.v142-oracle-line {
+  font-family: var(--fb); font-size: .6rem;
+  color: rgba(200,180,255,.65); font-style: italic;
+  line-height: 1.7; padding: 6px 10px;
+  border-left: 2px solid rgba(139,0,255,.3);
+}
+
+/* ── SECTION LABEL ── */
+.v142-sec-label {
+  font-family: var(--fm); font-size: .34rem;
+  color: rgba(0,229,255,.35); letter-spacing: .26em;
+  text-transform: uppercase; display: flex; align-items: center; gap: 6px;
+  padding: 0 2px; margin-bottom: -2px;
+}
+.v142-sec-dot {
+  width: 4px; height: 4px; border-radius: 50%;
+  background: rgba(0,229,255,.6);
+  box-shadow: 0 0 5px rgba(0,229,255,.5);
+  animation: v142-status-blink 2s ease infinite;
+}
+
+/* ── STATUS STRIP ── */
+.v142-status-strip {
+  display: flex; gap: 6px; flex-wrap: wrap;
+}
+.v142-status-chip {
+  display: flex; align-items: center; gap: 4px;
+  padding: 4px 9px; border-radius: 20px;
+  font-family: var(--fm); font-size: .36rem;
+  letter-spacing: .1em; text-transform: uppercase;
+  border: 1px solid rgba(255,255,255,.1);
+  background: rgba(255,255,255,.03); color: var(--dm);
+}
+.v142-status-chip.active { border-color: rgba(0,255,136,.3); color: var(--gr); background: rgba(0,255,136,.04); }
+.v142-status-chip.warn   { border-color: rgba(255,140,0,.3);  color: orange;     background: rgba(255,140,0,.04); }
+.v142-status-chip.alert  { border-color: rgba(255,0,44,.35);  color: var(--r);   background: rgba(255,0,44,.05); animation: v142-status-blink 1.4s ease infinite; }
+.v142-chip-dot {
+  width: 5px; height: 5px; border-radius: 50%;
+  background: currentColor; flex-shrink: 0;
+}
+
+/* ── NO THREATS ── */
+.v142-no-threats {
+  padding: 12px 14px; border-radius: 10px;
+  background: rgba(0,255,136,.04); border: 1px solid rgba(0,255,136,.15);
+  font-family: var(--fm); font-size: .46rem;
+  color: rgba(0,255,136,.7); letter-spacing: .12em;
+  text-align: center; text-transform: uppercase;
+}
+`;
+
+function injectCSS_V142() {
+  if (document.getElementById("v142-css")) return;
+  const el = document.createElement("style");
+  el.id = "v142-css";
+  el.textContent = CSS_V142;
+  document.head.appendChild(el);
+}
+
+// ─── V14.2 LIFE RADAR SVG ─────────────────────────────────────
+function V142LifeRadar({ scores }) {
+  const labels = ["MIND", "BODY", "MONEY", "LEARN", "PROJ"];
+  const keys   = ["mind", "body", "money", "learning", "projects"];
+  const cx = 90, cy = 90, R = 72;
+  const n = 5;
+
+  function angleOf(i) { return (Math.PI * 2 * i / n) - Math.PI / 2; }
+  function ptAt(i, r) {
+    const a = angleOf(i);
+    return [cx + r * Math.cos(a), cy + r * Math.sin(a)];
+  }
+
+  // Grid rings
+  const rings = [0.2, 0.4, 0.6, 0.8, 1.0];
+  const axes = keys.map((_, i) => {
+    const [x2, y2] = ptAt(i, R);
+    return <line key={i} x1={cx} y1={cy} x2={x2} y2={y2}
+      stroke="rgba(0,229,255,.1)" strokeWidth="1" />;
+  });
+
+  const gridRings = rings.map((r, ri) => {
+    const pts = keys.map((_, i) => ptAt(i, R * r).join(",")).join(" ");
+    return <polygon key={ri} points={pts}
+      fill="none" stroke="rgba(0,229,255,.08)" strokeWidth="1" />;
+  });
+
+  // Data polygon
+  const dataPts = keys.map((k, i) => {
+    const val = Math.min(100, Math.max(0, scores[k] || 0)) / 100;
+    return ptAt(i, R * val);
+  });
+  const dataPath = dataPts.map((p, i) => `${i === 0 ? "M" : "L"}${p[0]},${p[1]}`).join(" ") + "Z";
+
+  // Labels
+  const labelEls = labels.map((lbl, i) => {
+    const [lx, ly] = ptAt(i, R + 14);
+    return <text key={i} x={lx} y={ly + 3} textAnchor="middle"
+      fontFamily="var(--fm)" fontSize="7" fill="rgba(0,229,255,.55)"
+      letterSpacing="1">{lbl}</text>;
+  });
+
+  return (
+    <svg className="v142-radar-svg" viewBox="0 0 180 180">
+      {gridRings}
+      {axes}
+      <path d={dataPath}
+        fill="rgba(0,229,255,.12)"
+        stroke="rgba(0,229,255,.7)"
+        strokeWidth="1.5"
+        strokeLinejoin="round" />
+      {dataPts.map(([px, py], i) => (
+        <circle key={i} cx={px} cy={py} r="3"
+          fill="rgba(0,229,255,.8)"
+          stroke="rgba(0,229,255,.4)"
+          strokeWidth="1" />
+      ))}
+      {labelEls}
+    </svg>
+  );
+}
+
+// ─── V14.2 ORACLE CC LINES ────────────────────────────────────
+function v142_generateOracleLines(state) {
+  const scores = v142_calcDomainScores(state);
+  const disciplineScore = state.discipline?.score || 100;
+  const streak = state.discipline?.streak || 0;
+  const lines = [];
+
+  if (disciplineScore >= 85) lines.push("Capital protection is holding. Discipline is your strongest asset.");
+  else if (disciplineScore < 60) lines.push("Discipline is fracturing. Tighten the protocol before the next session.");
+  else lines.push("Discipline is functional. Elevate or it regresses.");
+
+  if (scores.body < 40) lines.push("Body protocol has stalled. The gym is not optional.");
+  else if (scores.body >= 70) lines.push("Physical performance is strong. Maintain the momentum.");
+
+  if (scores.money < 40) lines.push("Financial tracking has gaps. Journal today's session.");
+  else lines.push("You are protecting capital. Continue the trade discipline.");
+
+  if (streak >= 7) lines.push(`${streak}-day streak is active. Identity is compounding.`);
+  else if (streak === 0) lines.push("The streak resets daily. Begin now — not tomorrow.");
+
+  const orders = v142_generateTodayOrders(state);
+  const incomplete = orders.filter(o => !o.done);
+  if (incomplete.length > 0) {
+    lines.push(`${incomplete.length} order${incomplete.length > 1 ? "s" : ""} remain. Execute before the day closes.`);
+  } else {
+    lines.push("All orders executed. You have operated at full capacity today.");
+  }
+
+  return lines.slice(0, 4);
+}
+
+// ─── V14.2 COMMAND CENTER HOME CARD ───────────────────────────
+function V142CommandCenterDashboard({ state, upd, setTab }) {
+  useEffect(() => { injectCSS_V142(); }, []);
+
+  const briefing  = useMemo(() => v142_generateBriefing(state), [state]);
+  const orders    = useMemo(() => v142_generateTodayOrders(state), [state]);
+  const threats   = useMemo(() => v142_detectThreats(state), [state]);
+  const oLines    = useMemo(() => v142_generateOracleLines(state), [state]);
+  const domains   = briefing.domainScores;
+  const dayPct    = briefing.dayCompletion;
+  const ordersDone = orders.filter(o => o.done).length;
+  const ordersPct  = Math.round((ordersDone / orders.length) * 100);
+
+  const domainColors = {
+    mind:      { fill: "linear-gradient(90deg,rgba(187,85,255,.7),rgba(139,0,238,.9))", val: "rgba(187,85,255,.9)" },
+    body:      { fill: "linear-gradient(90deg,rgba(0,255,136,.6),rgba(0,200,100,.9))",  val: "var(--gr)" },
+    money:     { fill: "linear-gradient(90deg,rgba(255,215,0,.7),rgba(255,165,0,.9))",  val: "var(--go)" },
+    learning:  { fill: "linear-gradient(90deg,rgba(0,229,255,.6),rgba(0,180,220,.9))",  val: "var(--cy)" },
+    projects:  { fill: "linear-gradient(90deg,rgba(255,100,0,.6),rgba(255,150,30,.9))", val: "rgba(255,140,0,.9)" },
+  };
+
+  const completionColor = dayPct >= 80
+    ? "var(--gr)" : dayPct >= 50
+    ? "var(--go)" : "var(--r)";
+
+  const completionBarBg = dayPct >= 80
+    ? "linear-gradient(90deg,rgba(0,200,100,.6),rgba(0,255,136,.9))"
+    : dayPct >= 50
+    ? "linear-gradient(90deg,rgba(200,150,0,.6),rgba(255,215,0,.9))"
+    : "linear-gradient(90deg,rgba(200,50,50,.6),rgba(255,80,80,.9))";
+
+  const missionStatus = threats.filter(t => t.severity === "HIGH").length === 0 ? "ACTIVE" : "ALERT";
+  const statusChipCls = missionStatus === "ACTIVE" ? "active" : "alert";
+
+  return (
+    <div className="v142-cc">
+
+      {/* ── BRIEFING CARD ── */}
+      <div className="v142-briefing">
+        <div className="v142-briefing-corner">
+          <div className="v142-briefing-corner-dot" />
+          LIVE
+        </div>
+        <div className="v142-greeting">{briefing.greeting}</div>
+        <div className="v142-callsign">PRASANANATHAN</div>
+
+        <div className="v142-briefing-stats">
+          <div className="v142-bstat">
+            <div className="v142-bstat-lbl">Discipline</div>
+            <div className="v142-bstat-val" style={{ color: briefing.disciplineScore >= 80 ? "var(--gr)" : briefing.disciplineScore >= 50 ? "var(--go)" : "var(--r)" }}>
+              {briefing.disciplineScore}
+            </div>
+          </div>
+          <div className="v142-bstat">
+            <div className="v142-bstat-lbl">Identity</div>
+            <div className="v142-bstat-val" style={{ color: "rgba(187,85,255,.9)" }}>
+              {briefing.identityScore}
+            </div>
+          </div>
+          <div className="v142-bstat">
+            <div className="v142-bstat-lbl">Streak</div>
+            <div className="v142-bstat-val" style={{ color: briefing.streak >= 7 ? "var(--gr)" : "var(--go)" }}>
+              {briefing.streak}d
+            </div>
+          </div>
+          <div className="v142-bstat">
+            <div className="v142-bstat-lbl">Status</div>
+            <div className="v142-bstat-val" style={{ fontSize: ".5rem", color: missionStatus === "ACTIVE" ? "var(--gr)" : "var(--r)" }}>
+              {missionStatus}
+            </div>
+          </div>
+        </div>
+
+        <div className="v142-briefing-divider" />
+
+        <div className="v142-briefing-row">
+          <div className="v142-briefing-item">
+            <div className="v142-bi-label">Strongest</div>
+            <div className="v142-bi-value strong">{briefing.strongestDomain}</div>
+          </div>
+          <div className="v142-briefing-item">
+            <div className="v142-bi-label">Weakest</div>
+            <div className="v142-bi-value weak">{briefing.weakestDomain}</div>
+          </div>
+          <div className="v142-briefing-item">
+            <div className="v142-bi-label">Priority</div>
+            <div className="v142-bi-value priority">{briefing.priority}</div>
+          </div>
+        </div>
+      </div>
+
+      {/* ── V14.3 COMMAND BRIEFING CARD ── */}
+      <V143CommandBriefingCard state={state} />
+
+      {/* ── V14.3 DAILY COMMAND ── */}
+      <V143DailyCommandStrip state={state} />
+
+      {/* ── STATUS STRIP ── */}
+      <div className="v142-status-strip">
+        <div className={`v142-status-chip ${statusChipCls}`}>
+          <div className="v142-chip-dot" />
+          MISSION {missionStatus}
+        </div>
+        {threats.length > 0 && (
+          <div className="v142-status-chip warn">
+            <div className="v142-chip-dot" />
+            {threats.length} THREAT{threats.length > 1 ? "S" : ""}
+          </div>
+        )}
+        <div className={`v142-status-chip ${dayPct >= 80 ? "active" : dayPct >= 40 ? "warn" : "alert"}`}>
+          <div className="v142-chip-dot" />
+          {dayPct}% COMPLETE
+        </div>
+      </div>
+
+      {/* ── DAY COMPLETION ── */}
+      <div className="v142-completion-card">
+        <div className="v142-completion-header">
+          <div className="v142-completion-title">DAY COMPLETION</div>
+          <div className="v142-completion-pct" style={{ color: completionColor }}>{dayPct}%</div>
+        </div>
+        <div className="v142-completion-bar">
+          <div className="v142-completion-fill" style={{ width: `${dayPct}%`, background: completionBarBg }} />
+        </div>
+        <div className="v142-completion-sub">
+          {ordersDone}/{orders.length} orders executed
+        </div>
+      </div>
+
+      {/* ── TODAY'S ORDERS ── */}
+      <div className="v142-sec-label"><div className="v142-sec-dot" />TODAY'S ORDERS</div>
+      <div className="v142-orders-panel">
+        <div className="v142-orders-header">
+          <div className="v142-orders-title">MISSION ORDERS</div>
+          <div className="v142-orders-pct">{ordersPct}%</div>
+        </div>
+        <div className="v142-orders-list">
+          {orders.map(order => (
+            <div key={order.id} className={`v142-order-item${order.done ? " done" : ""}`}>
+              <div className="v142-order-check">{order.done ? "✓" : ""}</div>
+              <div className="v142-order-icon">{order.icon}</div>
+              <div className="v142-order-label">{order.label}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* ── DOMAIN ANALYSIS + RADAR ── */}
+      <div className="v142-sec-label"><div className="v142-sec-dot" />DOMAIN ANALYSIS</div>
+      <div className="v142-domain-panel">
+        <div className="v142-domain-header">
+          <div className="v142-domain-title">LIFE DOMAINS</div>
+        </div>
+        <div className="v142-domain-list">
+          {Object.entries(domains).map(([key, score]) => {
+            const cfg = domainColors[key] || {};
+            return (
+              <div key={key} className="v142-domain-row">
+                <div className="v142-domain-name">{key.toUpperCase()}</div>
+                <div className="v142-domain-bar-outer">
+                  <div className="v142-domain-bar-fill"
+                    style={{ width: `${score}%`, background: cfg.fill || "var(--cy)" }} />
+                </div>
+                <div className="v142-domain-score" style={{ color: cfg.val }}>{score}</div>
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Pentagon Radar */}
+        <div className="v142-radar-wrap" style={{ marginTop: 14 }}>
+          <div className="v142-radar-title">LIFE RADAR</div>
+          <V142LifeRadar scores={domains} />
+        </div>
+      </div>
+
+      {/* ── THREAT DETECTION ── */}
+      <div className="v142-sec-label"><div className="v142-sec-dot" />ACTIVE THREATS</div>
+      {threats.length === 0 ? (
+        <div className="v142-no-threats">◉ ALL SYSTEMS NOMINAL</div>
+      ) : (
+        <div className="v142-threat-panel">
+          {threats.map(t => (
+            <div key={t.id} className={`v142-threat-card ${t.severity}`}>
+              <div className="v142-threat-icon">{t.icon}</div>
+              <div className="v142-threat-msg">{t.msg}</div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* ── V15.1 LIFE OS THREAT / OPPORTUNITY ── */}
+      {(() => {
+        const los = state.lifeOS || INIT_V151.lifeOS;
+        const weakest = los.weakestDomain;
+        const strongest = los.strongestDomain;
+        const meta = V151_DOMAIN_META;
+        const threatMeta  = meta[weakest]  || { label: weakest,   icon: "⚠",  color: "#ff0044" };
+        const oppMeta     = meta[strongest] || { label: strongest, icon: "⬆", color: "#00ff88" };
+        return (
+          <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:7, marginBottom:10 }}>
+            <div style={{ padding:"11px 12px", borderRadius:11, background:"rgba(255,0,44,.04)", border:"1px solid rgba(255,0,44,.22)", display:"flex", flexDirection:"column", gap:4 }}>
+              <div style={{ fontFamily:"var(--fm)", fontSize:".27rem", letterSpacing:".18em", color:"rgba(255,80,80,.5)", textTransform:"uppercase" }}>BIGGEST THREAT</div>
+              <div style={{ fontSize:"1rem" }}>{threatMeta.icon}</div>
+              <div style={{ fontFamily:"var(--fh)", fontSize:".5rem", fontWeight:700, letterSpacing:".1em", color:"#ff4466", textTransform:"uppercase", lineHeight:1.2 }}>{threatMeta.label}</div>
+              <div style={{ fontFamily:"var(--fm)", fontSize:".3rem", color:"rgba(255,100,100,.45)" }}>Score: {(los.domains || {})[weakest] ?? "—"}/100</div>
+            </div>
+            <div style={{ padding:"11px 12px", borderRadius:11, background:"rgba(0,255,136,.04)", border:"1px solid rgba(0,255,136,.22)", display:"flex", flexDirection:"column", gap:4 }}>
+              <div style={{ fontFamily:"var(--fm)", fontSize:".27rem", letterSpacing:".18em", color:"rgba(0,200,100,.5)", textTransform:"uppercase" }}>BIGGEST OPP</div>
+              <div style={{ fontSize:"1rem" }}>{oppMeta.icon}</div>
+              <div style={{ fontFamily:"var(--fh)", fontSize:".5rem", fontWeight:700, letterSpacing:".1em", color:"#00ff88", textTransform:"uppercase", lineHeight:1.2 }}>{oppMeta.label}</div>
+              <div style={{ fontFamily:"var(--fm)", fontSize:".3rem", color:"rgba(0,200,100,.45)" }}>Score: {(los.domains || {})[strongest] ?? "—"}/100</div>
+            </div>
+          </div>
+        );
+      })()}
+
+      {/* ── CC ORACLE ── */}
+      <div className="v142-sec-label"><div className="v142-sec-dot" />ORACLE ASSESSMENT</div>
+      <div className="v142-oracle-card">
+        <div className="v142-oracle-header">
+          <div className="v142-oracle-title">◈ ORACLE</div>
+          <div className="v142-oracle-personality">
+            {(state.oracleMemory?.personality || "MENTOR").toUpperCase()}
+          </div>
+        </div>
+        <div className="v142-oracle-lines">
+          {oLines.map((line, i) => (
+            <div key={i} className="v142-oracle-line">"{line}"</div>
+          ))}
+        </div>
+      </div>
+
+      {/* ── V14.3 ORACLE INTELLIGENCE ── */}
+      <V143LiveAdvisorPanel state={state} />
+      <V143OracleSpeechCard state={state} />
+      <V143RecommendationsCard state={state} />
+
+      {/* ── V14.4 TACTICAL HUD ARC ── */}
+      <V144TacticalHudCard state={state} upd={upd} />
+
+    </div>
+  );
+}
+
+// ─── V14.2 BACKGROUND ENGINE ──────────────────────────────────
+function V142CommandCenterEngine({ state, upd }) {
+  useEffect(() => {
+    const today = new Date().toISOString().slice(0, 10);
+    const cc2 = state.commandCenterV2 || INIT_V142.commandCenterV2;
+    if (cc2.lastBriefing !== today) {
+      const scores = v142_calcDomainScores(state);
+      const domains = ["mind", "body", "money", "learning", "projects"];
+      const sorted = [...domains].sort((a, b) => scores[b] - scores[a]);
+      const threats = v142_detectThreats(state);
+      const dayCompletion = v142_calcDayCompletion(state);
+      const orders = v142_generateTodayOrders(state);
+      upd({
+        commandCenterV2: {
+          ...cc2,
+          dayCompletion,
+          strongestDomain: sorted[0],
+          weakestDomain: sorted[sorted.length - 1],
+          activeThreats: threats,
+          todayOrders: orders,
+          missionStatus: threats.filter(t => t.severity === "HIGH").length > 0 ? "ALERT" : "ACTIVE",
+          lastBriefing: today,
+          domainScores: scores,
+        },
+      });
+    }
+  }, []); // eslint-disable-line
+  return null;
+}
+// ─── END V14.2 COMMAND CENTER ARC ────────────────────────────
+
+
+// ════════════════════════════════════════════════════════════
+// ASCENSION OS V14.4 — TACTICAL HUD ARC
+// BASE: V14.3 Oracle Intelligence Arc
+// ════════════════════════════════════════════════════════════
+// NEW IN V14.4:
+//   · TACTICAL HUD STATE — state.tacticalHud
+//   · ANIMATED RADAR — 5 domain blips, rotating sweep line
+//   · THREAT SCANNER — live threat count + blink alerts
+//   · TARGET LOCK SYSTEM — weakest domain → ACTIVE TARGET
+//   · ALERT LEVELS — GREEN / YELLOW / RED / CRITICAL
+//   · TACTICAL OVERLAY STRIP — system status top bar
+//   · MISSION TRACKER HUD — orders done/remaining/day %
+//   · ORACLE TACTICAL MODE — military-tone oracle lines
+//   · FULL SCREEN COMMAND MODE — ENTER TACTICAL VIEW button
+//   · HUD ANIMATIONS — radar sweep, scan lines, digital noise
+//   · CSS_V144 — prefixed v144- throughout
+//   · ALL V14.3 SYSTEMS INTACT · NO BREAKING CHANGES
+// ════════════════════════════════════════════════════════════
+
+// ─── V14.4 INIT ───────────────────────────────────────────────
+const INIT_V144 = {
+  tacticalHud: {
+    threatRadar: [],
+    activeTarget: null,
+    scanMode: true,
+    alertLevel: "GREEN",
+    lockTarget: null,
+    lastScan: null,
+    tacticalHistory: [],
+  },
+};
+
+// ─── V14.4 MIGRATION GUARD ────────────────────────────────────
+function v144_migrateState(saved) {
+  if (!saved.tacticalHud || typeof saved.tacticalHud !== "object") {
+    saved.tacticalHud = { ...INIT_V144.tacticalHud };
+  } else {
+    const def = INIT_V144.tacticalHud;
+    Object.keys(def).forEach(k => {
+      if (saved.tacticalHud[k] === undefined) saved.tacticalHud[k] = def[k];
+    });
+  }
+  if (!Array.isArray(saved.tacticalHud.threatRadar)) saved.tacticalHud.threatRadar = [];
+  if (!Array.isArray(saved.tacticalHud.tacticalHistory)) saved.tacticalHud.tacticalHistory = [];
+  if (saved.tacticalHud.alertLevel === undefined) saved.tacticalHud.alertLevel = "GREEN";
+  if (saved.tacticalHud.scanMode === undefined) saved.tacticalHud.scanMode = true;
+  return saved;
+}
+
+// ─── V14.4 ALERT LEVEL CALCULATOR ────────────────────────────
+function v144_calcAlertLevel(state) {
+  const threats = v142_detectThreats(state);
+  const highThreats = threats.filter(t => t.severity === "HIGH").length;
+  const medThreats  = threats.filter(t => t.severity === "MEDIUM").length;
+  const shadowScore = state.shadowMirrorSystem?.shadowScore || 0;
+  const dayPct      = v142_calcDayCompletion(state);
+
+  if (highThreats >= 3 || shadowScore > 75 || dayPct < 10) return "CRITICAL";
+  if (highThreats >= 2 || (highThreats >= 1 && medThreats >= 1)) return "RED";
+  if (highThreats >= 1 || medThreats >= 2) return "YELLOW";
+  return "GREEN";
+}
+
+// ─── V14.4 TARGET LOCK ────────────────────────────────────────
+function v144_getTargetLock(state) {
+  const scores = v142_calcDomainScores(state);
+  const domains = ["mind", "body", "money", "learning", "projects"];
+  const sorted = [...domains].sort((a, b) => scores[a] - scores[b]);
+  const weakest = sorted[0];
+
+  const missionMap = {
+    body:     "30 MIN GYM SESSION",
+    money:    "UPDATE TRADE JOURNAL",
+    mind:     "COMPLETE SHADOW JOURNAL",
+    learning: "30 MIN STUDY SESSION",
+    projects: "REVIEW ACTIVE DIRECTIVES",
+  };
+  return {
+    domain: weakest.toUpperCase(),
+    score:  scores[weakest],
+    mission: missionMap[weakest] || "REVIEW MISSION STATUS",
+  };
+}
+
+// ─── V14.4 ORACLE TACTICAL LINES ─────────────────────────────
+function v144_getOracleTacticalLine(state) {
+  const alertLevel = v144_calcAlertLevel(state);
+  const threats    = v142_detectThreats(state);
+  const target     = v144_getTargetLock(state);
+  const dayPct     = v142_calcDayCompletion(state);
+
+  if (alertLevel === "CRITICAL") {
+    return "Multiple systems failing. Immediate protocol restoration required.";
+  }
+  if (alertLevel === "RED") {
+    return `Threat detected. ${target.domain} sector compromised. Execute countermeasure.`;
+  }
+  if (threats.length === 0 && dayPct >= 80) {
+    return "All systems nominal. Mission completion rate exceeds threshold. Continue.";
+  }
+  if (dayPct < 40) {
+    return `${target.domain} is your weakest sector. Target acquired. Execute mission now.`;
+  }
+  return `${threats.length} threat${threats.length !== 1 ? "s" : ""} in active scan. Maintain protocol.`;
+}
+
+// ─── V14.4 CSS ────────────────────────────────────────────────
+const CSS_V144 = `
+/* ══ ASCENSION OS V14.4 — TACTICAL HUD ARC ══ */
+
+/* ── KEYFRAMES ── */
+@keyframes v144-radar-sweep {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+@keyframes v144-blip-pulse {
+  0%,100% { opacity: .45; r: 3; }
+  50%     { opacity: 1;   r: 5; }
+}
+@keyframes v144-blip-pulse-red {
+  0%,100% { opacity: .4; box-shadow: 0 0 4px rgba(255,0,68,.3); }
+  50%     { opacity: 1;  box-shadow: 0 0 14px rgba(255,0,68,.8); }
+}
+@keyframes v144-blip-pulse-cyan {
+  0%,100% { opacity: .5; box-shadow: 0 0 5px rgba(0,229,255,.3); }
+  50%     { opacity: 1;  box-shadow: 0 0 18px rgba(0,229,255,.9); }
+}
+@keyframes v144-target-lock {
+  0%,100% { box-shadow: 0 0 12px rgba(255,0,68,.3), inset 0 0 8px rgba(255,0,68,.06); border-color: rgba(255,0,68,.4); }
+  50%     { box-shadow: 0 0 28px rgba(255,0,68,.6), inset 0 0 14px rgba(255,0,68,.10); border-color: rgba(255,0,68,.8); }
+}
+@keyframes v144-scanline-drift {
+  0%   { transform: translateY(-100%); opacity: 0; }
+  8%   { opacity: .55; }
+  92%  { opacity: .2; }
+  100% { transform: translateY(100vh); opacity: 0; }
+}
+@keyframes v144-noise {
+  0%   { background-position: 0 0; }
+  10%  { background-position: -5% -5%; }
+  20%  { background-position: -10% 5%; }
+  30%  { background-position: 5% -10%; }
+  40%  { background-position: -5% 15%; }
+  50%  { background-position: -10% 5%; }
+  60%  { background-position: 15% 0; }
+  70%  { background-position: 0 10%; }
+  80%  { background-position: 3% 35%; }
+  90%  { background-position: -10% 10%; }
+  100% { background-position: 0 0; }
+}
+@keyframes v144-hud-enter {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes v144-corner-blink {
+  0%,100% { opacity: 1; }
+  50%     { opacity: .2; }
+}
+@keyframes v144-threat-blink {
+  0%,100% { opacity: 1; border-color: rgba(255,0,68,.4); }
+  50%     { opacity: .6; border-color: rgba(255,0,68,.9); }
+}
+@keyframes v144-alert-red-pulse {
+  0%,100% { background: rgba(255,0,44,.03); }
+  50%     { background: rgba(255,0,44,.09); }
+}
+@keyframes v144-alert-critical-pulse {
+  0%,100% { background: rgba(255,0,44,.06); box-shadow: 0 0 0 1px rgba(255,0,44,.25); }
+  50%     { background: rgba(255,0,44,.14); box-shadow: 0 0 0 1px rgba(255,0,44,.6); }
+}
+@keyframes v144-full-enter {
+  from { opacity: 0; transform: scale(.97); }
+  to   { opacity: 1; transform: scale(1); }
+}
+@keyframes v144-data-scroll {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+
+/* ── MAIN TACTICAL HUD CARD ── */
+.v144-hud-card {
+  background: linear-gradient(160deg, rgba(0,8,18,.97), rgba(2,4,12,.99));
+  border: 1px solid rgba(0,229,255,.18);
+  border-radius: var(--rad); padding: 14px 14px;
+  position: relative; overflow: hidden;
+  animation: v144-hud-enter .25s cubic-bezier(.16,1,.3,1);
+}
+.v144-hud-card.alert-YELLOW { border-color: rgba(255,215,0,.28); animation: v144-hud-enter .25s cubic-bezier(.16,1,.3,1); }
+.v144-hud-card.alert-RED    { border-color: rgba(255,0,44,.35); animation: v144-hud-enter .25s cubic-bezier(.16,1,.3,1), v144-alert-red-pulse 2.5s ease infinite; }
+.v144-hud-card.alert-CRITICAL { border-color: rgba(255,0,44,.5); animation: v144-hud-enter .25s cubic-bezier(.16,1,.3,1), v144-alert-critical-pulse 1.5s ease infinite; }
+
+/* ── SCAN LINE OVERLAY ── */
+.v144-scanline {
+  position: absolute; top: 0; left: 0; right: 0; height: 2px;
+  background: linear-gradient(90deg, transparent, rgba(0,229,255,.35), transparent);
+  animation: v144-scanline-drift 5s linear infinite;
+  pointer-events: none; z-index: 2;
+}
+.v144-hud-card.alert-RED .v144-scanline,
+.v144-hud-card.alert-CRITICAL .v144-scanline {
+  background: linear-gradient(90deg, transparent, rgba(255,0,44,.5), transparent);
+}
+
+/* ── NOISE TEXTURE ── */
+.v144-noise {
+  position: absolute; inset: 0; pointer-events: none; z-index: 1;
+  opacity: .018;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation: v144-noise 0.4s steps(1) infinite;
+}
+
+/* ── HUD TAG / HEADER ── */
+.v144-hud-tag {
+  font-family: var(--fm); font-size: .3rem; letter-spacing: .3em;
+  color: rgba(0,200,255,.45); text-transform: uppercase; margin-bottom: 8px;
+  display: flex; align-items: center; gap: 6px; position: relative; z-index: 3;
+}
+.v144-hud-dot {
+  width: 5px; height: 5px; border-radius: 50%;
+  background: rgba(0,229,255,.8); box-shadow: 0 0 8px rgba(0,229,255,.6);
+  animation: v144-corner-blink 1.4s ease infinite;
+}
+.v144-hud-title {
+  font-family: var(--fh); font-size: .84rem; font-weight: 900;
+  letter-spacing: .2em; color: var(--cy); margin-bottom: 12px;
+  text-shadow: 0 0 22px rgba(0,229,255,.35); position: relative; z-index: 3;
+  text-transform: uppercase;
+}
+
+/* ── TACTICAL OVERLAY STRIP ── */
+.v144-overlay-strip {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 5px;
+  margin-bottom: 12px; position: relative; z-index: 3;
+}
+.v144-overlay-cell {
+  padding: 7px 9px; border-radius: 8px;
+  background: rgba(0,0,0,.55); border: 1px solid rgba(255,255,255,.05);
+  display: flex; flex-direction: column; gap: 2px;
+}
+.v144-oc-label {
+  font-family: var(--fm); font-size: .28rem; letter-spacing: .18em;
+  color: rgba(0,200,255,.4); text-transform: uppercase;
+}
+.v144-oc-val {
+  font-family: var(--fh); font-size: .52rem; font-weight: 700;
+  letter-spacing: .1em; line-height: 1.1;
+}
+
+/* ── ALERT LEVEL BADGE ── */
+.v144-alert-badge {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 4px 10px; border-radius: 6px;
+  font-family: var(--fh); font-size: .4rem; font-weight: 700; letter-spacing: .14em;
+  text-transform: uppercase; position: relative; z-index: 3;
+  margin-bottom: 12px;
+}
+.v144-alert-badge.GREEN    { background: rgba(0,255,136,.06); border: 1px solid rgba(0,255,136,.22); color: var(--gr); }
+.v144-alert-badge.YELLOW   { background: rgba(255,215,0,.06); border: 1px solid rgba(255,215,0,.25); color: var(--go); }
+.v144-alert-badge.RED      { background: rgba(255,0,44,.07);  border: 1px solid rgba(255,0,44,.3);  color: var(--r); animation: v144-threat-blink 1.8s ease infinite; }
+.v144-alert-badge.CRITICAL { background: rgba(255,0,44,.10);  border: 1px solid rgba(255,0,44,.5);  color: var(--r); animation: v144-threat-blink .9s ease infinite; }
+.v144-alert-dot {
+  width: 6px; height: 6px; border-radius: 50%;
+}
+.v144-alert-badge.GREEN  .v144-alert-dot { background: var(--gr); box-shadow: 0 0 8px rgba(0,255,136,.5); }
+.v144-alert-badge.YELLOW .v144-alert-dot { background: var(--go); box-shadow: 0 0 8px rgba(255,215,0,.5); animation: v144-corner-blink 1.4s ease infinite; }
+.v144-alert-badge.RED    .v144-alert-dot { background: var(--r);  box-shadow: 0 0 8px rgba(255,0,44,.7);  animation: v144-corner-blink .9s ease infinite; }
+.v144-alert-badge.CRITICAL .v144-alert-dot { background: var(--r); box-shadow: 0 0 12px rgba(255,0,44,.9); animation: v144-corner-blink .5s ease infinite; }
+
+/* ── RADAR SECTION ── */
+.v144-radar-section {
+  display: flex; gap: 14px; align-items: center;
+  margin-bottom: 12px; position: relative; z-index: 3;
+}
+.v144-radar-wrap {
+  flex-shrink: 0; position: relative;
+  width: 120px; height: 120px;
+}
+.v144-radar-svg { width: 100%; height: 100%; }
+.v144-radar-sweep-group {
+  transform-origin: 60px 60px;
+  animation: v144-radar-sweep 3s linear infinite;
+}
+.v144-radar-side {
+  flex: 1; display: flex; flex-direction: column; gap: 5px;
+}
+.v144-domain-row-tac {
+  display: flex; align-items: center; gap: 8px;
+  padding: 4px 7px; border-radius: 7px;
+  background: rgba(0,0,0,.4); border: 1px solid rgba(255,255,255,.03);
+}
+.v144-domain-name-tac {
+  font-family: var(--fm); font-size: .3rem; letter-spacing: .14em;
+  color: var(--dm); text-transform: uppercase; min-width: 56px;
+}
+.v144-domain-bar-tac {
+  flex: 1; height: 3px; background: rgba(255,255,255,.07); border-radius: 2px; overflow: hidden;
+}
+.v144-domain-fill-tac {
+  height: 100%; border-radius: 2px; transition: width .8s ease;
+}
+.v144-domain-score-tac {
+  font-family: var(--fh); font-size: .38rem; font-weight: 700; min-width: 24px; text-align: right;
+}
+
+/* ── TARGET LOCK ── */
+.v144-target-card {
+  border-radius: 11px; padding: 11px 13px; margin-bottom: 12px;
+  background: rgba(255,0,44,.04); border: 1px solid rgba(255,0,44,.25);
+  position: relative; overflow: hidden; z-index: 3;
+  animation: v144-target-lock 2.2s ease infinite;
+}
+.v144-target-corner {
+  position: absolute; top: 0; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255,0,44,.5), transparent);
+}
+.v144-target-tag {
+  font-family: var(--fm); font-size: .3rem; letter-spacing: .3em;
+  color: rgba(255,0,44,.55); text-transform: uppercase; margin-bottom: 4px;
+  display: flex; align-items: center; gap: 5px;
+}
+.v144-target-dot {
+  width: 4px; height: 4px; border-radius: 50%;
+  background: rgba(255,0,44,.8); animation: v144-corner-blink 1s ease infinite;
+}
+.v144-target-domain {
+  font-family: var(--fh); font-size: .9rem; font-weight: 900;
+  letter-spacing: .18em; color: rgba(255,80,80,.95);
+  text-shadow: 0 0 20px rgba(255,0,44,.4); margin-bottom: 8px;
+}
+.v144-target-mission-label {
+  font-family: var(--fm); font-size: .3rem; letter-spacing: .24em;
+  color: rgba(255,0,44,.45); text-transform: uppercase; margin-bottom: 3px;
+}
+.v144-target-mission-text {
+  font-family: var(--fh); font-size: .54rem; font-weight: 700;
+  letter-spacing: .1em; color: rgba(255,180,180,.85);
+}
+
+/* ── THREAT SCANNER ── */
+.v144-threat-section { margin-bottom: 12px; position: relative; z-index: 3; }
+.v144-threat-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 7px;
+}
+.v144-threat-title {
+  font-family: var(--fm); font-size: .32rem; letter-spacing: .22em;
+  color: rgba(255,0,44,.55); text-transform: uppercase;
+}
+.v144-threat-count {
+  font-family: var(--fh); font-size: .44rem; font-weight: 700;
+  color: rgba(255,80,80,.85); letter-spacing: .1em;
+}
+.v144-threat-list { display: flex; flex-direction: column; gap: 5px; }
+.v144-threat-item {
+  display: flex; align-items: center; gap: 8px;
+  padding: 6px 9px; border-radius: 8px;
+  background: rgba(255,0,44,.04); border: 1px solid rgba(255,0,44,.18);
+  animation: v144-threat-blink 2s ease infinite;
+}
+.v144-threat-item.MEDIUM { border-color: rgba(255,165,0,.18); animation: none; background: rgba(255,165,0,.03); }
+.v144-threat-ico { font-size: .7rem; flex-shrink: 0; }
+.v144-threat-msg {
+  font-family: var(--fm); font-size: .42rem; letter-spacing: .08em;
+  color: rgba(255,140,140,.75); flex: 1; text-transform: uppercase;
+}
+.v144-threat-item.MEDIUM .v144-threat-msg { color: rgba(255,200,100,.7); }
+.v144-threat-sev {
+  font-family: var(--fh); font-size: .3rem; font-weight: 700;
+  letter-spacing: .12em; padding: 2px 6px; border-radius: 4px;
+}
+.v144-threat-item.HIGH   .v144-threat-sev { background: rgba(255,0,44,.14); color: rgba(255,80,80,.9); }
+.v144-threat-item.MEDIUM .v144-threat-sev { background: rgba(255,165,0,.12); color: rgba(255,200,100,.85); }
+.v144-no-threats {
+  font-family: var(--fm); font-size: .46rem; color: var(--gr);
+  letter-spacing: .14em; text-align: center; padding: 10px 0;
+  text-shadow: 0 0 12px rgba(0,255,136,.3);
+}
+
+/* ── MISSION TRACKER HUD ── */
+.v144-mission-hud {
+  display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px;
+  margin-bottom: 12px; position: relative; z-index: 3;
+}
+.v144-mhud-cell {
+  padding: 9px 10px; border-radius: 10px;
+  background: rgba(0,0,0,.5); border: 1px solid rgba(0,229,255,.08);
+  display: flex; flex-direction: column; gap: 3px;
+}
+.v144-mhud-label {
+  font-family: var(--fm); font-size: .28rem; letter-spacing: .14em;
+  color: rgba(0,200,255,.35); text-transform: uppercase;
+}
+.v144-mhud-val {
+  font-family: var(--fh); font-size: .8rem; font-weight: 900; line-height: 1;
+}
+
+/* ── ORACLE TACTICAL ── */
+.v144-oracle-tac {
+  padding: 10px 13px; border-radius: 10px; margin-bottom: 12px;
+  background: rgba(0,0,0,.5); border-left: 2px solid rgba(0,229,255,.2);
+  font-family: var(--fb); font-size: .62rem; line-height: 1.75;
+  color: rgba(180,220,255,.6); font-style: italic; position: relative; z-index: 3;
+}
+.v144-oracle-tac-prefix {
+  font-family: var(--fh); font-size: .3rem; letter-spacing: .24em;
+  color: rgba(0,200,255,.4); text-transform: uppercase; margin-bottom: 3px;
+}
+
+/* ── TACTICAL VIEW BUTTON ── */
+.v144-enter-btn {
+  width: 100%; padding: 11px 16px; border-radius: 11px;
+  font-family: var(--fh); font-size: .44rem; font-weight: 700; letter-spacing: .18em;
+  cursor: pointer; text-transform: uppercase; position: relative; z-index: 3;
+  background: rgba(0,229,255,.06); border: 1px solid rgba(0,229,255,.3);
+  color: rgba(0,229,255,.85); transition: all .18s; -webkit-tap-highlight-color: transparent;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+}
+.v144-enter-btn:active { background: rgba(0,229,255,.14); }
+
+/* ── FULL SCREEN TACTICAL VIEW ── */
+.v144-fullscreen {
+  position: fixed; inset: 0; z-index: 9999;
+  background: rgba(0,4,12,.98);
+  display: flex; flex-direction: column;
+  animation: v144-full-enter .22s cubic-bezier(.16,1,.3,1);
+  overflow-y: auto;
+}
+.v144-fs-scanline {
+  position: fixed; top: 0; left: 0; right: 0; height: 2px;
+  background: linear-gradient(90deg, transparent, rgba(0,229,255,.5), transparent);
+  animation: v144-scanline-drift 4s linear infinite;
+  pointer-events: none; z-index: 10001;
+}
+.v144-fs-noise {
+  position: fixed; inset: 0; pointer-events: none; z-index: 10000;
+  opacity: .022;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation: v144-noise .4s steps(1) infinite;
+}
+.v144-fs-header {
+  padding: 16px 16px 12px;
+  border-bottom: 1px solid rgba(0,229,255,.12);
+  display: flex; align-items: center; justify-content: space-between;
+  flex-shrink: 0; position: relative; z-index: 1;
+}
+.v144-fs-title {
+  font-family: var(--fh); font-size: .9rem; font-weight: 900;
+  letter-spacing: .22em; color: var(--cy);
+  text-shadow: 0 0 24px rgba(0,229,255,.4);
+}
+.v144-fs-close {
+  padding: 7px 14px; border-radius: 8px;
+  font-family: var(--fh); font-size: .38rem; font-weight: 700; letter-spacing: .14em;
+  cursor: pointer; background: rgba(255,0,44,.08); border: 1px solid rgba(255,0,44,.3);
+  color: rgba(255,80,80,.85); text-transform: uppercase;
+  transition: all .18s; -webkit-tap-highlight-color: transparent;
+}
+.v144-fs-close:active { background: rgba(255,0,44,.18); }
+.v144-fs-body {
+  flex: 1; padding: 12px 14px; display: flex; flex-direction: column; gap: 12px;
+  position: relative; z-index: 1;
+}
+
+/* ── DATA SCROLL TICKER ── */
+.v144-ticker-wrap {
+  overflow: hidden; padding: 5px 0; margin-bottom: 4px;
+  border-top: 1px solid rgba(0,229,255,.07);
+  border-bottom: 1px solid rgba(0,229,255,.07);
+  position: relative; z-index: 3;
+}
+.v144-ticker-inner {
+  display: flex; gap: 40px; white-space: nowrap;
+  animation: v144-data-scroll 18s linear infinite;
+  font-family: var(--fm); font-size: .32rem; letter-spacing: .14em;
+  color: rgba(0,200,255,.3); text-transform: uppercase;
+}
+
+/* ── CORNER BRACKETS ── */
+.v144-corner-tl, .v144-corner-tr, .v144-corner-bl, .v144-corner-br {
+  position: absolute; width: 10px; height: 10px; pointer-events: none; z-index: 4;
+}
+.v144-corner-tl { top: 8px; left: 8px; border-top: 1px solid rgba(0,229,255,.4); border-left: 1px solid rgba(0,229,255,.4); }
+.v144-corner-tr { top: 8px; right: 8px; border-top: 1px solid rgba(0,229,255,.4); border-right: 1px solid rgba(0,229,255,.4); }
+.v144-corner-bl { bottom: 8px; left: 8px; border-bottom: 1px solid rgba(0,229,255,.4); border-left: 1px solid rgba(0,229,255,.4); }
+.v144-corner-br { bottom: 8px; right: 8px; border-bottom: 1px solid rgba(0,229,255,.4); border-right: 1px solid rgba(0,229,255,.4); }
+
+/* ── PERF MODE OVERRIDES ── */
+.perf-active .v144-radar-sweep-group { animation: none !important; }
+.perf-active .v144-threat-item { animation: none !important; }
+.perf-active .v144-scanline { animation: none !important; display: none; }
+.perf-active .v144-noise { display: none; }
+.perf-active .v144-fs-scanline { animation: none !important; }
+.perf-active .v144-fs-noise { display: none; }
+.perf-active .v144-ticker-inner { animation: none !important; }
+.perf-active .v144-target-card { animation: none !important; }
+.perf-active .v144-alert-badge.RED, .perf-active .v144-alert-badge.CRITICAL { animation: none !important; }
+.perf-active .v144-hud-dot { animation: none !important; }
+`;
+
+function injectCSS_V144() {
+  if (document.getElementById("asc-v144-css")) return;
+  const s = document.createElement("style");
+  s.id = "asc-v144-css";
+  s.textContent = CSS_V144;
+  document.head.appendChild(s);
+}
+injectCSS_V144();
+
+// ─── V14.4 TACTICAL RADAR SVG ─────────────────────────────────
+function V144TacticalRadarSVG({ scores, alertLevel }) {
+  const cx = 60, cy = 60, R = 48;
+  const domains = ["MIND", "BODY", "MONEY", "LEARN", "PROJ"];
+  const keys    = ["mind", "body", "money", "learning", "projects"];
+  const ptAt = (i, r) => {
+    const angle = (i / keys.length) * Math.PI * 2 - Math.PI / 2;
+    return [cx + r * Math.cos(angle), cy + r * Math.sin(angle)];
+  };
+
+  // Grid rings
+  const rings = [.25, .5, .75, 1].map((r, ri) => {
+    const pts = keys.map((_, i) => ptAt(i, R * r).join(",")).join(" ");
+    return <polygon key={ri} points={pts} fill="none"
+      stroke={ri === 3 ? "rgba(0,229,255,.14)" : "rgba(0,229,255,.06)"} strokeWidth="1" />;
+  });
+
+  // Axes
+  const axes = keys.map((_, i) => {
+    const [x2, y2] = ptAt(i, R);
+    return <line key={i} x1={cx} y1={cy} x2={x2} y2={y2}
+      stroke="rgba(0,229,255,.08)" strokeWidth="1" />;
+  });
+
+  // Data polygon
+  const dataPts = keys.map((k, i) => {
+    const val = Math.min(100, Math.max(0, scores[k] || 0)) / 100;
+    return ptAt(i, R * val);
+  });
+  const dataPath = dataPts.map((p, i) => `${i === 0 ? "M" : "L"}${p[0]},${p[1]}`).join(" ") + "Z";
+
+  // Blips (domain dots)
+  const blipColor = (k) => {
+    const v = scores[k] || 0;
+    if (v < 35) return { fill: "rgba(255,0,68,.85)", glow: "rgba(255,0,68,.6)" };
+    if (v >= 70) return { fill: "rgba(0,229,255,.85)", glow: "rgba(0,229,255,.6)" };
+    return { fill: "rgba(255,215,0,.7)", glow: "rgba(255,215,0,.4)" };
+  };
+
+  // Labels
+  const labelEls = domains.map((lbl, i) => {
+    const [lx, ly] = ptAt(i, R + 13);
+    return <text key={i} x={lx} y={ly + 3} textAnchor="middle"
+      fontFamily="var(--fm)" fontSize="6.5" fill="rgba(0,229,255,.4)"
+      letterSpacing="0.5">{lbl}</text>;
+  });
+
+  const sweepColor = alertLevel === "GREEN" ? "rgba(0,229,255,.18)" :
+    alertLevel === "YELLOW" ? "rgba(255,215,0,.18)" : "rgba(255,0,44,.18)";
+
+  return (
+    <svg className="v144-radar-svg" viewBox="0 0 120 120">
+      {/* Outer ring glow */}
+      <circle cx={cx} cy={cy} r={R} fill="none" stroke="rgba(0,229,255,.1)" strokeWidth="1" />
+
+      {rings}
+      {axes}
+
+      {/* Data area */}
+      <path d={dataPath} fill="rgba(0,229,255,.07)" stroke="rgba(0,229,255,.5)"
+        strokeWidth="1" strokeLinejoin="round" />
+
+      {/* Blips */}
+      {dataPts.map(([px, py], i) => {
+        const c = blipColor(keys[i]);
+        return (
+          <g key={i}>
+            <circle cx={px} cy={py} r="4" fill="none" stroke={c.glow} strokeWidth="4" opacity=".25" />
+            <circle cx={px} cy={py} r="3" fill={c.fill} />
+          </g>
+        );
+      })}
+
+      {/* Rotating sweep */}
+      <g className="v144-radar-sweep-group">
+        <line x1={cx} y1={cy} x2={cx} y2={cy - R}
+          stroke={sweepColor} strokeWidth="1.5" />
+        <path d={`M${cx},${cy} L${cx},${cy - R} A${R},${R} 0 0,1 ${cx + R * Math.sin(Math.PI / 4)},${cy - R * Math.cos(Math.PI / 4)} Z`}
+          fill={`${sweepColor.replace('.18)', '.06)')}`} />
+      </g>
+
+      {/* Center dot */}
+      <circle cx={cx} cy={cy} r="2" fill="rgba(0,229,255,.6)" />
+
+      {labelEls}
+    </svg>
+  );
+}
+
+// ─── V14.4 TACTICAL ENGINE (background updater) ───────────────
+function V144TacticalEngine({ state, upd }) {
+  useEffect(() => { injectCSS_V144(); }, []);
+
+  useEffect(() => {
+    const alertLevel = v144_calcAlertLevel(state);
+    const target = v144_getTargetLock(state);
+    const threats = v142_detectThreats(state);
+    const th = state.tacticalHud || INIT_V144.tacticalHud;
+
+    if (th.alertLevel !== alertLevel || th.lockTarget !== target.domain || th.activeTarget !== target.domain) {
+      upd({
+        tacticalHud: {
+          ...th,
+          alertLevel,
+          activeTarget: target.domain,
+          lockTarget: target.domain,
+          threatRadar: threats,
+          lastScan: new Date().toISOString(),
+        },
+      });
+    }
+  // eslint-disable-next-line
+  }, [state.gym?.lastWorkout, state.moneyCore?.disciplineScore, state.executionEngine?.executionScore, state.shadowMirrorSystem?.shadowScore]);
+
+  return null;
+}
+
+// ─── V14.4 TACTICAL HUD CARD (main card) ─────────────────────
+function V144TacticalHudCard({ state, upd }) {
+  useEffect(() => { injectCSS_V144(); }, []);
+  const [fullScreen, setFullScreen] = useState(false);
+
+  const scores     = useMemo(() => v142_calcDomainScores(state), [state]);
+  const threats    = useMemo(() => v142_detectThreats(state), [state]);
+  const target     = useMemo(() => v144_getTargetLock(state), [state]);
+  const alertLevel = useMemo(() => v144_calcAlertLevel(state), [state]);
+  const oracleLine = useMemo(() => v144_getOracleTacticalLine(state), [state]);
+  const orders     = useMemo(() => v142_generateTodayOrders(state), [state]);
+  const dayPct     = useMemo(() => v142_calcDayCompletion(state), [state]);
+
+  const ordersDone      = orders.filter(o => o.done).length;
+  const ordersRemaining = orders.length - ordersDone;
+
+  const alertColor = {
+    GREEN:    "var(--gr)",
+    YELLOW:   "var(--go)",
+    RED:      "var(--r)",
+    CRITICAL: "var(--r)",
+  }[alertLevel] || "var(--cy)";
+
+  const domainColors = {
+    mind:     { fill: "linear-gradient(90deg,rgba(187,85,255,.7),rgba(139,0,238,.9))", val: "rgba(187,85,255,.9)" },
+    body:     { fill: "linear-gradient(90deg,rgba(0,255,136,.6),rgba(0,200,100,.9))",  val: "var(--gr)" },
+    money:    { fill: "linear-gradient(90deg,rgba(255,215,0,.7),rgba(255,165,0,.9))",  val: "var(--go)" },
+    learning: { fill: "linear-gradient(90deg,rgba(0,229,255,.6),rgba(0,180,220,.9))",  val: "var(--cy)" },
+    projects: { fill: "linear-gradient(90deg,rgba(255,100,0,.6),rgba(255,150,30,.9))", val: "rgba(255,140,0,.9)" },
+  };
+
+  return (
+    <>
+      {fullScreen && (
+        <V144FullScreenView
+          state={state}
+          scores={scores}
+          threats={threats}
+          target={target}
+          alertLevel={alertLevel}
+          oracleLine={oracleLine}
+          orders={orders}
+          ordersDone={ordersDone}
+          ordersRemaining={ordersRemaining}
+          dayPct={dayPct}
+          domainColors={domainColors}
+          alertColor={alertColor}
+          onClose={() => setFullScreen(false)}
+        />
+      )}
+
+      <div className={`v144-hud-card alert-${alertLevel}`}>
+        {/* Decoration */}
+        <div className="v144-scanline" aria-hidden="true" />
+        <div className="v144-noise" aria-hidden="true" />
+        <div className="v144-corner-tl" /><div className="v144-corner-tr" />
+        <div className="v144-corner-bl" /><div className="v144-corner-br" />
+
+        {/* Header */}
+        <div className="v144-hud-tag">
+          <div className="v144-hud-dot" />
+          TACTICAL HUD · V14.4
+        </div>
+        <div className="v144-hud-title">◈ TACTICAL COMMAND</div>
+
+        {/* Alert Level */}
+        <div className={`v144-alert-badge ${alertLevel}`}>
+          <div className="v144-alert-dot" />
+          THREAT LEVEL: {alertLevel}
+        </div>
+
+        {/* Ticker */}
+        <div className="v144-ticker-wrap">
+          <div className="v144-ticker-inner">
+            <span>◉ SYSTEM ONLINE</span>
+            <span>◈ TACTICAL HUD ACTIVE</span>
+            <span>▷ SCAN MODE: ACTIVE</span>
+            <span>◎ DOMAINS MONITORED: 5</span>
+            <span>◉ SYSTEM ONLINE</span>
+            <span>◈ TACTICAL HUD ACTIVE</span>
+            <span>▷ SCAN MODE: ACTIVE</span>
+            <span>◎ DOMAINS MONITORED: 5</span>
+          </div>
+        </div>
+
+        {/* Tactical Overlay Strip */}
+        <div className="v144-overlay-strip">
+          <div className="v144-overlay-cell">
+            <div className="v144-oc-label">SYSTEM</div>
+            <div className="v144-oc-val" style={{ color: "var(--gr)" }}>ONLINE</div>
+          </div>
+          <div className="v144-overlay-cell">
+            <div className="v144-oc-label">ALERT</div>
+            <div className="v144-oc-val" style={{ color: alertColor }}>{alertLevel}</div>
+          </div>
+          <div className="v144-overlay-cell">
+            <div className="v144-oc-label">ACTIVE TARGET</div>
+            <div className="v144-oc-val" style={{ color: "rgba(255,80,80,.9)", fontSize: ".44rem" }}>{target.domain}</div>
+          </div>
+          <div className="v144-overlay-cell">
+            <div className="v144-oc-label">NEXT ACTION</div>
+            <div className="v144-oc-val" style={{ fontSize: ".38rem", color: "rgba(200,220,255,.7)" }}>{target.mission.slice(0, 16)}{target.mission.length > 16 ? "…" : ""}</div>
+          </div>
+        </div>
+
+        {/* Radar + Domain List */}
+        <div className="v144-radar-section">
+          <div className="v144-radar-wrap">
+            <V144TacticalRadarSVG scores={scores} alertLevel={alertLevel} />
+          </div>
+          <div className="v144-radar-side">
+            {Object.entries(scores).map(([key, score]) => {
+              const cfg = domainColors[key] || {};
+              const isWeak   = score < 35;
+              const isStrong = score >= 70;
+              return (
+                <div key={key} className="v144-domain-row-tac">
+                  <div className="v144-domain-name-tac" style={{
+                    color: isWeak ? "rgba(255,80,80,.7)" : isStrong ? "rgba(0,229,255,.55)" : "var(--dm)"
+                  }}>{key.toUpperCase().slice(0,5)}</div>
+                  <div className="v144-domain-bar-tac">
+                    <div className="v144-domain-fill-tac" style={{
+                      width: `${score}%`,
+                      background: isWeak ? "linear-gradient(90deg,rgba(255,0,68,.5),rgba(255,60,60,.8))"
+                        : isStrong ? "linear-gradient(90deg,rgba(0,180,255,.5),rgba(0,229,255,.8))"
+                        : (cfg.fill || "rgba(255,215,0,.6)"),
+                    }} />
+                  </div>
+                  <div className="v144-domain-score-tac" style={{ color: cfg.val }}>{score}</div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Target Lock */}
+        <div className="v144-target-card">
+          <div className="v144-target-corner" />
+          <div className="v144-target-tag">
+            <div className="v144-target-dot" />
+            TARGET LOCKED
+          </div>
+          <div className="v144-target-domain">{target.domain}</div>
+          <div className="v144-target-mission-label">MISSION</div>
+          <div className="v144-target-mission-text">{target.mission}</div>
+        </div>
+
+        {/* Threat Scanner */}
+        <div className="v144-threat-section">
+          <div className="v144-threat-header">
+            <div className="v144-threat-title">◉ THREAT SCANNER</div>
+            <div className="v144-threat-count">{threats.length} THREAT{threats.length !== 1 ? "S" : ""} ACTIVE</div>
+          </div>
+          {threats.length === 0 ? (
+            <div className="v144-no-threats">◉ ALL SYSTEMS NOMINAL</div>
+          ) : (
+            <div className="v144-threat-list">
+              {threats.map(t => (
+                <div key={t.id} className={`v144-threat-item ${t.severity}`}>
+                  <div className="v144-threat-ico">{t.icon}</div>
+                  <div className="v144-threat-msg">{t.msg}</div>
+                  <div className="v144-threat-sev">{t.severity}</div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* Mission Tracker HUD */}
+        <div className="v144-mission-hud">
+          <div className="v144-mhud-cell">
+            <div className="v144-mhud-label">Completed</div>
+            <div className="v144-mhud-val" style={{ color: "var(--gr)" }}>{ordersDone}</div>
+          </div>
+          <div className="v144-mhud-cell">
+            <div className="v144-mhud-label">Remaining</div>
+            <div className="v144-mhud-val" style={{ color: ordersRemaining > 0 ? "var(--r)" : "var(--gr)" }}>{ordersRemaining}</div>
+          </div>
+          <div className="v144-mhud-cell">
+            <div className="v144-mhud-label">Day %</div>
+            <div className="v144-mhud-val" style={{ color: dayPct >= 80 ? "var(--gr)" : dayPct >= 50 ? "var(--go)" : "var(--r)" }}>{dayPct}%</div>
+          </div>
+        </div>
+
+        {/* Oracle Tactical */}
+        <div className="v144-oracle-tac">
+          <div className="v144-oracle-tac-prefix">◈ ORACLE TACTICAL</div>
+          "{oracleLine}"
+        </div>
+
+        {/* Enter Tactical View */}
+        <button className="v144-enter-btn" onClick={() => setFullScreen(true)}>
+          ◉ ENTER TACTICAL VIEW
+        </button>
+      </div>
+    </>
+  );
+}
+
+// ─── V14.4 FULL SCREEN TACTICAL VIEW ─────────────────────────
+function V144FullScreenView({ state, scores, threats, target, alertLevel, oracleLine, orders, ordersDone, ordersRemaining, dayPct, domainColors, alertColor, onClose }) {
+  useEffect(() => { injectCSS_V144(); }, []);
+
+  const alertColor2 = {
+    GREEN:    "rgba(0,255,136,.7)",
+    YELLOW:   "rgba(255,215,0,.7)",
+    RED:      "rgba(255,0,44,.7)",
+    CRITICAL: "rgba(255,0,44,.9)",
+  }[alertLevel] || "rgba(0,229,255,.7)";
+
+  // Prevent body scroll when fullscreen is open
+  useEffect(() => {
+    document.body.style.overflow = "hidden";
+    return () => { document.body.style.overflow = ""; };
+  }, []);
+
+  const domainList = Object.entries(scores);
+  const highThreats = threats.filter(t => t.severity === "HIGH");
+  const medThreats  = threats.filter(t => t.severity === "MEDIUM");
+
+  return (
+    <div className="v144-fullscreen">
+      <div className="v144-fs-scanline" aria-hidden="true" />
+      <div className="v144-fs-noise" aria-hidden="true" />
+
+      {/* Header */}
+      <div className="v144-fs-header">
+        <div>
+          <div style={{ fontFamily: "var(--fm)", fontSize: ".3rem", letterSpacing: ".28em", color: "rgba(0,200,255,.4)", textTransform: "uppercase", marginBottom: "4px" }}>
+            ◉ ASCENSION OS · TACTICAL MODE
+          </div>
+          <div className="v144-fs-title">◈ COMMAND TERMINAL</div>
+        </div>
+        <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+          <div className={`v144-alert-badge ${alertLevel}`} style={{ margin: 0 }}>
+            <div className="v144-alert-dot" />
+            {alertLevel}
+          </div>
+          <button className="v144-fs-close" onClick={onClose}>✕ EXIT</button>
+        </div>
+      </div>
+
+      <div className="v144-fs-body">
+
+        {/* Radar + Status */}
+        <div style={{ display: "flex", gap: 14, alignItems: "flex-start" }}>
+          <div style={{ flexShrink: 0, width: 150, height: 150 }}>
+            <V144TacticalRadarSVG scores={scores} alertLevel={alertLevel} />
+          </div>
+          <div style={{ flex: 1, display: "flex", flexDirection: "column", gap: 7 }}>
+            {/* System status cells */}
+            {[
+              { label: "SYSTEM", val: "ONLINE", col: "var(--gr)" },
+              { label: "THREAT LEVEL", val: alertLevel, col: alertColor2 },
+              { label: "ACTIVE TARGET", val: target.domain, col: "rgba(255,80,80,.9)" },
+              { label: "SCAN MODE", val: "ACTIVE", col: "var(--cy)" },
+            ].map(c => (
+              <div key={c.label} style={{
+                padding: "7px 10px", borderRadius: 8,
+                background: "rgba(0,0,0,.55)", border: "1px solid rgba(255,255,255,.05)",
+                display: "flex", flexDirection: "column", gap: 2
+              }}>
+                <div style={{ fontFamily: "var(--fm)", fontSize: ".26rem", letterSpacing: ".16em", color: "rgba(0,200,255,.35)", textTransform: "uppercase" }}>{c.label}</div>
+                <div style={{ fontFamily: "var(--fh)", fontSize: ".56rem", fontWeight: 900, letterSpacing: ".1em", color: c.col }}>{c.val}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Domain analysis */}
+        <div>
+          <div style={{ fontFamily: "var(--fm)", fontSize: ".3rem", letterSpacing: ".24em", color: "rgba(0,200,255,.4)", textTransform: "uppercase", marginBottom: 8 }}>◉ DOMAIN ANALYSIS</div>
+          <div style={{ display: "flex", flexDirection: "column", gap: 5 }}>
+            {domainList.map(([key, score]) => {
+              const cfg = domainColors[key] || {};
+              const isWeak   = score < 35;
+              const isStrong = score >= 70;
+              return (
+                <div key={key} style={{
+                  display: "flex", alignItems: "center", gap: 10,
+                  padding: "8px 10px", borderRadius: 9,
+                  background: isWeak ? "rgba(255,0,44,.04)" : "rgba(0,0,0,.45)",
+                  border: `1px solid ${isWeak ? "rgba(255,0,44,.2)" : "rgba(255,255,255,.04)"}`,
+                }}>
+                  <div style={{ fontFamily: "var(--fm)", fontSize: ".32rem", letterSpacing: ".14em", color: isWeak ? "rgba(255,80,80,.7)" : isStrong ? "rgba(0,229,255,.55)" : "var(--dm)", textTransform: "uppercase", minWidth: 64 }}>{key.toUpperCase()}</div>
+                  <div style={{ flex: 1, height: 4, background: "rgba(255,255,255,.07)", borderRadius: 2, overflow: "hidden" }}>
+                    <div style={{ height: "100%", borderRadius: 2, width: `${score}%`, transition: "width .8s ease",
+                      background: isWeak ? "linear-gradient(90deg,rgba(255,0,68,.5),rgba(255,60,60,.9))"
+                        : isStrong ? "linear-gradient(90deg,rgba(0,180,255,.5),rgba(0,229,255,.9))"
+                        : cfg.fill || "rgba(255,215,0,.7)" }} />
+                  </div>
+                  <div style={{ fontFamily: "var(--fh)", fontSize: ".5rem", fontWeight: 700, color: cfg.val, minWidth: 28, textAlign: "right" }}>{score}</div>
+                  {isWeak && <div style={{ fontFamily: "var(--fm)", fontSize: ".28rem", color: "rgba(255,80,80,.6)", letterSpacing: ".1em" }}>THREAT</div>}
+                  {isStrong && <div style={{ fontFamily: "var(--fm)", fontSize: ".28rem", color: "rgba(0,229,255,.5)", letterSpacing: ".1em" }}>STRONG</div>}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Target Lock */}
+        <div className="v144-target-card">
+          <div className="v144-target-corner" />
+          <div className="v144-target-tag"><div className="v144-target-dot" />TARGET LOCKED</div>
+          <div className="v144-target-domain">{target.domain}</div>
+          <div className="v144-target-mission-label">MISSION</div>
+          <div className="v144-target-mission-text">{target.mission}</div>
+        </div>
+
+        {/* Threat Log */}
+        {threats.length > 0 && (
+          <div>
+            <div style={{ fontFamily: "var(--fm)", fontSize: ".3rem", letterSpacing: ".24em", color: "rgba(255,0,44,.5)", textTransform: "uppercase", marginBottom: 8 }}>◉ THREAT LOG · {threats.length} DETECTED</div>
+            <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+              {threats.map(t => (
+                <div key={t.id} className={`v144-threat-item ${t.severity}`}>
+                  <div className="v144-threat-ico">{t.icon}</div>
+                  <div className="v144-threat-msg">{t.msg}</div>
+                  <div className="v144-threat-sev">{t.severity}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Mission Tracker */}
+        <div>
+          <div style={{ fontFamily: "var(--fm)", fontSize: ".3rem", letterSpacing: ".24em", color: "rgba(0,200,255,.4)", textTransform: "uppercase", marginBottom: 8 }}>◉ MISSION TRACKER</div>
+          <div className="v144-mission-hud">
+            <div className="v144-mhud-cell">
+              <div className="v144-mhud-label">Orders Done</div>
+              <div className="v144-mhud-val" style={{ color: "var(--gr)" }}>{ordersDone}</div>
+            </div>
+            <div className="v144-mhud-cell">
+              <div className="v144-mhud-label">Remaining</div>
+              <div className="v144-mhud-val" style={{ color: ordersRemaining > 0 ? "var(--r)" : "var(--gr)" }}>{ordersRemaining}</div>
+            </div>
+            <div className="v144-mhud-cell">
+              <div className="v144-mhud-label">Day Complete</div>
+              <div className="v144-mhud-val" style={{ color: dayPct >= 80 ? "var(--gr)" : dayPct >= 50 ? "var(--go)" : "var(--r)" }}>{dayPct}%</div>
+            </div>
+          </div>
+
+          {/* Orders detail */}
+          <div style={{ display: "flex", flexDirection: "column", gap: 5, marginTop: 8 }}>
+            {orders.map(order => (
+              <div key={order.id} style={{
+                display: "flex", alignItems: "center", gap: 9, padding: "7px 10px",
+                borderRadius: 8, background: order.done ? "rgba(0,255,136,.04)" : "rgba(0,0,0,.45)",
+                border: `1px solid ${order.done ? "rgba(0,255,136,.14)" : "rgba(255,255,255,.04)"}`,
+                opacity: order.done ? 1 : 0.75,
+              }}>
+                <div style={{ fontFamily: "var(--fh)", fontSize: ".6rem", color: order.done ? "var(--gr)" : "var(--dm)", minWidth: 16, textAlign: "center" }}>
+                  {order.done ? "✓" : order.icon}
+                </div>
+                <div style={{ fontFamily: "var(--fm)", fontSize: ".38rem", letterSpacing: ".1em", color: order.done ? "rgba(0,255,136,.65)" : "var(--dm)", textTransform: "uppercase", flex: 1 }}>
+                  {order.label}
+                </div>
+                <div style={{ fontFamily: "var(--fh)", fontSize: ".28rem", fontWeight: 700, letterSpacing: ".1em", color: order.done ? "rgba(0,255,136,.55)" : "rgba(255,80,80,.5)" }}>
+                  {order.done ? "DONE" : "OPEN"}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Oracle Tactical */}
+        <div className="v144-oracle-tac">
+          <div className="v144-oracle-tac-prefix">◈ ORACLE TACTICAL ASSESSMENT</div>
+          "{oracleLine}"
+        </div>
+
+        {/* Close */}
+        <button className="v144-fs-close" style={{ width: "100%", padding: "13px 16px", fontSize: ".46rem", marginTop: 4 }} onClick={onClose}>
+          ✕ EXIT TACTICAL VIEW
+        </button>
+
+      </div>
+    </div>
+  );
+}
+
+// ─── END V14.4 TACTICAL HUD ARC ───────────────────────────────
+
+// ════════════════════════════════════════════════════════════
+// ASCENSION OS V14.5 — WAR ROOM ARC
+// ════════════════════════════════════════════════════════════
+// NEW IN V14.5:
+//   · WAR ROOM STATE — state.warRoom (campaigns, threats, victories)
+//   · CAMPAIGN ENGINE — structured campaign system with missions
+//   · WAR ROOM DASHBOARD — strategic command center UI
+//   · STRATEGIC MAP — domain status visualization
+//   · THREAT ENGINE V3 — enhanced multi-level threat detection
+//   · CURRENT OBJECTIVE SYSTEM — always-on primary objective
+//   · VICTORY ARCHIVE — major wins timeline
+//   · FAILURE ARCHIVE — lessons learned from failures
+//   · ORACLE GENERAL MODE — strategic oracle upgrade
+//   · STRATEGIC SCORE ENGINE — 0-100 composite strategic score
+//   · CAMPAIGN PROGRESS RINGS — animated SVG rings
+//   · TACTICAL REVIEW — daily review system
+//   · CSS_V145 — War Room arc styles (v145- prefix)
+//   · ALL V14.4 SYSTEMS INTACT · NO BREAKING CHANGES
+// ════════════════════════════════════════════════════════════
+
+// ─── V14.5 INIT ──────────────────────────────────────────────
+const INIT_V145 = {
+  warRoom: {
+    activeCampaign: null,
+    campaigns: [
+      {
+        id: "campaign_ascension",
+        title: "PROJECT ASCENSION",
+        objective: "Transform identity, master discipline, achieve sovereign status",
+        progress: 0,
+        status: "ACTIVE",
+        priority: "CRITICAL",
+        missions: [
+          { id: "m1", title: "Daily Protocol", description: "Complete all daily disciplines", completed: false },
+          { id: "m2", title: "Focus Sessions", description: "30 sessions completed", completed: false },
+          { id: "m3", title: "Streak Mastery", description: "30-day streak achieved", completed: false },
+        ],
+      },
+      {
+        id: "campaign_body",
+        title: "BODY REBUILD",
+        objective: "Achieve 70KG optimized physique through gym and nutrition protocol",
+        progress: 0,
+        status: "ACTIVE",
+        priority: "HIGH",
+        missions: [
+          { id: "m1", title: "Gym Protocol", description: "Train 4x per week", completed: false },
+          { id: "m2", title: "Weight Target", description: "Reach 70KG body weight", completed: false },
+          { id: "m3", title: "Recovery", description: "Zero recovery collapses in 30 days", completed: false },
+        ],
+      },
+      {
+        id: "campaign_trx",
+        title: "TRX 5000",
+        objective: "Accumulate 5000 TRX through disciplined trading and capital protection",
+        progress: 0,
+        status: "ACTIVE",
+        priority: "HIGH",
+        missions: [
+          { id: "m1", title: "Trade Journal", description: "Log every trade", completed: false },
+          { id: "m2", title: "Capital Protection", description: "Protect 80%+ capital monthly", completed: false },
+          { id: "m3", title: "TRX Target", description: "Accumulate 5000 TRX", completed: false },
+        ],
+      },
+      {
+        id: "campaign_cyber",
+        title: "CYBERSECURITY PATH",
+        objective: "Achieve OSCP certification through focused study and practice",
+        progress: 0,
+        status: "ACTIVE",
+        priority: "MEDIUM",
+        missions: [
+          { id: "m1", title: "Study Sessions", description: "Complete 100 focus sessions on cybersecurity", completed: false },
+          { id: "m2", title: "Practice Labs", description: "Complete 50 practice labs", completed: false },
+          { id: "m3", title: "OSCP Exam", description: "Pass OSCP certification", completed: false },
+        ],
+      },
+    ],
+    threatLevel: "LOW",
+    strategicScore: 0,
+    victories: [],
+    failures: [],
+    currentObjective: null,
+    lastReview: null,
+    campaignHistory: [],
+  },
+};
+
+// ─── V14.5 MIGRATION GUARD ────────────────────────────────────
+function v145_migrateState(saved) {
+  if (!saved.warRoom || typeof saved.warRoom !== "object") {
+    saved.warRoom = { ...INIT_V145.warRoom };
+  } else {
+    const def = INIT_V145.warRoom;
+    Object.keys(def).forEach(k => {
+      if (saved.warRoom[k] === undefined) saved.warRoom[k] = def[k];
+    });
+  }
+  const wr = saved.warRoom;
+  if (!Array.isArray(wr.campaigns)) wr.campaigns = [...INIT_V145.warRoom.campaigns];
+  if (!Array.isArray(wr.victories)) wr.victories = [];
+  if (!Array.isArray(wr.failures)) wr.failures = [];
+  if (!Array.isArray(wr.campaignHistory)) wr.campaignHistory = [];
+  if (!wr.threatLevel) wr.threatLevel = "LOW";
+  if (wr.strategicScore === undefined) wr.strategicScore = 0;
+  // Ensure campaigns have missions array
+  wr.campaigns = wr.campaigns.map(c => ({
+    ...c,
+    missions: Array.isArray(c.missions) ? c.missions : [],
+  }));
+  return saved;
+}
+
+// ─── V14.5 STRATEGIC SCORE ENGINE ────────────────────────────
+function v145_calcStrategicScore(state) {
+  try {
+    const disc = state.discipline?.score || 100;
+    const streak = state.discipline?.streak || 0;
+    const execScore = state.executionEngine?.executionScore || 0;
+    const masteryTotal = state.masteryEngine?.totalMastery || 0;
+    const achPoints = state.achievementSystem?.achievementPoints || 0;
+    const identityScore = state.sovereignFoundation?.identityScore || 0;
+
+    // Discipline component (25%)
+    const discComp = Math.round((Math.min(100, disc) / 100) * 25);
+    // Execution component (25%)
+    const execComp = Math.round((Math.min(100, execScore) / 100) * 25);
+    // Mastery component (20%)
+    const mastComp = Math.min(20, Math.round((masteryTotal / 5000) * 20));
+    // Identity component (20%)
+    const idComp = Math.round((Math.min(100, identityScore) / 100) * 20);
+    // Campaign success (10%) — based on streak
+    const campComp = Math.min(10, Math.round(streak * 0.5));
+
+    return Math.min(100, Math.max(0, discComp + execComp + mastComp + idComp + campComp));
+  } catch {
+    return 0;
+  }
+}
+
+// ─── V14.5 THREAT ENGINE V3 ───────────────────────────────────
+function v145_detectThreatLevel(state) {
+  const threats = v142_detectThreats(state);
+  const ee = state.executionEngine || {};
+  const today = new Date().toISOString().slice(0, 10);
+  const pa = state.physiqueAscension || {};
+  const mc = state.missionCommand || {};
+
+  let threatScore = 0;
+
+  // No workout 3 days check
+  const gymLog = pa.gymLog || {};
+  const last3Days = [0, 1, 2].map(d => {
+    const dt = new Date(Date.now() - d * 86400000).toISOString().slice(0, 10);
+    return dt;
+  });
+  const hasRecentGym = last3Days.some(dt => gymLog[dt]?.sessions?.length > 0);
+  if (!hasRecentGym) threatScore += 25;
+
+  // No focus session
+  const focusSessions = (ee.focusSessionHistory || []).filter(h => h.date === today);
+  if (focusSessions.length === 0) threatScore += 15;
+
+  // No journal
+  const shadowHistory = state.shadowMirrorSystem?.history || [];
+  const hasJournalToday = shadowHistory.some(h => h.date === today);
+  if (!hasJournalToday) threatScore += 15;
+
+  // Recovery collapse
+  const recoveryScore = pa.recoveryScore || 100;
+  if (recoveryScore < 30) threatScore += 20;
+
+  // Money discipline failure
+  const moneyCore = state.moneyCore || {};
+  const tradeJournal = moneyCore.tradeJournal || [];
+  const recentLosses = tradeJournal.filter(t => t.date === today && t.result === "LOSS").length;
+  if (recentLosses >= 3) threatScore += 15;
+
+  // Mission failures
+  const missions = mc.missions || [];
+  const failedMissions = missions.filter(m => m.aborted).length;
+  if (failedMissions >= 2) threatScore += 10;
+
+  // High severity threats from existing engine
+  const highThreats = threats.filter(t => t.severity === "HIGH").length;
+  threatScore += highThreats * 5;
+
+  if (threatScore >= 60) return "CRITICAL";
+  if (threatScore >= 40) return "RED";
+  if (threatScore >= 20) return "YELLOW";
+  return "GREEN";
+}
+
+// ─── V14.5 CURRENT OBJECTIVE GENERATOR ───────────────────────
+function v145_generateCurrentObjective(state) {
+  const today = new Date().toISOString().slice(0, 10);
+  const ee = state.executionEngine || {};
+  const pa = state.physiqueAscension || {};
+  const mc = state.missionCommand || {};
+
+  const focusDone = (ee.focusSessionHistory || []).some(h => h.date === today);
+  const missions = mc.missions || [];
+  const missionsDone = missions.filter(m => m.completed).length;
+  const gymLog = pa.gymLog || {};
+  const gymToday = (gymLog[today]?.sessions?.length || 0) > 0;
+
+  const hour = new Date().getHours();
+
+  if (!focusDone && hour >= 6 && hour < 22) return "COMPLETE FOCUS SESSION";
+  if (!gymToday && hour >= 6 && hour < 20) return "TRAIN BODY — GYM PROTOCOL";
+  if (missionsDone < 3) return "EXECUTE DAILY MISSIONS";
+
+  const scores = v142_calcDomainScores(state);
+  const domains = ["mind", "body", "money", "learning", "projects"];
+  const sorted = [...domains].sort((a, b) => scores[a] - scores[b]);
+  const weakest = sorted[0];
+
+  const objectiveMap = {
+    body: "TRAIN BODY — GYM PROTOCOL",
+    money: "PROTECT CAPITAL — TRADE JOURNAL",
+    mind: "COMPLETE SHADOW JOURNAL",
+    learning: "STUDY CYBERSECURITY",
+    projects: "REVIEW ACTIVE DIRECTIVES",
+  };
+
+  return objectiveMap[weakest] || "REVIEW MISSION STATUS";
+}
+
+// ─── V14.5 CAMPAIGN PROGRESS CALCULATOR ──────────────────────
+function v145_calcCampaignProgress(campaign, state) {
+  try {
+    if (!campaign) return 0;
+    const missions = campaign.missions || [];
+    if (missions.length === 0) return 0;
+    const done = missions.filter(m => m.completed).length;
+    return Math.round((done / missions.length) * 100);
+  } catch {
+    return 0;
+  }
+}
+
+// ─── V14.5 VICTORY CHECKER ────────────────────────────────────
+function v145_checkVictories(state, warRoom) {
+  const victories = [...(warRoom.victories || [])];
+  const victoryIds = victories.map(v => v.id);
+
+  const checks = [
+    {
+      id: "xp_1000",
+      label: "1000 XP ACHIEVED",
+      condition: (state.xp || 0) >= 1000,
+      icon: "⚡",
+    },
+    {
+      id: "streak_7",
+      label: "7 DAY STREAK",
+      condition: (state.discipline?.streak || 0) >= 7,
+      icon: "🔥",
+    },
+    {
+      id: "streak_30",
+      label: "30 DAY STREAK",
+      condition: (state.discipline?.streak || 0) >= 30,
+      icon: "👑",
+    },
+    {
+      id: "v145_release",
+      label: "V14.5 WAR ROOM RELEASED",
+      condition: true,
+      icon: "⚔",
+    },
+    {
+      id: "mission_master",
+      label: "MISSION MASTER",
+      condition: (state.achievementSystem?.achievementPoints || 0) >= 100,
+      icon: "🎯",
+    },
+  ];
+
+  let added = false;
+  for (const check of checks) {
+    if (check.condition && !victoryIds.includes(check.id)) {
+      victories.push({
+        id: check.id,
+        label: check.label,
+        icon: check.icon,
+        date: new Date().toISOString().slice(0, 10),
+        ts: Date.now(),
+      });
+      added = true;
+    }
+  }
+
+  return added ? victories : null;
+}
+
+// ─── V14.5 STRATEGIC MAP DOMAIN STATUS ───────────────────────
+function v145_getDomainStatus(domainKey, score) {
+  if (score >= 65) return "SAFE";
+  if (score >= 35) return "WARNING";
+  return "DANGER";
+}
+
+// ─── V14.5 ORACLE GENERAL MODE ───────────────────────────────
+function v145_generateOracleGeneralReport(state) {
+  const wr = state.warRoom || INIT_V145.warRoom;
+  const threatLevel = v145_detectThreatLevel(state);
+  const strategicScore = v145_calcStrategicScore(state);
+  const scores = v142_calcDomainScores(state);
+  const domains = ["mind", "body", "money", "learning", "projects"];
+  const sorted = [...domains].sort((a, b) => scores[a] - scores[b]);
+  const weakest = sorted[0];
+
+  const activeCampaign = wr.campaigns?.find(c => c.status === "ACTIVE") || wr.campaigns?.[0];
+
+  const domainNames = { mind: "MIND", body: "BODY", money: "MONEY", learning: "LEARNING", projects: "PROJECTS" };
+
+  const lines = [];
+
+  if (activeCampaign) {
+    lines.push(`Campaign: ${activeCampaign.title}`);
+    const prog = v145_calcCampaignProgress(activeCampaign, state);
+    const campStatus = prog >= 66 ? "ADVANCING" : prog >= 33 ? "IN PROGRESS" : "CRITICAL";
+    lines.push(`Status: ${campStatus}`);
+  }
+
+  const threatLabels = { GREEN: "CLEAR", YELLOW: "CAUTION", RED: "ELEVATED", CRITICAL: "CRITICAL" };
+  lines.push(`Threat: ${threatLabels[threatLevel] || "LOW"}`);
+
+  const actionMap = {
+    body: "Complete Gym Protocol",
+    money: "Complete Trade Journal",
+    mind: "Complete Shadow Journal",
+    learning: "Begin Focus Session",
+    projects: "Review Directives",
+  };
+  lines.push(`Action: ${actionMap[weakest] || "Execute Primary Mission"}`);
+  lines.push(`Strategic Score: ${strategicScore}/100`);
+
+  return lines;
+}
+
+// ─── V14.5 CSS ────────────────────────────────────────────────
+const CSS_V145 = `
+/* ════════════════════════════════════════════════════════
+   ASCENSION OS V14.5 — WAR ROOM ARC STYLES
+════════════════════════════════════════════════════════ */
+
+/* ── KEYFRAMES ── */
+@keyframes v145-wr-enter {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes v145-threat-critical {
+  0%,100% { border-color: rgba(255,0,44,.4); box-shadow: 0 0 16px rgba(255,0,44,.1); }
+  50%     { border-color: rgba(255,0,44,.9); box-shadow: 0 0 32px rgba(255,0,44,.3); }
+}
+@keyframes v145-objective-pulse {
+  0%,100% { opacity: .9; }
+  50%     { opacity: 1; text-shadow: 0 0 20px rgba(255,215,0,.6); }
+}
+@keyframes v145-ring-fill {
+  from { stroke-dashoffset: var(--v145-ring-start); }
+  to   { stroke-dashoffset: var(--v145-ring-end); }
+}
+@keyframes v145-campaign-scan {
+  0%   { transform: translateY(-100%); opacity: 0; }
+  8%   { opacity: .5; }
+  92%  { opacity: .15; }
+  100% { transform: translateY(100%); opacity: 0; }
+}
+@keyframes v145-map-breathe {
+  0%,100% { opacity: .85; }
+  50%     { opacity: 1; }
+}
+@keyframes v145-victory-in {
+  from { opacity: 0; transform: translateX(-8px); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes v145-score-count {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* ── WAR ROOM WRAPPER ── */
+.v145-war-room {
+  display: flex; flex-direction: column; gap: 10px;
+  animation: v145-wr-enter .25s cubic-bezier(.16,1,.3,1);
+}
+
+/* ── WAR ROOM HEADER CARD ── */
+.v145-wr-header {
+  background: linear-gradient(155deg, rgba(0,6,18,.98), rgba(4,2,14,.99));
+  border: 1px solid rgba(255,60,60,.22);
+  border-radius: var(--rad); padding: 16px 15px;
+  position: relative; overflow: hidden;
+}
+.v145-wr-header::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255,80,80,.5), transparent);
+}
+.v145-wr-scanline {
+  position: absolute; top: 0; left: 0; right: 0; height: 2px;
+  background: linear-gradient(90deg, transparent, rgba(255,60,60,.35), transparent);
+  animation: v145-campaign-scan 5s linear infinite;
+  pointer-events: none;
+}
+.v145-wr-tag {
+  font-family: var(--fm); font-size: .32rem; letter-spacing: .32em;
+  color: rgba(255,80,80,.5); text-transform: uppercase;
+  display: flex; align-items: center; gap: 6px; margin-bottom: 8px;
+}
+.v145-wr-tag-dot {
+  width: 5px; height: 5px; border-radius: 50%;
+  background: rgba(255,80,80,.85); box-shadow: 0 0 8px rgba(255,0,44,.6);
+  animation: syspulse 1.8s ease infinite;
+}
+.v145-wr-title {
+  font-family: var(--fh); font-size: 1rem; font-weight: 900;
+  letter-spacing: .24em; color: rgba(255,100,100,.95);
+  text-shadow: 0 0 28px rgba(255,0,44,.4);
+  margin-bottom: 14px; text-transform: uppercase;
+}
+.v145-wr-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 7px;
+}
+.v145-wr-cell {
+  padding: 8px 10px; border-radius: 9px;
+  background: rgba(0,0,0,.55); border: 1px solid rgba(255,255,255,.05);
+  display: flex; flex-direction: column; gap: 2px;
+}
+.v145-wr-cell-label {
+  font-family: var(--fm); font-size: .28rem; letter-spacing: .18em;
+  color: rgba(255,80,80,.4); text-transform: uppercase;
+}
+.v145-wr-cell-val {
+  font-family: var(--fh); font-size: .58rem; font-weight: 900;
+  letter-spacing: .1em; line-height: 1.1;
+}
+
+/* ── THREAT LEVEL BADGE ── */
+.v145-threat-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 5px 12px; border-radius: 7px; margin-bottom: 12px;
+  font-family: var(--fh); font-size: .44rem; font-weight: 700;
+  letter-spacing: .16em; text-transform: uppercase;
+}
+.v145-threat-badge.GREEN    { background: rgba(0,255,136,.06); border: 1px solid rgba(0,255,136,.22); color: var(--gr); }
+.v145-threat-badge.YELLOW   { background: rgba(255,215,0,.06); border: 1px solid rgba(255,215,0,.25); color: var(--go); }
+.v145-threat-badge.RED      { background: rgba(255,0,44,.07);  border: 1px solid rgba(255,0,44,.3);  color: var(--r); animation: syspulse 2s ease infinite; }
+.v145-threat-badge.CRITICAL { background: rgba(255,0,44,.10);  border: 1px solid rgba(255,0,44,.55); color: var(--r); animation: v145-threat-critical 1.2s ease infinite; }
+.v145-threat-dot {
+  width: 6px; height: 6px; border-radius: 50%;
+}
+.v145-threat-badge.GREEN  .v145-threat-dot { background: var(--gr); }
+.v145-threat-badge.YELLOW .v145-threat-dot { background: var(--go); animation: syspulse 1.4s ease infinite; }
+.v145-threat-badge.RED    .v145-threat-dot { background: var(--r);  animation: syspulse 1s ease infinite; }
+.v145-threat-badge.CRITICAL .v145-threat-dot { background: var(--r); animation: syspulse .6s ease infinite; }
+
+/* ── CURRENT OBJECTIVE ── */
+.v145-objective-card {
+  border-radius: 12px; padding: 14px 15px;
+  background: linear-gradient(135deg, rgba(255,215,0,.06), rgba(0,0,0,.65));
+  border: 1px solid rgba(255,215,0,.3);
+  position: relative; overflow: hidden;
+}
+.v145-objective-card::after {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255,215,0,.4), transparent);
+}
+.v145-obj-tag {
+  font-family: var(--fm); font-size: .32rem; letter-spacing: .28em;
+  color: rgba(255,215,0,.45); text-transform: uppercase; margin-bottom: 6px;
+  display: flex; align-items: center; gap: 6px;
+}
+.v145-obj-dot {
+  width: 5px; height: 5px; border-radius: 50%;
+  background: rgba(255,215,0,.8); box-shadow: 0 0 7px rgba(255,215,0,.5);
+  animation: syspulse 2s ease infinite;
+}
+.v145-objective-text {
+  font-family: var(--fh); font-size: .88rem; font-weight: 900;
+  letter-spacing: .14em; color: rgba(255,215,0,.95);
+  text-shadow: 0 0 24px rgba(255,215,0,.3);
+  text-transform: uppercase; line-height: 1.2;
+  animation: v145-objective-pulse 3s ease infinite;
+}
+
+/* ── CAMPAIGN CARDS ── */
+.v145-campaigns-section {
+  border-radius: var(--rad); padding: 14px 15px;
+  background: rgba(2,4,14,.92); border: 1px solid rgba(255,60,60,.14);
+}
+.v145-section-tag {
+  font-family: var(--fm); font-size: .34rem; letter-spacing: .26em;
+  color: rgba(255,80,80,.45); text-transform: uppercase; margin-bottom: 11px;
+  display: flex; align-items: center; gap: 6px;
+}
+.v145-section-dot {
+  width: 4px; height: 4px; border-radius: 50%;
+  background: rgba(255,80,80,.7); animation: syspulse 2s ease infinite;
+}
+.v145-campaign-list { display: flex; flex-direction: column; gap: 8px; }
+.v145-campaign-item {
+  border-radius: 11px; padding: 11px 12px;
+  background: rgba(0,0,0,.5); border: 1px solid rgba(255,255,255,.06);
+  position: relative; overflow: hidden;
+  cursor: pointer; transition: border-color .18s, background .18s;
+  -webkit-tap-highlight-color: transparent;
+}
+.v145-campaign-item.active  { border-color: rgba(255,80,80,.22); background: rgba(255,20,20,.03); }
+.v145-campaign-item.CRITICAL { border-color: rgba(255,215,0,.22); background: rgba(255,140,0,.03); }
+.v145-campaign-item.HIGH    { border-color: rgba(0,229,255,.16); background: rgba(0,180,255,.03); }
+.v145-campaign-item.MEDIUM  { border-color: rgba(180,85,255,.14); background: rgba(100,0,200,.02); }
+.v145-camp-scan {
+  position: absolute; top: 0; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255,80,80,.25), transparent);
+  animation: v145-campaign-scan 6s linear infinite;
+}
+.v145-camp-header {
+  display: flex; align-items: flex-start; justify-content: space-between;
+  gap: 8px; margin-bottom: 7px;
+}
+.v145-camp-title {
+  font-family: var(--fh); font-size: .6rem; font-weight: 900;
+  letter-spacing: .12em; color: var(--tx); text-transform: uppercase;
+  flex: 1;
+}
+.v145-camp-priority {
+  font-family: var(--fh); font-size: .3rem; font-weight: 700;
+  letter-spacing: .12em; padding: 2px 7px; border-radius: 4px; flex-shrink: 0;
+  text-transform: uppercase;
+}
+.v145-camp-priority.CRITICAL { background: rgba(255,215,0,.12); color: rgba(255,215,0,.9); border: 1px solid rgba(255,215,0,.25); }
+.v145-camp-priority.HIGH     { background: rgba(0,229,255,.08);  color: rgba(0,200,255,.85); border: 1px solid rgba(0,180,255,.2);  }
+.v145-camp-priority.MEDIUM   { background: rgba(180,85,255,.08); color: rgba(180,85,255,.85); border: 1px solid rgba(150,60,255,.2); }
+.v145-camp-objective {
+  font-family: var(--fb); font-size: .6rem; color: rgba(200,200,220,.55);
+  line-height: 1.45; margin-bottom: 8px;
+}
+.v145-camp-progress-row {
+  display: flex; align-items: center; gap: 8px;
+}
+.v145-camp-bar-outer {
+  flex: 1; height: 3px; background: rgba(255,255,255,.07); border-radius: 2px; overflow: hidden;
+}
+.v145-camp-bar-fill {
+  height: 100%; border-radius: 2px; transition: width .9s ease;
+}
+.v145-camp-pct {
+  font-family: var(--fh); font-size: .44rem; font-weight: 700;
+  letter-spacing: .06em; min-width: 32px; text-align: right;
+}
+.v145-camp-missions {
+  display: flex; flex-direction: column; gap: 4px; margin-top: 8px;
+  border-top: 1px solid rgba(255,255,255,.04); padding-top: 8px;
+}
+.v145-camp-mission {
+  display: flex; align-items: center; gap: 7px;
+  font-family: var(--fm); font-size: .4rem; letter-spacing: .06em;
+}
+.v145-camp-mission.done { color: rgba(0,255,136,.6); text-decoration: line-through; text-decoration-color: rgba(0,255,136,.3); }
+.v145-camp-mission.todo { color: rgba(200,200,220,.45); }
+.v145-miss-icon { font-size: .7rem; flex-shrink: 0; }
+
+/* ── STRATEGIC MAP ── */
+.v145-strategic-map {
+  border-radius: var(--rad); padding: 14px 15px;
+  background: rgba(0,2,12,.94); border: 1px solid rgba(0,229,255,.14);
+  position: relative; overflow: hidden;
+}
+.v145-strategic-map::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(0,229,255,.3), transparent);
+}
+.v145-map-title {
+  font-family: var(--fh); font-size: .52rem; font-weight: 700;
+  letter-spacing: .22em; color: var(--dm); text-transform: uppercase;
+  margin-bottom: 12px;
+}
+.v145-map-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 7px;
+}
+.v145-map-cell {
+  border-radius: 10px; padding: 11px 12px;
+  display: flex; flex-direction: column; gap: 5px;
+  position: relative; overflow: hidden;
+  animation: v145-map-breathe 4s ease infinite;
+}
+.v145-map-cell.SAFE    { background: rgba(0,255,136,.04); border: 1px solid rgba(0,255,136,.2); }
+.v145-map-cell.WARNING { background: rgba(255,215,0,.04); border: 1px solid rgba(255,215,0,.2); }
+.v145-map-cell.DANGER  { background: rgba(255,0,44,.05); border: 1px solid rgba(255,0,44,.25); animation: v145-threat-critical 3s ease infinite; }
+.v145-map-domain {
+  font-family: var(--fh); font-size: .72rem; font-weight: 900;
+  letter-spacing: .12em; text-transform: uppercase;
+}
+.v145-map-cell.SAFE    .v145-map-domain { color: var(--gr); text-shadow: 0 0 12px rgba(0,255,136,.3); }
+.v145-map-cell.WARNING .v145-map-domain { color: var(--go); text-shadow: 0 0 12px rgba(255,215,0,.25); }
+.v145-map-cell.DANGER  .v145-map-domain { color: var(--r);  text-shadow: 0 0 14px rgba(255,0,44,.4); }
+.v145-map-score {
+  font-family: var(--fm); font-size: .4rem; letter-spacing: .1em;
+  opacity: .65;
+}
+.v145-map-status-chip {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 2px 7px; border-radius: 4px;
+  font-family: var(--fh); font-size: .3rem; font-weight: 700; letter-spacing: .12em;
+  text-transform: uppercase; width: fit-content;
+}
+.v145-map-cell.SAFE    .v145-map-status-chip { background: rgba(0,255,136,.1); color: rgba(0,200,100,.8); }
+.v145-map-cell.WARNING .v145-map-status-chip { background: rgba(255,215,0,.1); color: rgba(255,190,0,.8); }
+.v145-map-cell.DANGER  .v145-map-status-chip { background: rgba(255,0,44,.12); color: rgba(255,80,80,.85); }
+.v145-map-stat-dot {
+  width: 4px; height: 4px; border-radius: 50%;
+}
+.v145-map-cell.SAFE   .v145-map-stat-dot { background: rgba(0,255,136,.8); }
+.v145-map-cell.WARNING .v145-map-stat-dot { background: rgba(255,215,0,.8); animation: syspulse 2s ease infinite; }
+.v145-map-cell.DANGER  .v145-map-stat-dot { background: rgba(255,0,44,.9); animation: syspulse 1s ease infinite; }
+
+/* ── PROGRESS RINGS CARD ── */
+.v145-rings-card {
+  border-radius: var(--rad); padding: 14px 15px;
+  background: rgba(2,2,14,.92); border: 1px solid rgba(180,85,255,.16);
+}
+.v145-rings-wrap {
+  display: flex; justify-content: space-around; align-items: center;
+  gap: 8px; padding: 4px 0;
+}
+.v145-ring-item {
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+}
+.v145-ring-svg { width: 90px; height: 90px; }
+.v145-ring-label {
+  font-family: var(--fm); font-size: .34rem; letter-spacing: .16em;
+  color: var(--dm); text-transform: uppercase; text-align: center;
+}
+.v145-ring-pct {
+  font-family: var(--fh); font-size: .7rem; font-weight: 900;
+  fill: var(--tx);
+}
+
+/* ── STRATEGIC SCORE CARD ── */
+.v145-score-card {
+  border-radius: var(--rad); padding: 14px 15px;
+  background: linear-gradient(155deg, rgba(0,4,18,.97), rgba(2,2,12,.99));
+  border: 1px solid rgba(180,85,255,.2);
+  position: relative; overflow: hidden;
+}
+.v145-score-card::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(180,85,255,.45), transparent);
+}
+.v145-score-num {
+  font-family: var(--fh); font-size: 3rem; font-weight: 900;
+  color: rgba(180,85,255,.95); text-shadow: 0 0 40px rgba(180,85,255,.4);
+  letter-spacing: .04em; line-height: 1; margin: 8px 0 4px;
+  animation: v145-score-count .4s ease;
+}
+.v145-score-label {
+  font-family: var(--fm); font-size: .36rem; letter-spacing: .24em;
+  color: rgba(180,85,255,.5); text-transform: uppercase; margin-bottom: 12px;
+}
+.v145-score-bar {
+  height: 4px; background: rgba(255,255,255,.06); border-radius: 4px;
+  overflow: hidden; margin-bottom: 12px;
+}
+.v145-score-fill {
+  height: 100%; border-radius: 4px; transition: width 1s ease;
+  background: linear-gradient(90deg, rgba(119,0,238,.7), rgba(180,85,255,.95));
+  box-shadow: 0 0 8px rgba(180,85,255,.4);
+}
+.v145-score-components {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+}
+.v145-score-comp {
+  padding: 7px 9px; border-radius: 8px;
+  background: rgba(0,0,0,.4); border: 1px solid rgba(255,255,255,.05);
+  display: flex; flex-direction: column; gap: 2px;
+}
+.v145-comp-lbl {
+  font-family: var(--fm); font-size: .32rem; letter-spacing: .1em;
+  color: var(--dm); text-transform: uppercase;
+}
+.v145-comp-val {
+  font-family: var(--fh); font-size: .54rem; font-weight: 700; letter-spacing: .08em;
+}
+
+/* ── VICTORY ARCHIVE ── */
+.v145-archive-card {
+  border-radius: var(--rad); padding: 14px 15px;
+  background: rgba(2,6,12,.92); border: 1px solid rgba(255,215,0,.16);
+}
+.v145-archive-list { display: flex; flex-direction: column; gap: 6px; }
+.v145-archive-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px 11px; border-radius: 9px;
+  background: rgba(0,0,0,.4); border: 1px solid rgba(255,255,255,.04);
+  animation: v145-victory-in .25s cubic-bezier(.16,1,.3,1);
+}
+.v145-archive-item.victory { border-color: rgba(255,215,0,.12); background: rgba(255,215,0,.02); }
+.v145-archive-item.failure { border-color: rgba(255,0,44,.12); background: rgba(255,0,44,.02); }
+.v145-archive-icon { font-size: .9rem; flex-shrink: 0; }
+.v145-archive-body { flex: 1; }
+.v145-archive-label {
+  font-family: var(--fh); font-size: .5rem; font-weight: 700;
+  letter-spacing: .1em; text-transform: uppercase;
+}
+.v145-archive-item.victory .v145-archive-label { color: rgba(255,215,0,.85); }
+.v145-archive-item.failure .v145-archive-label { color: rgba(255,100,100,.75); }
+.v145-archive-date {
+  font-family: var(--fm); font-size: .36rem; color: var(--dm);
+  letter-spacing: .04em; margin-top: 2px;
+}
+.v145-archive-empty {
+  font-family: var(--fm); font-size: .46rem; color: var(--dm);
+  text-align: center; padding: 12px 0; font-style: italic;
+}
+
+/* ── TACTICAL REVIEW ── */
+.v145-review-card {
+  border-radius: var(--rad); padding: 14px 15px;
+  background: rgba(0,4,14,.94); border: 1px solid rgba(0,229,255,.16);
+}
+.v145-review-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-top: 10px;
+}
+.v145-review-cell {
+  padding: 9px 10px; border-radius: 9px;
+  background: rgba(0,0,0,.5); border: 1px solid rgba(255,255,255,.04);
+}
+.v145-review-cell-label {
+  font-family: var(--fm); font-size: .3rem; letter-spacing: .18em;
+  color: rgba(0,200,255,.4); text-transform: uppercase; margin-bottom: 4px;
+}
+.v145-review-cell-val {
+  font-family: var(--fh); font-size: .52rem; font-weight: 700;
+  letter-spacing: .08em; color: var(--tx);
+}
+
+/* ── ORACLE GENERAL MODE ── */
+.v145-oracle-general {
+  border-radius: var(--rad); padding: 14px 15px;
+  background: linear-gradient(155deg, rgba(0,6,22,.97), rgba(2,2,12,.99));
+  border: 1px solid rgba(0,229,255,.2);
+  position: relative; overflow: hidden;
+}
+.v145-oracle-general::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(0,229,255,.45), transparent);
+}
+.v145-og-tag {
+  font-family: var(--fm); font-size: .32rem; letter-spacing: .3em;
+  color: rgba(0,200,255,.45); text-transform: uppercase; margin-bottom: 8px;
+  display: flex; align-items: center; gap: 6px;
+}
+.v145-og-dot {
+  width: 5px; height: 5px; border-radius: 50%;
+  background: rgba(0,200,255,.8); box-shadow: 0 0 6px rgba(0,200,255,.5);
+  animation: syspulse 2s ease infinite;
+}
+.v145-og-title {
+  font-family: var(--fh); font-size: .62rem; font-weight: 900;
+  letter-spacing: .18em; color: var(--cy);
+  text-shadow: 0 0 14px rgba(0,229,255,.3); margin-bottom: 12px;
+  text-transform: uppercase;
+}
+.v145-og-lines { display: flex; flex-direction: column; gap: 7px; }
+.v145-og-line {
+  padding: 8px 11px; border-radius: 9px;
+  background: rgba(0,0,0,.4); border: 1px solid rgba(255,255,255,.04);
+  font-family: var(--fb); font-size: .62rem; color: rgba(180,220,255,.7);
+  line-height: 1.5;
+}
+.v145-og-line.campaign { border-color: rgba(255,80,80,.12); color: rgba(255,160,160,.75); }
+.v145-og-line.status   { border-color: rgba(0,229,255,.1);  color: rgba(160,220,255,.7); }
+.v145-og-line.threat   { border-color: rgba(255,215,0,.1);  color: rgba(255,215,0,.7); }
+.v145-og-line.action   { border-color: rgba(0,255,136,.1);  color: rgba(160,255,200,.7); }
+.v145-og-line.score    { border-color: rgba(180,85,255,.1); color: rgba(200,160,255,.7); }
+
+/* ── FAILURE ARCHIVE ── */
+.v145-failure-input {
+  background: rgba(255,255,255,.05);
+  border: 1px solid rgba(255,80,80,.2);
+  border-radius: 7px; padding: 8px 11px;
+  color: var(--tx); font-family: var(--fm); font-size: .44rem;
+  outline: none; width: 100%; margin-bottom: 7px;
+  -webkit-appearance: none;
+}
+.v145-failure-input::placeholder { color: rgba(255,255,255,.25); }
+.v145-log-btn {
+  width: 100%; padding: 10px 14px; border-radius: 9px;
+  font-family: var(--fh); font-size: .42rem; font-weight: 700;
+  letter-spacing: .14em; cursor: pointer; text-transform: uppercase;
+  background: rgba(255,0,44,.08); border: 1px solid rgba(255,0,44,.3);
+  color: rgba(255,80,80,.85); transition: all .18s;
+  -webkit-tap-highlight-color: transparent;
+}
+.v145-log-btn:active { background: rgba(255,0,44,.16); }
+.v145-victory-log-btn {
+  width: 100%; padding: 10px 14px; border-radius: 9px;
+  font-family: var(--fh); font-size: .42rem; font-weight: 700;
+  letter-spacing: .14em; cursor: pointer; text-transform: uppercase;
+  background: rgba(255,215,0,.06); border: 1px solid rgba(255,215,0,.28);
+  color: rgba(255,215,0,.85); transition: all .18s;
+  -webkit-tap-highlight-color: transparent; margin-bottom: 10px;
+}
+.v145-victory-log-btn:active { background: rgba(255,215,0,.14); }
+
+/* ── PERF MODE OVERRIDES ── */
+.perf-active .v145-wr-scanline { animation: none !important; }
+.perf-active .v145-campaign-scan { animation: none !important; }
+.perf-active .v145-threat-badge.CRITICAL { animation: none !important; }
+.perf-active .v145-map-cell.DANGER { animation: none !important; }
+.perf-active .v145-objective-text { animation: none !important; }
+`;
+
+function injectCSS_V145() {
+  if (document.getElementById("asc-v145-css")) return;
+  const s = document.createElement("style");
+  s.id = "asc-v145-css";
+  s.textContent = CSS_V145;
+  document.head.appendChild(s);
+}
+injectCSS_V145();
+
+// ─── V14.5 PROGRESS RING SVG COMPONENT ───────────────────────
+function V145ProgressRing({ pct, color, glow, label, size = 90 }) {
+  const r = 38;
+  const circ = 2 * Math.PI * r;
+  const offset = circ * (1 - Math.min(100, Math.max(0, pct)) / 100);
+  const cx = 45, cy = 45;
+
+  return (
+    <div className="v145-ring-item">
+      <svg className="v145-ring-svg" viewBox="0 0 90 90" style={{ width: size, height: size }}>
+        <defs>
+          <filter id={`v145-ring-glow-${label}`} x="-40%" y="-40%" width="180%" height="180%">
+            <feGaussianBlur in="SourceGraphic" stdDeviation="2" result="blur" />
+            <feMerge>
+              <feMergeNode in="blur" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
+        </defs>
+        {/* Background ring */}
+        <circle cx={cx} cy={cy} r={r} fill="none" stroke="rgba(255,255,255,.06)" strokeWidth="4" />
+        {/* Progress arc */}
+        <circle
+          cx={cx} cy={cy} r={r} fill="none"
+          stroke={color}
+          strokeWidth="4"
+          strokeLinecap="round"
+          strokeDasharray={circ}
+          strokeDashoffset={offset}
+          transform={`rotate(-90 ${cx} ${cy})`}
+          style={{
+            transition: "stroke-dashoffset 1s ease",
+            filter: `drop-shadow(0 0 4px ${glow})`,
+          }}
+        />
+        {/* Center text */}
+        <text x={cx} y={cy + 2} textAnchor="middle" dominantBaseline="middle"
+          fontFamily="var(--fh)" fontSize="14" fontWeight="900"
+          fill={color} letterSpacing="0.5">
+          {pct}%
+        </text>
+      </svg>
+      <div className="v145-ring-label">{label}</div>
+    </div>
+  );
+}
+
+// ─── V14.5 CURRENT OBJECTIVE CARD ────────────────────────────
+function V145CurrentObjectiveCard({ state }) {
+  useEffect(() => { injectCSS_V145(); }, []);
+  const obj = v145_generateCurrentObjective(state);
+
+  return (
+    <div className="v145-objective-card">
+      <div className="v145-obj-tag">
+        <div className="v145-obj-dot" />
+        PRIMARY OBJECTIVE
+      </div>
+      <div className="v145-objective-text">{obj}</div>
+    </div>
+  );
+}
+
+// ─── V14.5 CAMPAIGN LIST CARD ─────────────────────────────────
+function V145CampaignListCard({ state, upd }) {
+  useEffect(() => { injectCSS_V145(); }, []);
+  const wr = state.warRoom || INIT_V145.warRoom;
+  const campaigns = wr.campaigns || [];
+
+  function toggleMission(campId, missionId) {
+    const updCampaigns = campaigns.map(c => {
+      if (c.id !== campId) return c;
+      const missions = (c.missions || []).map(m =>
+        m.id === missionId ? { ...m, completed: !m.completed } : m
+      );
+      const progress = Math.round((missions.filter(m => m.completed).length / Math.max(missions.length, 1)) * 100);
+      return { ...c, missions, progress };
+    });
+    upd({ warRoom: { ...wr, campaigns: updCampaigns } });
+  }
+
+  const priorityColors = {
+    CRITICAL: { bar: "linear-gradient(90deg,rgba(255,140,0,.6),rgba(255,215,0,.9))", val: "rgba(255,215,0,.9)" },
+    HIGH:     { bar: "linear-gradient(90deg,rgba(0,180,255,.6),rgba(0,229,255,.9))", val: "rgba(0,200,255,.9)" },
+    MEDIUM:   { bar: "linear-gradient(90deg,rgba(120,0,220,.6),rgba(180,85,255,.9))", val: "rgba(180,85,255,.9)" },
+  };
+
+  return (
+    <div className="v145-campaigns-section">
+      <div className="v145-section-tag">
+        <div className="v145-section-dot" />
+        ACTIVE CAMPAIGNS · {campaigns.length}
+      </div>
+
+      <div className="v145-campaign-list">
+        {campaigns.map(camp => {
+          const prog = v145_calcCampaignProgress(camp, state);
+          const pCol = priorityColors[camp.priority] || priorityColors.MEDIUM;
+
+          return (
+            <div key={camp.id} className={`v145-campaign-item active ${camp.priority}`}>
+              <div className="v145-camp-scan" />
+
+              <div className="v145-camp-header">
+                <div className="v145-camp-title">{camp.title}</div>
+                <div className={`v145-camp-priority ${camp.priority}`}>{camp.priority}</div>
+              </div>
+
+              <div className="v145-camp-objective">{camp.objective}</div>
+
+              <div className="v145-camp-progress-row">
+                <div className="v145-camp-bar-outer">
+                  <div className="v145-camp-bar-fill" style={{
+                    width: `${prog}%`,
+                    background: pCol.bar,
+                    boxShadow: `0 0 6px ${pCol.val}44`,
+                  }} />
+                </div>
+                <div className="v145-camp-pct" style={{ color: pCol.val }}>{prog}%</div>
+              </div>
+
+              <div className="v145-camp-missions">
+                {(camp.missions || []).map(m => (
+                  <div
+                    key={m.id}
+                    className={`v145-camp-mission ${m.completed ? "done" : "todo"}`}
+                    onClick={() => toggleMission(camp.id, m.id)}
+                  >
+                    <span className="v145-miss-icon">{m.completed ? "✓" : "○"}</span>
+                    {m.title} — {m.description}
+                  </div>
+                ))}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+// ─── V14.5 STRATEGIC MAP CARD ─────────────────────────────────
+function V145StrategicMapCard({ state }) {
+  useEffect(() => { injectCSS_V145(); }, []);
+  const scores = v142_calcDomainScores(state);
+
+  const domains = [
+    { key: "mind",     label: "MIND",     icon: "◈" },
+    { key: "body",     label: "BODY",     icon: "⚡" },
+    { key: "money",    label: "MONEY",    icon: "◆" },
+    { key: "learning", label: "LEARNING", icon: "▶" },
+    { key: "projects", label: "PROJECTS", icon: "◉" },
+  ];
+
+  return (
+    <div className="v145-strategic-map">
+      <div className="v145-map-title">◈ STRATEGIC MAP</div>
+
+      <div className="v145-map-grid">
+        {domains.map(d => {
+          const score = Math.round(scores[d.key] || 0);
+          const status = v145_getDomainStatus(d.key, score);
+
+          return (
+            <div key={d.key} className={`v145-map-cell ${status}`}>
+              <div className="v145-map-domain">{d.icon} {d.label}</div>
+              <div className="v145-map-score">{score}% operational</div>
+              <div className="v145-map-status-chip">
+                <div className="v145-map-stat-dot" />
+                {status}
+              </div>
+            </div>
+          );
+        })}
+        {/* 5th cell — overall */}
+        <div className="v145-map-cell WARNING">
+          <div className="v145-map-domain">⬡ OVERALL</div>
+          <div className="v145-map-score">
+            {Math.round(Object.values(scores).reduce((a, b) => a + b, 0) / 5)}% avg
+          </div>
+          <div className="v145-map-status-chip">
+            <div className="v145-map-stat-dot" />
+            SCANNING
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── V14.5 STRATEGIC SCORE CARD ──────────────────────────────
+function V145StrategicScoreCard({ state }) {
+  useEffect(() => { injectCSS_V145(); }, []);
+  const score = v145_calcStrategicScore(state);
+  const disc = Math.round(state.discipline?.score || 100);
+  const exec = Math.round(state.executionEngine?.executionScore || 0);
+  const mastery = Math.min(100, Math.round((state.masteryEngine?.totalMastery || 0) / 50));
+  const identity = Math.round(state.sovereignFoundation?.identityScore || 0);
+
+  const tier = score >= 80 ? { label: "SOVEREIGN", color: "rgba(255,215,0,.95)", glow: "rgba(255,215,0,.4)" }
+    : score >= 60 ? { label: "PREDATOR", color: "rgba(0,229,255,.9)", glow: "rgba(0,200,255,.35)" }
+    : score >= 40 ? { label: "OPERATOR", color: "rgba(180,85,255,.9)", glow: "rgba(180,85,255,.35)" }
+    : { label: "RECRUIT", color: "rgba(200,200,220,.6)", glow: "rgba(200,200,220,.2)" };
+
+  return (
+    <div className="v145-score-card">
+      <div className="v145-section-tag" style={{ color: "rgba(180,85,255,.5)" }}>
+        <div className="v145-section-dot" style={{ background: "rgba(180,85,255,.7)" }} />
+        STRATEGIC SCORE ENGINE
+      </div>
+
+      <div className="v145-score-num" style={{ color: tier.color, textShadow: `0 0 40px ${tier.glow}` }}>
+        {score}
+      </div>
+      <div className="v145-score-label" style={{ color: tier.color + "88" }}>
+        {tier.label} — STRATEGIC RANK
+      </div>
+
+      <div className="v145-score-bar">
+        <div className="v145-score-fill" style={{
+          width: `${score}%`,
+          background: `linear-gradient(90deg, ${tier.color}66, ${tier.color})`,
+          boxShadow: `0 0 8px ${tier.glow}`,
+        }} />
+      </div>
+
+      <div className="v145-score-components">
+        {[
+          { label: "Discipline", val: disc, color: "rgba(0,229,255,.85)" },
+          { label: "Execution",  val: exec, color: "rgba(0,255,136,.85)" },
+          { label: "Mastery",    val: mastery, color: "rgba(180,85,255,.85)" },
+          { label: "Identity",   val: identity, color: "rgba(255,215,0,.85)" },
+        ].map(c => (
+          <div key={c.label} className="v145-score-comp">
+            <div className="v145-comp-lbl">{c.label}</div>
+            <div className="v145-comp-val" style={{ color: c.color }}>{c.val}</div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// ─── V14.5 CAMPAIGN PROGRESS RINGS CARD ──────────────────────
+function V145CampaignRingsCard({ state }) {
+  useEffect(() => { injectCSS_V145(); }, []);
+  const wr = state.warRoom || INIT_V145.warRoom;
+  const campaigns = wr.campaigns || [];
+
+  // Active campaign progress
+  const activeCamp = campaigns.find(c => c.status === "ACTIVE") || campaigns[0];
+  const campPct = activeCamp ? v145_calcCampaignProgress(activeCamp, state) : 0;
+
+  // Life progress (strategic score)
+  const lifePct = v145_calcStrategicScore(state);
+
+  // Day completion (objective progress)
+  const dayPct = v142_calcDayCompletion(state);
+
+  return (
+    <div className="v145-rings-card">
+      <div className="v145-section-tag" style={{ color: "rgba(180,85,255,.45)" }}>
+        <div className="v145-section-dot" style={{ background: "rgba(180,85,255,.7)" }} />
+        CAMPAIGN PROGRESS RINGS
+      </div>
+
+      <div className="v145-rings-wrap">
+        <V145ProgressRing
+          pct={campPct}
+          color="rgba(255,80,80,.9)"
+          glow="rgba(255,0,44,.4)"
+          label={activeCamp ? activeCamp.title.split(" ")[0] : "CAMPAIGN"}
+        />
+        <V145ProgressRing
+          pct={dayPct}
+          color="rgba(255,215,0,.9)"
+          glow="rgba(255,215,0,.4)"
+          label="OBJECTIVE"
+        />
+        <V145ProgressRing
+          pct={lifePct}
+          color="rgba(180,85,255,.9)"
+          glow="rgba(180,85,255,.4)"
+          label="LIFE"
+        />
+      </div>
+    </div>
+  );
+}
+
+// ─── V14.5 VICTORY ARCHIVE CARD ──────────────────────────────
+function V145VictoryArchiveCard({ state, upd }) {
+  useEffect(() => { injectCSS_V145(); }, []);
+  const wr = state.warRoom || INIT_V145.warRoom;
+  const victories = [...(wr.victories || [])].reverse().slice(0, 10);
+
+  const [input, setInput] = useState("");
+
+  function logVictory() {
+    const txt = input.trim();
+    if (!txt) return;
+    const newVictory = {
+      id: `v_${Date.now()}`,
+      label: txt.toUpperCase(),
+      icon: "⚡",
+      date: new Date().toISOString().slice(0, 10),
+      ts: Date.now(),
+      manual: true,
+    };
+    const updVictories = [newVictory, ...(wr.victories || [])].slice(0, 50);
+    upd({ warRoom: { ...wr, victories: updVictories } });
+    setInput("");
+  }
+
+  return (
+    <div className="v145-archive-card">
+      <div className="v145-section-tag" style={{ color: "rgba(255,215,0,.45)" }}>
+        <div className="v145-section-dot" style={{ background: "rgba(255,215,0,.7)" }} />
+        VICTORY ARCHIVE
+      </div>
+
+      <div style={{ marginBottom: 10 }}>
+        <input
+          className="v145-failure-input"
+          style={{ borderColor: "rgba(255,215,0,.2)" }}
+          value={input}
+          onChange={e => setInput(e.target.value)}
+          onKeyDown={e => e.key === "Enter" && logVictory()}
+          placeholder="Log a victory…"
+          maxLength={100}
+        />
+        <button className="v145-victory-log-btn" onClick={logVictory}>⚡ LOG VICTORY</button>
+      </div>
+
+      {victories.length === 0 ? (
+        <div className="v145-archive-empty">No victories logged yet. Begin executing and claim your wins.</div>
+      ) : (
+        <div className="v145-archive-list">
+          {victories.map(v => (
+            <div key={v.id} className="v145-archive-item victory">
+              <div className="v145-archive-icon">{v.icon}</div>
+              <div className="v145-archive-body">
+                <div className="v145-archive-label">{v.label}</div>
+                <div className="v145-archive-date">{v.date}</div>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ─── V14.5 FAILURE ARCHIVE CARD ──────────────────────────────
+function V145FailureArchiveCard({ state, upd }) {
+  useEffect(() => { injectCSS_V145(); }, []);
+  const wr = state.warRoom || INIT_V145.warRoom;
+  const failures = [...(wr.failures || [])].reverse().slice(0, 10);
+
+  const [input, setInput] = useState("");
+  const [lesson, setLesson] = useState("");
+
+  function logFailure() {
+    const txt = input.trim();
+    if (!txt) return;
+    const entry = {
+      id: `f_${Date.now()}`,
+      label: txt.toUpperCase(),
+      lesson: lesson.trim() || "Analyze and adapt.",
+      icon: "⚠",
+      date: new Date().toISOString().slice(0, 10),
+      ts: Date.now(),
+    };
+    const updFailures = [entry, ...(wr.failures || [])].slice(0, 50);
+    upd({ warRoom: { ...wr, failures: updFailures } });
+    setInput("");
+    setLesson("");
+  }
+
+  return (
+    <div className="v145-archive-card" style={{ borderColor: "rgba(255,0,44,.14)" }}>
+      <div className="v145-section-tag" style={{ color: "rgba(255,80,80,.45)" }}>
+        <div className="v145-section-dot" style={{ background: "rgba(255,80,80,.7)" }} />
+        FAILURE ARCHIVE
+      </div>
+
+      <div style={{ marginBottom: 10 }}>
+        <input
+          className="v145-failure-input"
+          value={input}
+          onChange={e => setInput(e.target.value)}
+          placeholder="Log a failure…"
+          maxLength={100}
+        />
+        <input
+          className="v145-failure-input"
+          value={lesson}
+          onChange={e => setLesson(e.target.value)}
+          placeholder="Lesson learned…"
+          maxLength={200}
+        />
+        <button className="v145-log-btn" onClick={logFailure}>⚠ LOG FAILURE</button>
+      </div>
+
+      {failures.length === 0 ? (
+        <div className="v145-archive-empty">No failures logged. Every loss is a lesson — record them here.</div>
+      ) : (
+        <div className="v145-archive-list">
+          {failures.map(f => (
+            <div key={f.id} className="v145-archive-item failure">
+              <div className="v145-archive-icon">{f.icon}</div>
+              <div className="v145-archive-body">
+                <div className="v145-archive-label">{f.label}</div>
+                {f.lesson && (
+                  <div style={{
+                    fontFamily: "var(--fm)", fontSize: ".38rem", color: "rgba(255,160,160,.5)",
+                    marginTop: 2, fontStyle: "italic",
+                  }}>
+                    → {f.lesson}
+                  </div>
+                )}
+                <div className="v145-archive-date">{f.date}</div>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ─── V14.5 ORACLE GENERAL MODE CARD ──────────────────────────
+function V145OracleGeneralCard({ state }) {
+  useEffect(() => { injectCSS_V145(); }, []);
+  const lines = v145_generateOracleGeneralReport(state);
+  const threatLevel = v145_detectThreatLevel(state);
+
+  const lineTypes = ["campaign", "status", "threat", "action", "score"];
+  const threatColors = {
+    GREEN: "rgba(0,255,136,.9)",
+    YELLOW: "rgba(255,215,0,.9)",
+    RED: "rgba(255,80,80,.9)",
+    CRITICAL: "rgba(255,0,44,.95)",
+  };
+
+  return (
+    <div className="v145-oracle-general">
+      <div className="v145-og-tag">
+        <div className="v145-og-dot" />
+        ORACLE GENERAL MODE · V14.5
+      </div>
+
+      <div className="v145-og-title">STRATEGIC INTELLIGENCE</div>
+
+      <div style={{ marginBottom: 10 }}>
+        <div className={`v145-threat-badge ${threatLevel}`}>
+          <div className="v145-threat-dot" />
+          THREAT: {threatLevel}
+        </div>
+      </div>
+
+      <div className="v145-og-lines">
+        {lines.map((line, i) => (
+          <div key={i} className={`v145-og-line ${lineTypes[i] || ""}`}>
+            {line}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// ─── V14.5 WAR ROOM HEADER CARD ──────────────────────────────
+function V145WarRoomHeader({ state }) {
+  useEffect(() => { injectCSS_V145(); }, []);
+  const wr = state.warRoom || INIT_V145.warRoom;
+  const threatLevel = v145_detectThreatLevel(state);
+  const strategicScore = v145_calcStrategicScore(state);
+  const activeCampaigns = (wr.campaigns || []).filter(c => c.status === "ACTIVE").length;
+  const victories = (wr.victories || []).length;
+
+  const threatColor = {
+    GREEN: "rgba(0,255,136,.9)",
+    YELLOW: "rgba(255,215,0,.9)",
+    RED: "rgba(255,80,80,.9)",
+    CRITICAL: "rgba(255,0,44,.95)",
+  }[threatLevel] || "rgba(0,255,136,.9)";
+
+  return (
+    <div className="v145-wr-header">
+      <div className="v145-wr-scanline" />
+
+      <div className="v145-wr-tag">
+        <div className="v145-wr-tag-dot" />
+        ASCENSION OS · WAR ROOM ARC · V14.5
+      </div>
+
+      <div className="v145-wr-title">⚔ WAR ROOM</div>
+
+      <div style={{ marginBottom: 12 }}>
+        <div className={`v145-threat-badge ${threatLevel}`}>
+          <div className="v145-threat-dot" />
+          THREAT LEVEL: {threatLevel}
+        </div>
+      </div>
+
+      <div className="v145-wr-grid">
+        <div className="v145-wr-cell">
+          <div className="v145-wr-cell-label">Strategic Score</div>
+          <div className="v145-wr-cell-val" style={{ color: "rgba(180,85,255,.9)" }}>{strategicScore}</div>
+        </div>
+        <div className="v145-wr-cell">
+          <div className="v145-wr-cell-label">Active Campaigns</div>
+          <div className="v145-wr-cell-val" style={{ color: "rgba(0,229,255,.85)" }}>{activeCampaigns}</div>
+        </div>
+        <div className="v145-wr-cell">
+          <div className="v145-wr-cell-label">Victories</div>
+          <div className="v145-wr-cell-val" style={{ color: "rgba(255,215,0,.85)" }}>{victories}</div>
+        </div>
+        <div className="v145-wr-cell">
+          <div className="v145-wr-cell-label">Threat Level</div>
+          <div className="v145-wr-cell-val" style={{ color: threatColor }}>{threatLevel}</div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── V14.5 TACTICAL REVIEW CARD ──────────────────────────────
+function V145TacticalReviewCard({ state }) {
+  useEffect(() => { injectCSS_V145(); }, []);
+  const scores = v142_calcDomainScores(state);
+  const threats = v142_detectThreats(state);
+  const dayPct = v142_calcDayCompletion(state);
+  const streak = state.discipline?.streak || 0;
+  const tomorrow = v145_generateCurrentObjective(state);
+
+  return (
+    <div className="v145-review-card">
+      <div className="v145-section-tag" style={{ color: "rgba(0,200,255,.45)" }}>
+        <div className="v145-section-dot" style={{ background: "rgba(0,200,255,.7)" }} />
+        TACTICAL REVIEW
+      </div>
+
+      <div className="v145-review-grid">
+        <div className="v145-review-cell">
+          <div className="v145-review-cell-label">Day Complete</div>
+          <div className="v145-review-cell-val" style={{
+            color: dayPct >= 80 ? "var(--gr)" : dayPct >= 50 ? "var(--go)" : "var(--r)"
+          }}>{dayPct}%</div>
+        </div>
+        <div className="v145-review-cell">
+          <div className="v145-review-cell-label">Streak</div>
+          <div className="v145-review-cell-val" style={{
+            color: streak >= 7 ? "var(--gr)" : streak >= 3 ? "var(--go)" : "var(--dm)"
+          }}>{streak}d</div>
+        </div>
+        <div className="v145-review-cell">
+          <div className="v145-review-cell-label">Threats</div>
+          <div className="v145-review-cell-val" style={{
+            color: threats.length === 0 ? "var(--gr)" : threats.length <= 2 ? "var(--go)" : "var(--r)"
+          }}>{threats.length}</div>
+        </div>
+        <div className="v145-review-cell">
+          <div className="v145-review-cell-label">Tomorrow</div>
+          <div className="v145-review-cell-val" style={{ color: "rgba(255,215,0,.85)", fontSize: ".4rem" }}>
+            {tomorrow.slice(0, 14)}…
+          </div>
+        </div>
+      </div>
+
+      <div style={{
+        marginTop: 10, padding: "8px 11px", borderRadius: 9,
+        background: "rgba(0,229,255,.03)", border: "1px solid rgba(0,229,255,.1)",
+        fontFamily: "var(--fm)", fontSize: ".4rem", color: "rgba(160,220,255,.6)",
+        lineHeight: 1.5,
+      }}>
+        ◈ {threats.length === 0 ? "All systems nominal. Excellent discipline maintained." : `${threats.length} threat${threats.length !== 1 ? "s" : ""} detected. Execute countermeasures before end of day.`}
+      </div>
+    </div>
+  );
+}
+
+// ─── V14.5 WAR ROOM ENGINE (BACKGROUND INIT) ─────────────────
+function V145WarRoomEngine({ state, upd }) {
+  useEffect(() => {
+    const wr = state.warRoom || INIT_V145.warRoom;
+
+    // Update strategic score
+    const newScore = v145_calcStrategicScore(state);
+    const newThreat = v145_detectThreatLevel(state);
+    const newObjective = v145_generateCurrentObjective(state);
+
+    // Check for new victories
+    const newVictories = v145_checkVictories(state, wr);
+
+    const changed =
+      newScore !== wr.strategicScore ||
+      newThreat !== wr.threatLevel ||
+      newObjective !== wr.currentObjective ||
+      newVictories !== null;
+
+    if (changed) {
+      upd({
+        warRoom: {
+          ...wr,
+          strategicScore: newScore,
+          threatLevel: newThreat,
+          currentObjective: newObjective,
+          victories: newVictories || wr.victories || [],
+        },
+      });
+    }
+  }, [
+    state.xp,
+    state.discipline?.streak,
+    state.executionEngine?.executionScore,
+    state.achievementSystem?.achievementPoints,
+  ]); // eslint-disable-line
+
+  return null;
+}
+
+// ─── V14.5 WAR ROOM DASHBOARD (FULL TAB) ─────────────────────
+function V145WarRoomDashboard({ state, upd }) {
+  useEffect(() => { injectCSS_V145(); }, []);
+
+  return (
+    <div className="v145-war-room">
+      {/* Header */}
+      <div style={{ padding: "0 11px" }}>
+        <V145WarRoomHeader state={state} />
+      </div>
+
+      {/* Current Objective */}
+      <div style={{ padding: "0 11px" }}>
+        <V145CurrentObjectiveCard state={state} />
+      </div>
+
+      {/* Oracle General Mode */}
+      <div style={{ padding: "0 11px" }}>
+        <V145OracleGeneralCard state={state} />
+      </div>
+
+      {/* Campaign Progress Rings */}
+      <div style={{ padding: "0 11px" }}>
+        <V145CampaignRingsCard state={state} />
+      </div>
+
+      {/* Strategic Score */}
+      <div style={{ padding: "0 11px" }}>
+        <V145StrategicScoreCard state={state} />
+      </div>
+
+      {/* Strategic Map */}
+      <div style={{ padding: "0 11px" }}>
+        <V145StrategicMapCard state={state} />
+      </div>
+
+      {/* Campaigns */}
+      <div style={{ padding: "0 11px" }}>
+        <V145CampaignListCard state={state} upd={upd} />
+      </div>
+
+      {/* Tactical Review */}
+      <div style={{ padding: "0 11px" }}>
+        <V145TacticalReviewCard state={state} />
+      </div>
+
+      {/* Victory Archive */}
+      <div style={{ padding: "0 11px" }}>
+        <V145VictoryArchiveCard state={state} upd={upd} />
+      </div>
+
+      {/* Failure Archive */}
+      <div style={{ padding: "0 11px" }}>
+        <V145FailureArchiveCard state={state} upd={upd} />
+      </div>
+    </div>
+  );
+}
+
+// ─── END V14.5 WAR ROOM ARC ──────────────────────────────────
+
+// ════════════════════════════════════════════════════════════
+//   ASCENSION OS V14.6 — TRX COMPOUND PROTOCOL ARC
+//   BASE: V14.5 WAR ROOM ARC
+//   ─────────────────────────────────────────────────────────
+//   NEW IN V14.6:
+//   · INIT_V146 — trxProtocol state (phase, balance, sessions)
+//   · 3-SESSION COMPOUND ENGINE — Morning/Afternoon/Night 10%+10%+10%
+//   · AUTO WALLET LOCK — profit locked until 4 AM on daily target hit
+//   · PHASE SYSTEM — PHASE_1 (15d) → COOLING_1 (10d) → PHASE_2 (30d)
+//   · COOLING CHAMBER OVERRIDE — Snow visual + no trading during cooling
+//   · PHASE COMPLETION CINEMATIC — gold particle burst + oracle voice
+//   · CSS_V146 — all styles prefixed v146-
+//   · v146_migrateState — safe migration with all guards
+//   · V146TRXProtocolCard — main discipline card (first in discipline tab)
+//   · ALL V14.5 SYSTEMS INTACT · NO BREAKING CHANGES
+// ════════════════════════════════════════════════════════════
+
+// ─── V14.6 INIT ──────────────────────────────────────────────
+const INIT_V146 = {
+  trxProtocol: {
+    enabled: true,
+    phase: "PHASE_1",
+    // PHASE_1 | COOLING_1 | PHASE_2 | COOLING_2 | COMPLETE
+    startCapital: 100,
+    currentBalance: 100,
+    lockedBalance: 0,
+    nextUnlockAt: null,
+    phase1Target: 5000,
+    phase1DaysAllowed: 15,
+    phase1DayNumber: 1,
+    phase1StartDate: null,
+    phase2Target: 50000,
+    phase2DaysAllowed: 30,
+    phase2DayNumber: 1,
+    phase2StartDate: null,
+    cooling1StartDate: null,
+    cooling1DaysRemaining: 10,
+    cooling2StartDate: null,
+    cooling2DaysRemaining: 10,
+    dailyCompoundRate: 0.30,
+    todaySessions: {
+      morning:   { completed: false, profit: 0, target: 0 },
+      afternoon: { completed: false, profit: 0, target: 0 },
+      night:     { completed: false, profit: 0, target: 0 },
+    },
+    dailyTargetReached: false,
+    dailyTargetReachedAt: null,
+    walletLockedToday: false,
+    lastDailyResetDate: null,
+    history: [],
+    phase1CompletedAt: null,
+    phase2CompletedAt: null,
+    totalProfitAllTime: 0,
+    showCompletionCinematic: false,
+    completionCinematicPhase: null,
+  },
+};
+
+// ─── V14.6 MIGRATION GUARD ────────────────────────────────────
+function v146_migrateState(saved) {
+  if (!saved.trxProtocol || typeof saved.trxProtocol !== "object") {
+    saved.trxProtocol = { ...INIT_V146.trxProtocol };
+  } else {
+    const def = INIT_V146.trxProtocol;
+    Object.keys(def).forEach(k => {
+      if (saved.trxProtocol[k] === undefined) saved.trxProtocol[k] = def[k];
+    });
+  }
+  const tp = saved.trxProtocol;
+  if (!tp.todaySessions || typeof tp.todaySessions !== "object") {
+    tp.todaySessions = { ...INIT_V146.trxProtocol.todaySessions };
+  }
+  ["morning","afternoon","night"].forEach(slot => {
+    if (!tp.todaySessions[slot] || typeof tp.todaySessions[slot] !== "object") {
+      tp.todaySessions[slot] = { completed: false, profit: 0, target: 0 };
+    }
+  });
+  if (!Array.isArray(tp.history)) tp.history = [];
+  if (tp.history.length > 60) tp.history = tp.history.slice(-60);
+  return saved;
+}
+
+// ─── V14.6 HELPERS ───────────────────────────────────────────
+function v146_getTodayStr() {
+  return new Date().toISOString().slice(0, 10);
+}
+
+function v146_get4AMToday() {
+  const d = new Date();
+  d.setHours(4, 0, 0, 0);
+  if (d.getTime() <= Date.now()) {
+    d.setDate(d.getDate() + 1);
+  }
+  return d.getTime();
+}
+
+function v146_formatCountdown(ms) {
+  if (ms <= 0) return "00:00:00";
+  const h = Math.floor(ms / 3600000);
+  const m = Math.floor((ms % 3600000) / 60000);
+  const s = Math.floor((ms % 60000) / 1000);
+  return `${String(h).padStart(2,"0")}:${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}`;
+}
+
+function v146_calcSessionTargets(balance) {
+  const perSession = +(balance * 0.10).toFixed(2);
+  return { morning: perSession, afternoon: perSession, night: perSession };
+}
+
+function v146_calcDailyTarget(balance) {
+  return +(balance * 0.30).toFixed(2);
+}
+
+function v146_calcProjection(balance, days, rate) {
+  const rows = [];
+  let b = balance;
+  for (let d = 1; d <= days; d++) {
+    b = +(b * (1 + rate)).toFixed(2);
+    rows.push({ day: d, balance: b });
+  }
+  return rows;
+}
+
+function v146_getCoolingDaysRemaining(startDate, totalDays) {
+  if (!startDate) return totalDays;
+  const diff = Math.floor((Date.now() - new Date(startDate).getTime()) / 86400000);
+  return Math.max(0, totalDays - diff);
+}
+
+const V146_ORACLE_LINES = {
+  sessionComplete: [
+    "Session locked. Profit secured. Next window opens on schedule.",
+    "Execution clean. The compound curve doesn't lie.",
+    "One session done. Two remain. Stay mechanical.",
+    "Target segment captured. Discipline holds.",
+    "Profit recorded. The system rewards precision.",
+  ],
+  dailyTargetHit: [
+    "Daily target reached. Wallet locked. No more trades today. This is the discipline.",
+    "30% captured. The vault holds until 4 AM. You are done for today.",
+    "Target achieved. Stopping now is the hardest trade. Execute it.",
+    "Daily mission complete. Lock the profit. Step away. Compound does the rest.",
+    "Protocol satisfied. Locking balance. See you at 4 AM.",
+  ],
+  phase1Complete: [
+    "100 became 5000. Phase 1 archived. The compound works when you let it.",
+    "Phase 1 complete. 15 days of discipline crystallized into 5000 TRX. Enter cooling.",
+    "5000 TRX achieved. Cooling chamber activated. Protect what you built.",
+    "Phase 1 done. You proved the system works. Now let it rest.",
+  ],
+  coolingActive: [
+    "Cooling chamber active. No trades. Protect capital. Rebuild mindset.",
+    "This rest period is part of the protocol. Do not trade. Do not think about trading.",
+    "The system is consolidating. Your only job: maintain discipline outside the market.",
+    "Cooling is not weakness. It is the pause before the next expansion.",
+    "Rest. Train. Recover. Phase 2 begins when cooling ends.",
+  ],
+  phase2Start: [
+    "Phase 2 initiated. 5000 TRX. 30 days. 30% per day. Same protocol. Bigger stakes.",
+    "The second arc begins. Scale the same discipline. Never change what works.",
+    "Phase 2. The rules are identical. Only the numbers have grown.",
+  ],
+  sessionLocked: [
+    "Wallet is locked. Protect tonight's profit. 4 AM release.",
+    "No more trades. The lock is not a restriction — it is your future.",
+    "System sealed. Come back when the protocol allows it.",
+  ],
+  wrongPhase: [
+    "Cooling chamber active. No trades permitted.",
+    "Protocol requires rest. Respect the system.",
+    "The cooling period exists to protect your gains. Honor it.",
+  ],
+};
+
+function v146_getOracleLine(type) {
+  const pool = V146_ORACLE_LINES[type] || V146_ORACLE_LINES.sessionLocked;
+  return pool[Math.floor(Math.random() * pool.length)];
+}
+
+// ─── V14.6 CSS ───────────────────────────────────────────────
+const CSS_V146 = `
+/* ── V14.6 TRX COMPOUND PROTOCOL ── */
+.v146-protocol-card {
+  position: relative;
+  background: rgba(8,6,2,.88);
+  border: 1px solid rgba(255,215,0,.22);
+  border-radius: 14px;
+  overflow: hidden;
+  padding: 14px;
+  margin-bottom: 12px;
+  box-shadow: 0 0 32px rgba(255,215,0,.06), 0 2px 18px rgba(0,0,0,.5);
+}
+.v146-protocol-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgba(255,215,0,.04) 0%, transparent 55%);
+  pointer-events: none;
+}
+.v146-protocol-card.cooling {
+  border-color: rgba(140,200,255,.28);
+  background: rgba(4,8,18,.92);
+  box-shadow: 0 0 32px rgba(100,180,255,.07), 0 2px 18px rgba(0,0,0,.5);
+}
+.v146-protocol-card.cooling::before {
+  background: linear-gradient(135deg, rgba(100,180,255,.04) 0%, transparent 55%);
+}
+.v146-phase-badge {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 3px 10px; border-radius: 20px;
+  font-family: var(--fh); font-size: .44rem; font-weight: 700;
+  letter-spacing: .1em; text-transform: uppercase;
+  margin-bottom: 10px;
+}
+.v146-phase-badge.p1 {
+  background: rgba(255,215,0,.1); border: 1px solid rgba(255,215,0,.3);
+  color: var(--go); text-shadow: 0 0 8px rgba(255,215,0,.4);
+}
+.v146-phase-badge.cooling {
+  background: rgba(100,180,255,.1); border: 1px solid rgba(140,200,255,.3);
+  color: #88ccff; text-shadow: 0 0 8px rgba(100,180,255,.4);
+  animation: v146-cool-pulse 3s ease-in-out infinite;
+}
+.v146-phase-badge.p2 {
+  background: rgba(0,229,255,.1); border: 1px solid rgba(0,229,255,.3);
+  color: var(--cy); text-shadow: 0 0 8px rgba(0,229,255,.4);
+}
+.v146-phase-badge.complete {
+  background: rgba(0,255,136,.1); border: 1px solid rgba(0,255,136,.3);
+  color: var(--gr); text-shadow: 0 0 8px rgba(0,255,136,.4);
+}
+@keyframes v146-cool-pulse {
+  0%,100% { opacity: .85; } 50% { opacity: 1; }
+}
+
+/* Balance display */
+.v146-balance-row {
+  display: flex; align-items: flex-end; gap: 8px;
+  margin: 8px 0 4px;
+}
+.v146-balance-main {
+  font-family: var(--fh); font-size: 2.2rem; font-weight: 900;
+  color: var(--go); line-height: 1;
+  text-shadow: 0 0 20px rgba(255,215,0,.35), 0 0 40px rgba(255,215,0,.12);
+  transition: color .4s;
+}
+.v146-balance-main.cooling { color: #88ccff; text-shadow: 0 0 20px rgba(100,180,255,.35); }
+.v146-balance-main.p2 { color: var(--cy); text-shadow: 0 0 20px rgba(0,229,255,.35); }
+.v146-balance-unit {
+  font-family: var(--fh); font-size: .65rem; font-weight: 700;
+  color: rgba(255,215,0,.5); margin-bottom: 6px; letter-spacing: .08em;
+}
+.v146-balance-unit.cooling { color: rgba(100,180,255,.5); }
+.v146-balance-unit.p2 { color: rgba(0,229,255,.5); }
+.v146-target-row {
+  display: flex; justify-content: space-between; align-items: center;
+  font-family: var(--fm); font-size: .5rem;
+  color: var(--dm); margin-bottom: 8px;
+}
+.v146-target-val { color: var(--go); font-weight: 700; }
+.v146-progress-bar {
+  height: 4px; background: rgba(255,255,255,.07); border-radius: 2px;
+  margin-bottom: 12px; overflow: hidden;
+}
+.v146-progress-fill {
+  height: 100%; border-radius: 2px;
+  background: linear-gradient(90deg, rgba(255,215,0,.6), var(--go));
+  box-shadow: 0 0 8px rgba(255,215,0,.4);
+  transition: width .8s cubic-bezier(.34,1.56,.64,1);
+}
+.v146-progress-fill.cooling {
+  background: linear-gradient(90deg, rgba(100,180,255,.6), #88ccff);
+  box-shadow: 0 0 8px rgba(100,180,255,.4);
+}
+.v146-progress-fill.p2 {
+  background: linear-gradient(90deg, rgba(0,180,255,.6), var(--cy));
+  box-shadow: 0 0 8px rgba(0,229,255,.4);
+}
+
+/* Session slots */
+.v146-sessions-title {
+  font-family: var(--fh); font-size: .44rem; letter-spacing: .14em;
+  color: rgba(255,215,0,.45); margin-bottom: 8px;
+  text-transform: uppercase;
+}
+.v146-sessions-title.cooling { color: rgba(100,180,255,.4); }
+.v146-session-slot {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 12px; border-radius: 10px;
+  border: 1px solid rgba(255,255,255,.07);
+  background: rgba(255,255,255,.024);
+  margin-bottom: 7px; transition: all .2s;
+  -webkit-tap-highlight-color: transparent;
+}
+.v146-session-slot.done {
+  border-color: rgba(0,255,136,.2);
+  background: rgba(0,255,136,.03);
+}
+.v146-session-slot.morning { border-left: 2px solid rgba(255,180,50,.35); }
+.v146-session-slot.afternoon { border-left: 2px solid rgba(0,229,255,.3); }
+.v146-session-slot.night { border-left: 2px solid rgba(139,0,255,.35); }
+.v146-slot-icon {
+  font-size: 1rem; width: 22px; text-align: center; flex-shrink: 0;
+}
+.v146-slot-info { flex: 1; min-width: 0; }
+.v146-slot-name {
+  font-family: var(--fh); font-size: .52rem; font-weight: 700;
+  color: var(--tx); letter-spacing: .06em; display: block;
+}
+.v146-slot-target {
+  font-family: var(--fm); font-size: .47rem; color: var(--dm); margin-top: 1px;
+}
+.v146-slot-profit {
+  font-family: var(--fh); font-size: .58rem; font-weight: 700;
+  color: var(--gr); margin-left: auto; flex-shrink: 0;
+}
+.v146-slot-btn {
+  padding: 6px 12px; border-radius: 7px;
+  font-family: var(--fh); font-size: .42rem; font-weight: 700;
+  letter-spacing: .08em; cursor: pointer;
+  background: rgba(255,215,0,.1); border: 1px solid rgba(255,215,0,.3);
+  color: var(--go); transition: all .18s; flex-shrink: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+.v146-slot-btn:active { transform: scale(.95); }
+.v146-slot-btn.done {
+  background: rgba(0,255,136,.08); border-color: rgba(0,255,136,.25);
+  color: var(--gr); pointer-events: none;
+}
+.v146-slot-btn:disabled {
+  opacity: .35; pointer-events: none;
+}
+.v146-slot-check {
+  color: var(--gr); font-size: 1rem; flex-shrink: 0;
+}
+
+/* Lock banner */
+.v146-lock-banner {
+  display: flex; align-items: center; gap: 8px;
+  padding: 10px 12px; border-radius: 10px;
+  background: rgba(255,215,0,.06);
+  border: 1px solid rgba(255,215,0,.2);
+  margin-top: 10px;
+}
+.v146-lock-icon { font-size: 1rem; }
+.v146-lock-info { flex: 1; }
+.v146-lock-title {
+  font-family: var(--fh); font-size: .5rem; font-weight: 700;
+  color: var(--go); letter-spacing: .08em; display: block;
+}
+.v146-lock-countdown {
+  font-family: var(--fm); font-size: .62rem; color: rgba(255,215,0,.65);
+  margin-top: 2px; font-weight: 700;
+}
+
+/* Phase info row */
+.v146-phase-row {
+  display: grid; grid-template-columns: 1fr 1fr 1fr;
+  gap: 7px; margin: 10px 0;
+}
+.v146-phase-cell {
+  background: rgba(255,255,255,.024); border: 1px solid rgba(255,255,255,.07);
+  border-radius: 8px; padding: 8px 10px; text-align: center;
+}
+.v146-phase-cell-val {
+  font-family: var(--fh); font-size: .72rem; font-weight: 900;
+  color: var(--go); display: block;
+}
+.v146-phase-cell-val.cyan { color: var(--cy); }
+.v146-phase-cell-val.green { color: var(--gr); }
+.v146-phase-cell-lbl {
+  font-family: var(--fm); font-size: .38rem; color: var(--dm);
+  letter-spacing: .08em; text-transform: uppercase; display: block;
+  margin-top: 2px;
+}
+
+/* Session modal */
+.v146-modal-overlay {
+  position: fixed; inset: 0; z-index: 200;
+  background: rgba(0,0,0,.72); backdrop-filter: blur(4px);
+  display: flex; align-items: flex-end; justify-content: center;
+  -webkit-backdrop-filter: blur(4px);
+}
+.v146-modal {
+  width: 100%; max-width: 480px;
+  background: rgba(10,8,2,.96);
+  border: 1px solid rgba(255,215,0,.25);
+  border-radius: 18px 18px 0 0;
+  padding: 20px 18px 32px;
+  animation: v146-modal-in .28s cubic-bezier(.16,1,.3,1);
+}
+@keyframes v146-modal-in {
+  from { transform: translateY(120px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+.v146-modal-title {
+  font-family: var(--fh); font-size: .7rem; font-weight: 900;
+  color: var(--go); letter-spacing: .1em; text-transform: uppercase;
+  margin-bottom: 4px;
+}
+.v146-modal-sub {
+  font-family: var(--fm); font-size: .5rem; color: var(--dm);
+  margin-bottom: 16px;
+}
+.v146-modal-label {
+  font-family: var(--fh); font-size: .44rem; color: var(--dm);
+  letter-spacing: .1em; text-transform: uppercase;
+  display: block; margin-bottom: 6px;
+}
+.v146-modal-input {
+  width: 100%; padding: 12px 14px;
+  background: rgba(255,255,255,.05); border: 1px solid rgba(255,215,0,.2);
+  border-radius: 10px; color: var(--go);
+  font-family: var(--fh); font-size: 1rem; font-weight: 700;
+  text-align: center; outline: none; margin-bottom: 14px;
+  -webkit-appearance: none;
+}
+.v146-modal-input:focus { border-color: rgba(255,215,0,.45); }
+.v146-modal-input.loss {
+  color: var(--r); border-color: rgba(255,0,68,.3);
+}
+.v146-modal-hint {
+  font-family: var(--fm); font-size: .45rem; color: var(--dm);
+  text-align: center; margin-bottom: 14px;
+}
+.v146-modal-hint.pos { color: rgba(0,255,136,.65); }
+.v146-modal-hint.neg { color: rgba(255,0,68,.65); }
+.v146-modal-btns {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+}
+.v146-modal-confirm {
+  padding: 13px; border-radius: 10px; cursor: pointer;
+  font-family: var(--fh); font-size: .54rem; font-weight: 700;
+  letter-spacing: .08em; text-transform: uppercase;
+  background: rgba(255,215,0,.14); border: 1px solid rgba(255,215,0,.35);
+  color: var(--go); transition: all .18s;
+  -webkit-tap-highlight-color: transparent;
+}
+.v146-modal-confirm:active { transform: scale(.97); }
+.v146-modal-cancel {
+  padding: 13px; border-radius: 10px; cursor: pointer;
+  font-family: var(--fh); font-size: .54rem; font-weight: 700;
+  letter-spacing: .08em; text-transform: uppercase;
+  background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.1);
+  color: var(--dm); transition: all .18s;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Cooling overlay on card */
+.v146-cooling-panel {
+  padding: 12px;
+  background: rgba(4,12,28,.6);
+  border: 1px solid rgba(100,180,255,.18);
+  border-radius: 10px; margin-top: 10px;
+  text-align: center;
+}
+.v146-cooling-title {
+  font-family: var(--fh); font-size: .6rem; font-weight: 900;
+  color: #88ccff; letter-spacing: .12em;
+  text-shadow: 0 0 14px rgba(100,180,255,.5);
+  margin-bottom: 6px;
+}
+.v146-cooling-days {
+  font-family: var(--fh); font-size: 1.8rem; font-weight: 900;
+  color: #88ccff; line-height: 1;
+  text-shadow: 0 0 20px rgba(100,180,255,.4);
+}
+.v146-cooling-sub {
+  font-family: var(--fm); font-size: .46rem; color: rgba(100,180,255,.5);
+  margin-top: 4px; letter-spacing: .1em;
+}
+.v146-cooling-oracle {
+  font-family: var(--fb); font-size: .54rem; color: rgba(100,180,255,.7);
+  margin-top: 10px; line-height: 1.7; font-style: italic;
+  border-top: 1px solid rgba(100,180,255,.1);
+  padding-top: 8px;
+}
+/* Snow particles */
+@keyframes v146-snow-fall {
+  0% { transform: translateY(-20px) translateX(0px); opacity: 0; }
+  10% { opacity: .8; }
+  90% { opacity: .4; }
+  100% { transform: translateY(280px) translateX(20px); opacity: 0; }
+}
+.v146-snow-wrap {
+  position: absolute; inset: 0; pointer-events: none; overflow: hidden;
+  border-radius: 14px; z-index: 0;
+}
+.v146-snow-p {
+  position: absolute; border-radius: 50%;
+  background: rgba(180,220,255,.7);
+  animation: v146-snow-fall linear infinite;
+}
+
+/* Phase completion cinematic */
+.v146-cinematic-overlay {
+  position: fixed; inset: 0; z-index: 300;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  background: rgba(0,0,0,.88);
+  animation: v146-cin-in .5s ease;
+}
+@keyframes v146-cin-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.v146-cin-badge {
+  font-family: var(--fh); font-size: .52rem; font-weight: 700;
+  letter-spacing: .2em; color: rgba(255,215,0,.6);
+  text-transform: uppercase; margin-bottom: 12px;
+  animation: v146-cin-badge-in .6s ease .2s both;
+}
+@keyframes v146-cin-badge-in {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: none; }
+}
+.v146-cin-number {
+  font-family: var(--fh); font-size: 4.5rem; font-weight: 900;
+  color: var(--go); line-height: 1;
+  text-shadow: 0 0 40px rgba(255,215,0,.6), 0 0 80px rgba(255,215,0,.25);
+  animation: v146-cin-num-in .7s cubic-bezier(.34,1.56,.64,1) .3s both;
+}
+@keyframes v146-cin-num-in {
+  from { opacity: 0; transform: scale(.6); }
+  to { opacity: 1; transform: scale(1); }
+}
+.v146-cin-unit {
+  font-family: var(--fh); font-size: 1.2rem; font-weight: 700;
+  color: rgba(255,215,0,.5); margin-top: 4px;
+  animation: v146-cin-badge-in .6s ease .45s both;
+}
+.v146-cin-title {
+  font-family: var(--fh); font-size: .9rem; font-weight: 900;
+  color: var(--go); letter-spacing: .15em; text-transform: uppercase;
+  margin-top: 16px; text-align: center; padding: 0 20px;
+  text-shadow: 0 0 24px rgba(255,215,0,.4);
+  animation: v146-cin-badge-in .6s ease .6s both;
+}
+.v146-cin-oracle {
+  font-family: var(--fb); font-size: .6rem; color: rgba(255,255,255,.55);
+  text-align: center; max-width: 280px; line-height: 1.8;
+  margin-top: 12px; font-style: italic;
+  animation: v146-cin-badge-in .6s ease .8s both;
+}
+.v146-cin-btn {
+  margin-top: 28px; padding: 13px 32px;
+  background: rgba(255,215,0,.12); border: 1px solid rgba(255,215,0,.35);
+  border-radius: 10px; font-family: var(--fh); font-size: .56rem;
+  font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
+  color: var(--go); cursor: pointer;
+  animation: v146-cin-badge-in .6s ease 1s both;
+  -webkit-tap-highlight-color: transparent;
+}
+/* Gold particle burst */
+.v146-particle {
+  position: absolute; border-radius: 50%;
+  pointer-events: none;
+  animation: v146-particle-burst ease-out both;
+}
+@keyframes v146-particle-burst {
+  0% { transform: translate(0,0) scale(1); opacity: 1; }
+  100% { transform: translate(var(--px),var(--py)) scale(0); opacity: 0; }
+}
+
+/* History table */
+.v146-history-row {
+  display: flex; align-items: center; gap: 8px;
+  padding: 6px 0; border-bottom: 1px solid rgba(255,255,255,.04);
+  font-family: var(--fm); font-size: .46rem;
+}
+.v146-history-row:last-child { border-bottom: none; }
+.v146-hist-date { color: var(--dm); flex-shrink: 0; min-width: 60px; }
+.v146-hist-bal { color: var(--go); font-weight: 700; flex-shrink: 0; }
+.v146-hist-sessions { color: var(--cy); flex-shrink: 0; }
+.v146-hist-phase { color: var(--pl); margin-left: auto; }
+
+/* Oracle line bottom */
+.v146-oracle-line {
+  font-family: var(--fb); font-size: .52rem; color: rgba(255,255,255,.35);
+  line-height: 1.7; font-style: italic; margin-top: 10px;
+  border-top: 1px solid rgba(255,255,255,.05); padding-top: 8px;
+  text-align: center;
+}
+
+/* Day count badge */
+.v146-day-badge {
+  font-family: var(--fm); font-size: .44rem; color: var(--dm);
+  margin-left: 8px;
+}
+
+/* Perf overrides */
+.perf-active .v146-cinematic-overlay { animation: none; }
+.perf-active .v146-snow-p { animation-duration: 8s !important; }
+.perf-active .v146-cin-number { text-shadow: none !important; }
+`;
+
+function injectCSS_V146() {
+  if (document.getElementById("asc-v146-css")) return;
+  const s = document.createElement("style");
+  s.id = "asc-v146-css";
+  s.textContent = CSS_V146;
+  document.head.appendChild(s);
+}
+injectCSS_V146();
+
+// ─── V14.6 PHASE COMPLETION CINEMATIC ────────────────────────
+function V146CompletionCinematic({ phase, onDismiss }) {
+  useEffect(() => { injectCSS_V146(); }, []);
+  const isP1 = phase === "PHASE_1";
+  const particles = useMemo(() => {
+    return Array.from({ length: 30 }, (_, i) => {
+      const angle = (i / 30) * 360 * Math.PI / 180;
+      const dist = 80 + Math.random() * 120;
+      return {
+        id: i,
+        px: `${Math.cos(angle) * dist}px`,
+        py: `${Math.sin(angle) * dist}px`,
+        size: 3 + Math.random() * 5,
+        color: Math.random() > 0.5 ? "rgba(255,215,0,.8)" : "rgba(255,180,50,.6)",
+        delay: Math.random() * 0.4,
+        dur: 0.8 + Math.random() * 0.6,
+      };
+    });
+  }, []); // eslint-disable-line
+
+  return (
+    <div className="v146-cinematic-overlay" onClick={onDismiss}>
+      {particles.map(p => (
+        <div key={p.id} className="v146-particle" style={{
+          width: p.size, height: p.size,
+          background: p.color,
+          top: "50%", left: "50%",
+          "--px": p.px, "--py": p.py,
+          animationDuration: `${p.dur}s`,
+          animationDelay: `${p.delay}s`,
+        }} />
+      ))}
+      <div className="v146-cin-badge">◈ PROTOCOL COMPLETE</div>
+      <div className="v146-cin-number">{isP1 ? "5,000" : "50,000"}</div>
+      <div className="v146-cin-unit">TRX</div>
+      <div className="v146-cin-title">{isP1 ? "PHASE 1 ACHIEVED" : "PHASE 2 ACHIEVED"}</div>
+      <div className="v146-cin-oracle">
+        {isP1
+          ? v146_getOracleLine("phase1Complete")
+          : "Phase 2 complete. The compound protocol delivered. You held the discipline."}
+      </div>
+      <button className="v146-cin-btn" onClick={e => { e.stopPropagation(); onDismiss(); }}>
+        {isP1 ? "ENTER COOLING CHAMBER →" : "PROTOCOL COMPLETE →"}
+      </button>
+    </div>
+  );
+}
+
+// ─── V14.6 SESSION LOG MODAL ─────────────────────────────────
+function V146SessionModal({ slot, balance, onConfirm, onCancel }) {
+  useEffect(() => { injectCSS_V146(); }, []);
+  const [amt, setAmt] = useState("");
+  const slotInfo = {
+    morning:   { icon: "🌅", name: "MORNING SESSION", color: "rgba(255,180,50,.7)" },
+    afternoon: { icon: "☀️", name: "AFTERNOON SESSION", color: "rgba(0,229,255,.7)" },
+    night:     { icon: "🌙", name: "NIGHT SESSION", color: "rgba(180,85,255,.7)" },
+  }[slot] || { icon: "◎", name: "SESSION", color: "var(--go)" };
+
+  const target = +(balance * 0.10).toFixed(2);
+  const parsed = parseFloat(amt);
+  const isNeg = !isNaN(parsed) && parsed < 0;
+  const isPos = !isNaN(parsed) && parsed > 0;
+
+  return (
+    <div className="v146-modal-overlay" onClick={onCancel}>
+      <div className="v146-modal" onClick={e => e.stopPropagation()}>
+        <div className="v146-modal-title">{slotInfo.icon} {slotInfo.name}</div>
+        <div className="v146-modal-sub">
+          10% target: <strong style={{ color: "var(--go)" }}>+{target} TRX</strong>
+          &nbsp;·&nbsp;Enter actual profit (negative = loss)
+        </div>
+        <label className="v146-modal-label">Profit / Loss (TRX)</label>
+        <input
+          className={`v146-modal-input${isNeg ? " loss" : ""}`}
+          type="number"
+          step="0.01"
+          inputMode="decimal"
+          placeholder={`+${target}`}
+          value={amt}
+          onChange={e => setAmt(e.target.value)}
+          autoFocus
+        />
+        <div className={`v146-modal-hint${isPos ? " pos" : isNeg ? " neg" : ""}`}>
+          {isPos
+            ? `+${parsed.toFixed(2)} TRX profit — New balance: ${(balance + parsed).toFixed(2)} TRX`
+            : isNeg
+            ? `${parsed.toFixed(2)} TRX loss — New balance: ${Math.max(0, balance + parsed).toFixed(2)} TRX`
+            : "Enter your session result to log it"}
+        </div>
+        <div className="v146-modal-btns">
+          <button className="v146-modal-cancel" onClick={onCancel}>CANCEL</button>
+          <button
+            className="v146-modal-confirm"
+            disabled={isNaN(parsed)}
+            onClick={() => { if (!isNaN(parsed)) onConfirm(parsed); }}
+          >
+            LOG SESSION
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── V14.6 MAIN PROTOCOL CARD ────────────────────────────────
+function V146TRXProtocolCard({ state, upd }) {
+  useEffect(() => { injectCSS_V146(); }, []);
+
+  const tp = state.trxProtocol || INIT_V146.trxProtocol;
+  const [activeModal, setActiveModal] = useState(null); // "morning"|"afternoon"|"night"
+  const [lockCountdown, setLockCountdown] = useState("—");
+  const [showHistory, setShowHistory] = useState(false);
+
+  // ── Lock countdown ticker
+  useEffect(() => {
+    if (!tp.walletLockedToday || !tp.nextUnlockAt) return;
+    const tick = () => {
+      const rem = tp.nextUnlockAt - Date.now();
+      setLockCountdown(rem > 0 ? v146_formatCountdown(rem) : "UNLOCKING...");
+    };
+    tick();
+    const iv = setInterval(tick, 1000);
+    return () => clearInterval(iv);
+  }, [tp.walletLockedToday, tp.nextUnlockAt]);
+
+  // ── Daily reset check (runs every minute + on mount)
+  useEffect(() => {
+    const checkReset = () => {
+      const todayStr = v146_getTodayStr();
+      const tp2 = state.trxProtocol || INIT_V146.trxProtocol;
+      const now = Date.now();
+
+      // Unlock check: if locked and past 4 AM today
+      if (tp2.walletLockedToday && tp2.nextUnlockAt && now >= tp2.nextUnlockAt) {
+        const isNewDay = tp2.lastDailyResetDate !== todayStr;
+        if (isNewDay) {
+          // Archive yesterday and reset
+          const yesterday = tp2.history || [];
+          const completedCount = ["morning","afternoon","night"].filter(
+            s => tp2.todaySessions[s]?.completed
+          ).length;
+          const entry = {
+            date: tp2.lastDailyResetDate || todayStr,
+            startBalance: tp2.currentBalance - (tp2.todaySessions.morning?.profit || 0)
+              - (tp2.todaySessions.afternoon?.profit || 0) - (tp2.todaySessions.night?.profit || 0),
+            endBalance: tp2.currentBalance,
+            sessionsCompleted: completedCount,
+            phase: tp2.phase,
+          };
+          const targets = v146_calcSessionTargets(tp2.currentBalance);
+          upd({
+            trxProtocol: {
+              ...tp2,
+              todaySessions: {
+                morning:   { completed: false, profit: 0, target: targets.morning },
+                afternoon: { completed: false, profit: 0, target: targets.afternoon },
+                night:     { completed: false, profit: 0, target: targets.night },
+              },
+              dailyTargetReached: false,
+              dailyTargetReachedAt: null,
+              walletLockedToday: false,
+              nextUnlockAt: null,
+              lastDailyResetDate: todayStr,
+              history: [entry, ...yesterday].slice(0, 60),
+              phase1DayNumber: tp2.phase === "PHASE_1"
+                ? (tp2.phase1DayNumber || 1) + 1
+                : tp2.phase1DayNumber,
+              phase2DayNumber: tp2.phase === "PHASE_2"
+                ? (tp2.phase2DayNumber || 1) + 1
+                : tp2.phase2DayNumber,
+            },
+          });
+        }
+      }
+
+      // Cooling period auto-advance
+      if (tp2.phase === "COOLING_1") {
+        const rem = v146_getCoolingDaysRemaining(tp2.cooling1StartDate, 10);
+        if (rem <= 0) {
+          const targets = v146_calcSessionTargets(tp2.currentBalance);
+          upd({
+            trxProtocol: {
+              ...tp2,
+              phase: "PHASE_2",
+              phase2StartDate: new Date().toISOString(),
+              phase2DayNumber: 1,
+              todaySessions: {
+                morning:   { completed: false, profit: 0, target: targets.morning },
+                afternoon: { completed: false, profit: 0, target: targets.afternoon },
+                night:     { completed: false, profit: 0, target: targets.night },
+              },
+              dailyTargetReached: false,
+              walletLockedToday: false,
+            },
+          });
+        }
+      }
+      if (tp2.phase === "COOLING_2") {
+        const rem = v146_getCoolingDaysRemaining(tp2.cooling2StartDate, 10);
+        if (rem <= 0) {
+          upd({ trxProtocol: { ...tp2, phase: "COMPLETE" } });
+        }
+      }
+    };
+    checkReset();
+    const iv = setInterval(checkReset, 60000);
+    return () => clearInterval(iv);
+  }, [state.trxProtocol]); // eslint-disable-line
+
+  // ── Session log handler
+  function handleLogSession(slot, profit) {
+    const tp2 = state.trxProtocol || INIT_V146.trxProtocol;
+    if (tp2.walletLockedToday) return;
+
+    const newBalance = Math.max(0, +(tp2.currentBalance + profit).toFixed(2));
+    const newSessions = {
+      ...tp2.todaySessions,
+      [slot]: { completed: true, profit, target: +(tp2.currentBalance * 0.10).toFixed(2) },
+    };
+    const allDone = ["morning","afternoon","night"].every(s => newSessions[s]?.completed);
+    const dailyTarget = v146_calcDailyTarget(tp2.currentBalance);
+    const totalProfitToday = (newSessions.morning?.profit || 0)
+      + (newSessions.afternoon?.profit || 0)
+      + (newSessions.night?.profit || 0);
+
+    let patch = {
+      ...tp2,
+      currentBalance: newBalance,
+      todaySessions: newSessions,
+      lastDailyResetDate: tp2.lastDailyResetDate || v146_getTodayStr(),
+      totalProfitAllTime: +(( tp2.totalProfitAllTime || 0) + profit).toFixed(2),
+    };
+
+    // Check if daily target reached
+    if (!tp2.dailyTargetReached && totalProfitToday >= dailyTarget) {
+      patch.dailyTargetReached = true;
+      patch.dailyTargetReachedAt = new Date().toISOString();
+      patch.walletLockedToday = true;
+      patch.nextUnlockAt = v146_get4AMToday();
+      patch.lockedBalance = newBalance;
+      // Oracle notification
+      try {
+        v9PushMsg(v146_getOracleLine("dailyTargetHit"), "gold");
+      } catch {}
+    }
+
+    // Check Phase 1 completion
+    if (tp2.phase === "PHASE_1" && newBalance >= (tp2.phase1Target || 5000)) {
+      patch.phase1CompletedAt = new Date().toISOString();
+      patch.showCompletionCinematic = true;
+      patch.completionCinematicPhase = "PHASE_1";
+      try { v9PushMsg(v146_getOracleLine("phase1Complete"), "gold"); } catch {}
+    }
+
+    // Check Phase 2 completion
+    if (tp2.phase === "PHASE_2" && newBalance >= (tp2.phase2Target || 50000)) {
+      patch.phase2CompletedAt = new Date().toISOString();
+      patch.showCompletionCinematic = true;
+      patch.completionCinematicPhase = "PHASE_2";
+    }
+
+    upd({ trxProtocol: patch });
+    setActiveModal(null);
+  }
+
+  // ── Dismiss cinematic & enter cooling
+  function handleDismissCinematic() {
+    const tp2 = state.trxProtocol || INIT_V146.trxProtocol;
+    const isCooling1 = tp2.completionCinematicPhase === "PHASE_1";
+    const targets = v146_calcSessionTargets(tp2.currentBalance);
+    upd({
+      trxProtocol: {
+        ...tp2,
+        showCompletionCinematic: false,
+        completionCinematicPhase: null,
+        phase: isCooling1 ? "COOLING_1" : "COOLING_2",
+        cooling1StartDate: isCooling1 ? new Date().toISOString() : tp2.cooling1StartDate,
+        cooling2StartDate: !isCooling1 ? new Date().toISOString() : tp2.cooling2StartDate,
+        cooling1DaysRemaining: isCooling1 ? 10 : tp2.cooling1DaysRemaining,
+        cooling2DaysRemaining: !isCooling1 ? 10 : tp2.cooling2DaysRemaining,
+        walletLockedToday: true,
+        nextUnlockAt: null,
+        todaySessions: {
+          morning:   { completed: false, profit: 0, target: targets.morning },
+          afternoon: { completed: false, profit: 0, target: targets.afternoon },
+          night:     { completed: false, profit: 0, target: targets.night },
+        },
+      },
+    });
+  }
+
+  // ── Derived values
+  const phase = tp.phase;
+  const isCooling = phase === "COOLING_1" || phase === "COOLING_2";
+  const isPhase2 = phase === "PHASE_2";
+  const isComplete = phase === "COMPLETE";
+  const balance = tp.currentBalance || 100;
+  const phaseTarget = isPhase2 ? (tp.phase2Target || 50000) : (tp.phase1Target || 5000);
+  const progressPct = Math.min(100, Math.round((balance / phaseTarget) * 100));
+  const dailyTarget = v146_calcDailyTarget(balance);
+  const dayNum = isPhase2 ? (tp.phase2DayNumber || 1) : (tp.phase1DayNumber || 1);
+  const dayMax = isPhase2 ? (tp.phase2DaysAllowed || 30) : (tp.phase1DaysAllowed || 15);
+  const coolingDays = phase === "COOLING_2"
+    ? v146_getCoolingDaysRemaining(tp.cooling2StartDate, 10)
+    : v146_getCoolingDaysRemaining(tp.cooling1StartDate, 10);
+
+  const sessionSlots = [
+    { id: "morning",   icon: "🌅", name: "MORNING",   color: "morning" },
+    { id: "afternoon", icon: "☀️", name: "AFTERNOON", color: "afternoon" },
+    { id: "night",     icon: "🌙", name: "NIGHT",     color: "night" },
+  ];
+
+  const phaseBadgeClass = isCooling ? "cooling" : isPhase2 ? "p2" : isComplete ? "complete" : "p1";
+  const phaseBadgeText = isCooling
+    ? `❄ COOLING ${phase === "COOLING_2" ? "II" : "I"}`
+    : isPhase2 ? "◎ PHASE 2"
+    : isComplete ? "✓ COMPLETE"
+    : "◌ PHASE 1";
+  const balanceClass = isCooling ? "cooling" : isPhase2 ? "p2" : "";
+
+  // Snow particles for cooling
+  const snowParticles = useMemo(() => {
+    if (!isCooling) return [];
+    return Array.from({ length: 18 }, (_, i) => ({
+      id: i,
+      left: `${Math.random() * 100}%`,
+      size: 2 + Math.random() * 3,
+      dur: 5 + Math.random() * 6,
+      delay: -(Math.random() * 8),
+      opacity: 0.3 + Math.random() * 0.5,
+    }));
+  }, [isCooling]); // eslint-disable-line
+
+  return (
+    <>
+      {/* Completion cinematic */}
+      {tp.showCompletionCinematic && (
+        <V146CompletionCinematic
+          phase={tp.completionCinematicPhase}
+          onDismiss={handleDismissCinematic}
+        />
+      )}
+
+      {/* Session log modal */}
+      {activeModal && (
+        <V146SessionModal
+          slot={activeModal}
+          balance={balance}
+          onConfirm={profit => handleLogSession(activeModal, profit)}
+          onCancel={() => setActiveModal(null)}
+        />
+      )}
+
+      <div className={`v146-protocol-card${isCooling ? " cooling" : ""}`}>
+        {/* Snow particles during cooling */}
+        {isCooling && (
+          <div className="v146-snow-wrap">
+            {snowParticles.map(p => (
+              <div key={p.id} className="v146-snow-p" style={{
+                left: p.left,
+                top: "-8px",
+                width: p.size,
+                height: p.size,
+                opacity: p.opacity,
+                animationDuration: `${p.dur}s`,
+                animationDelay: `${p.delay}s`,
+              }} />
+            ))}
+          </div>
+        )}
+
+        {/* Header */}
+        <div style={{ position: "relative", zIndex: 1 }}>
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 2 }}>
+            <div className={`v146-phase-badge ${phaseBadgeClass}`}>
+              {phaseBadgeText}
+              <span className="v146-day-badge">· DAY {dayNum}/{dayMax}</span>
+            </div>
+            <button
+              onClick={() => setShowHistory(h => !h)}
+              style={{
+                background: "none", border: "none", color: "var(--dm)",
+                fontFamily: "var(--fm)", fontSize: ".44rem", cursor: "pointer",
+                padding: "4px 8px",
+              }}
+            >
+              {showHistory ? "▲ HIDE" : "▼ HISTORY"}
+            </button>
+          </div>
+
+          {/* Balance */}
+          {!isCooling && !isComplete && (
+            <>
+              <div className="v146-balance-row">
+                <div className={`v146-balance-main ${balanceClass}`}>
+                  {balance.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                </div>
+                <div className={`v146-balance-unit ${balanceClass}`}>TRX</div>
+              </div>
+
+              <div className="v146-target-row">
+                <span>Phase target: <span className="v146-target-val">{phaseTarget.toLocaleString()} TRX</span></span>
+                <span style={{ color: "var(--cy)" }}>{progressPct}%</span>
+              </div>
+              <div className="v146-progress-bar">
+                <div className={`v146-progress-fill ${balanceClass}`} style={{ width: `${progressPct}%` }} />
+              </div>
+
+              {/* Phase row stats */}
+              <div className="v146-phase-row">
+                <div className="v146-phase-cell">
+                  <span className="v146-phase-cell-val">{balance.toFixed(0)}</span>
+                  <span className="v146-phase-cell-lbl">Balance</span>
+                </div>
+                <div className="v146-phase-cell">
+                  <span className="v146-phase-cell-val" style={{ color: "var(--cy)" }}>+{dailyTarget.toFixed(1)}</span>
+                  <span className="v146-phase-cell-lbl">Daily Target</span>
+                </div>
+                <div className="v146-phase-cell">
+                  <span className="v146-phase-cell-val" style={{ color: "var(--gr)" }}>
+                    {Math.max(0, dayMax - dayNum)}d
+                  </span>
+                  <span className="v146-phase-cell-lbl">Remaining</span>
+                </div>
+              </div>
+            </>
+          )}
+
+          {/* Cooling panel */}
+          {isCooling && (
+            <div className="v146-cooling-panel">
+              <div className="v146-cooling-title">❄ COOLING CHAMBER ACTIVE</div>
+              <div className="v146-cooling-days">{coolingDays}</div>
+              <div className="v146-cooling-sub">DAYS REMAINING · NO TRADING</div>
+              <div style={{ marginTop: 8 }}>
+                <div className="v146-balance-row" style={{ justifyContent: "center" }}>
+                  <div className="v146-balance-main cooling">
+                    {balance.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                  </div>
+                  <div className="v146-balance-unit cooling">TRX SECURED</div>
+                </div>
+              </div>
+              <div className="v146-cooling-oracle">
+                {v146_getOracleLine("coolingActive")}
+              </div>
+            </div>
+          )}
+
+          {/* Complete state */}
+          {isComplete && (
+            <div className="v146-cooling-panel" style={{ borderColor: "rgba(0,255,136,.2)" }}>
+              <div className="v146-cooling-title" style={{ color: "var(--gr)" }}>✓ PROTOCOL COMPLETE</div>
+              <div className="v146-cooling-days" style={{ color: "var(--gr)" }}>
+                {balance.toLocaleString("en-IN", { minimumFractionDigits: 0, maximumFractionDigits: 0 })}
+              </div>
+              <div className="v146-cooling-sub" style={{ color: "rgba(0,255,136,.5)" }}>TRX ACHIEVED</div>
+            </div>
+          )}
+
+          {/* Sessions — only in active phases */}
+          {!isCooling && !isComplete && (
+            <>
+              <div className={`v146-sessions-title${isCooling ? " cooling" : ""}`}>
+                ◈ TODAY'S SESSIONS — 10% · 10% · 10%
+              </div>
+              {sessionSlots.map(slot => {
+                const sess = tp.todaySessions?.[slot.id] || { completed: false, profit: 0, target: 0 };
+                const slotTarget = +(balance * 0.10).toFixed(2);
+                const isLocked = tp.walletLockedToday && !sess.completed;
+                return (
+                  <div key={slot.id} className={`v146-session-slot ${slot.color}${sess.completed ? " done" : ""}`}>
+                    <span className="v146-slot-icon">{slot.icon}</span>
+                    <div className="v146-slot-info">
+                      <span className="v146-slot-name">{slot.name}</span>
+                      <span className="v146-slot-target">
+                        Target: +{slotTarget.toFixed(2)} TRX
+                        {sess.completed && sess.profit !== 0 && (
+                          <span style={{ marginLeft: 6, color: sess.profit >= 0 ? "var(--gr)" : "var(--r)" }}>
+                            · {sess.profit >= 0 ? "+" : ""}{sess.profit.toFixed(2)} TRX
+                          </span>
+                        )}
+                      </span>
+                    </div>
+                    {sess.completed ? (
+                      <span className="v146-slot-check">✓</span>
+                    ) : (
+                      <button
+                        className="v146-slot-btn"
+                        disabled={isLocked}
+                        onClick={() => !isLocked && setActiveModal(slot.id)}
+                      >
+                        {isLocked ? "🔒" : "LOG"}
+                      </button>
+                    )}
+                  </div>
+                );
+              })}
+            </>
+          )}
+
+          {/* Wallet lock banner */}
+          {tp.walletLockedToday && (
+            <div className="v146-lock-banner">
+              <span className="v146-lock-icon">🔐</span>
+              <div className="v146-lock-info">
+                <span className="v146-lock-title">WALLET LOCKED — PROFIT SECURED</span>
+                <span className="v146-lock-countdown">UNLOCKS IN: {lockCountdown}</span>
+              </div>
+            </div>
+          )}
+
+          {/* History */}
+          {showHistory && tp.history?.length > 0 && (
+            <div style={{ marginTop: 10, borderTop: "1px solid rgba(255,255,255,.06)", paddingTop: 10 }}>
+              <div style={{ fontFamily: "var(--fh)", fontSize: ".42rem", color: "var(--dm)", letterSpacing: ".1em", marginBottom: 6 }}>
+                ◈ SESSION HISTORY
+              </div>
+              {tp.history.slice(0, 10).map((h, i) => (
+                <div key={i} className="v146-history-row">
+                  <span className="v146-hist-date">{(h.date || "").slice(5)}</span>
+                  <span className="v146-hist-bal">{(h.endBalance || 0).toFixed(0)} TRX</span>
+                  <span className="v146-hist-sessions">{h.sessionsCompleted || 0}/3 sessions</span>
+                  <span className="v146-hist-phase">{h.phase}</span>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {/* Oracle line */}
+          <div className="v146-oracle-line">
+            {isCooling
+              ? v146_getOracleLine("coolingActive")
+              : tp.walletLockedToday
+              ? v146_getOracleLine("sessionLocked")
+              : "Execute. Log. Lock. Repeat. The compound does the rest."}
+          </div>
+        </div>
+      </div>
+    </>
+  );
+}
+
+// ─── END V14.6 TRX COMPOUND PROTOCOL ARC ─────────────────────
+
+// ════════════════════════════════════════════════════════════════
+//  ASCENSION OS V14.7 — ORACLE CONSCIOUSNESS ARC
+//  Oracle becomes a conscious operating system entity.
+//  Analyzes the entire life system. Generates unified awareness.
+// ════════════════════════════════════════════════════════════════
+
+// ─── V14.7 INIT ───────────────────────────────────────────────
+const INIT_V147 = {
+  oracleConsciousness: {
+    awarenessLevel: 0,
+    currentFocus: null,
+    currentThreat: null,
+    currentOpportunity: null,
+    lifeBalanceScore: 0,
+    consciousnessRank: "Dormant",
+    dailyInsight: "",
+    strategicDirective: "",
+    analysisHistory: [],
+    lastAwarenessUpdate: null,
+  },
+};
+
+// ─── V14.7 CONSCIOUSNESS RANKS ────────────────────────────────
+const CONSCIOUSNESS_RANKS_V147 = [
+  { id: "Dormant",         minScore: 0,   color: "rgba(100,100,130,.6)",  glow: "rgba(80,80,120,.2)"   },
+  { id: "Aware",           minScore: 12,  color: "rgba(120,140,200,.75)", glow: "rgba(100,120,200,.2)" },
+  { id: "Observer",        minScore: 25,  color: "var(--cy)",             glow: "rgba(0,229,255,.25)"  },
+  { id: "Strategist",      minScore: 40,  color: "var(--pl)",             glow: "rgba(119,0,238,.28)"  },
+  { id: "Commander",       minScore: 58,  color: "var(--go)",             glow: "rgba(255,215,0,.28)"  },
+  { id: "Oracle",          minScore: 75,  color: "rgba(0,255,200,.9)",    glow: "rgba(0,255,180,.3)"   },
+  { id: "Sovereign Oracle",minScore: 90,  color: "var(--r)",              glow: "rgba(255,0,44,.35)"   },
+];
+
+function v147_getConsciousnessRank(score) {
+  let rank = CONSCIOUSNESS_RANKS_V147[0];
+  for (const r of CONSCIOUSNESS_RANKS_V147) { if (score >= r.minScore) rank = r; }
+  return rank;
+}
+
+// ─── V14.7 LIFE BALANCE ENGINE ────────────────────────────────
+// Analyzes: Mind, Body, Money, Learning, Projects, Recovery, Discipline, Identity
+function v147_calcLifeBalance(state) {
+  const disc = state.discipline || {};
+  const gym = state.gym || {};
+  const mind = state.mind || {};
+  const neural = state.neural || {};
+  const mc = state.moneyCore || {};
+  const ex = state.executionEngine || {};
+  const sf = state.sovereignFoundation || {};
+  const me = state.masteryEngine || {};
+  const cc = state.commandCenterV2 || {};
+
+  // Mind (0–100): stress inversed + breath sessions + sleep
+  const stress = mind.stress || 0;
+  const breathScore = Math.min(25, (mind.breathSessions || 0) * 5);
+  const sleepScore = neural.sleepScore || 75;
+  const mindScore = Math.max(0, Math.min(100,
+    Math.round(((10 - stress) / 10) * 40 + breathScore + (sleepScore / 100) * 35)
+  ));
+
+  // Body (0–100): gym streak + physique
+  const gymStreak = gym.streak || 0;
+  const weekDone = (gym.weekDone || []).filter(Boolean).length;
+  const pa = state.physiqueAscension || {};
+  const bodyScore = Math.min(100, Math.round(
+    Math.min(35, gymStreak * 3) +
+    weekDone * 5 +
+    Math.min(30, (pa.gymStreak || 0) * 2)
+  ));
+
+  // Money (0–100): discipline score + capital protection
+  const moneyDiscScore = mc.disciplineScore || 0;
+  const trxBalance = state.trxProtocol?.balance || 0;
+  const moneyScore = Math.min(100, Math.round(
+    moneyDiscScore * 0.6 +
+    (disc.streakDaysProfitProtected || 0) * 3 +
+    Math.min(20, trxBalance / 50)
+  ));
+
+  // Learning (0–100): masteryEngine domains
+  const domains = me.domains || {};
+  const domainVals = Object.values(domains).map(d => d.level || 0);
+  const avgDomain = domainVals.length > 0 ? domainVals.reduce((a, b) => a + b, 0) / domainVals.length : 0;
+  const learningScore = Math.min(100, Math.round(avgDomain * 12));
+
+  // Projects (0–100): warRoom campaigns + missions
+  const wr = state.warRoom || {};
+  const campaigns = wr.campaigns || [];
+  const activeCamp = campaigns.filter(c => c.status === "active").length;
+  const victories = (wr.victories || []).length;
+  const mc2 = state.missionCommand || {};
+  const missions = mc2.missions || [];
+  const doneMissions = missions.filter(m => m.completed).length;
+  const projectScore = Math.min(100, Math.round(
+    activeCamp * 15 + victories * 5 + doneMissions * 8
+  ));
+
+  // Recovery (0–100): sleep + void sessions + stress inversed
+  const voidSessions = state.voidChamber?.completedSessions || 0;
+  const detoxStreak = state._detoxStreak || 0;
+  const recoveryScore = Math.min(100, Math.round(
+    (sleepScore / 100) * 45 +
+    Math.min(25, voidSessions * 5) +
+    Math.min(20, detoxStreak * 4) +
+    Math.min(10, (10 - stress) * 1)
+  ));
+
+  // Discipline (0–100): disc score + streak
+  const discScore = disc.score || 100;
+  const discStreak = disc.streak || 0;
+  const disciplineScore = Math.min(100, Math.round(
+    discScore * 0.55 + Math.min(45, discStreak * 3)
+  ));
+
+  // Identity (0–100): sovereign foundation identity score
+  const identityScore = sf.identityScore || 0;
+  const auraScore = state.auraScore || 0;
+  const identityDomain = Math.min(100, Math.round(identityScore * 0.6 + auraScore * 0.4));
+
+  // Life Balance Score: weighted average
+  const lifeBalanceScore = Math.round(
+    mindScore       * 0.15 +
+    bodyScore       * 0.18 +
+    moneyScore      * 0.14 +
+    learningScore   * 0.11 +
+    projectScore    * 0.10 +
+    recoveryScore   * 0.12 +
+    disciplineScore * 0.12 +
+    identityDomain  * 0.08
+  );
+
+  return {
+    scores: { Mind: mindScore, Body: bodyScore, Money: moneyScore, Learning: learningScore, Projects: projectScore, Recovery: recoveryScore, Discipline: disciplineScore, Identity: identityDomain },
+    lifeBalanceScore: Math.min(100, lifeBalanceScore),
+  };
+}
+
+// ─── V14.7 AWARENESS LEVEL ────────────────────────────────────
+function v147_calcAwarenessLevel(state) {
+  const { lifeBalanceScore } = v147_calcLifeBalance(state);
+  const disc = state.discipline || {};
+  const memCore = state.memoryCore || {};
+  const memories = (memCore.memories || []).length;
+  const milestones = (memCore.milestones || []).length;
+  const warRoom = state.warRoom || {};
+  const victories = (warRoom.victories || []).length;
+
+  let awareness = 0;
+  awareness += Math.min(40, lifeBalanceScore * 0.4);
+  awareness += Math.min(20, memories * 0.5);
+  awareness += Math.min(15, milestones * 2);
+  awareness += Math.min(15, victories * 2);
+  awareness += (disc.streak || 0) >= 7 ? 5 : 0;
+  awareness += (disc.streak || 0) >= 30 ? 5 : 0;
+  return Math.min(100, Math.round(awareness));
+}
+
+// ─── V14.7 DAILY INSIGHT ENGINE ───────────────────────────────
+function v147_generateDailyInsight(state) {
+  const { scores } = v147_calcLifeBalance(state);
+  const sorted = Object.entries(scores).sort((a, b) => b[1] - a[1]);
+  const best = sorted[0];
+  const worst = sorted[sorted.length - 1];
+  const disc = state.discipline || {};
+
+  // Dynamic patterns
+  const h = new Date().getHours();
+  const isNight = h >= 22 || h < 5;
+  const crimson = disc.crimsonLock;
+  const streak = disc.streak || 0;
+
+  if (crimson) return "Capital breach recorded. Discipline collapsed today. The recovery begins now.";
+  if (worst[1] <= 20) return `${worst[0]} is in critical decline. Every other system is affected.`;
+  if (best[1] >= 80 && worst[1] <= 35) return `${best[0]} is strong, but ${worst[0]} is being neglected. Systems require balance.`;
+  if (scores.Recovery <= 30 && scores.Body >= 60) return "Physical output is high but recovery is collapsing. Reduce intensity.";
+  if (scores.Learning <= 25) return "Learning has stalled. Knowledge compounds like capital — neglect costs double.";
+  if (scores.Mind <= 30) return "Mental state is fragile. Clarity requires stillness. Prioritize recovery today.";
+  if (streak >= 14 && scores.Projects <= 30) return "Discipline streak is solid. Deploy it into a project now.";
+  if (scores.Money >= 75 && scores.Discipline >= 75) return "Capital discipline aligned. Maintain the compound. Do not break the chain.";
+  if (isNight && scores.Recovery <= 50) return "Late night detected. Recovery window is closing. Sleep is protocol.";
+  if (best[1] >= 70 && scores.Identity >= 60) return `${best[0]} and Identity are ascending. The system is compounding.`;
+  return `${best[0]} is your strongest domain. Build from it. Focus compounds momentum.`;
+}
+
+// ─── V14.7 STRATEGIC DIRECTIVE ENGINE ────────────────────────
+const DIRECTIVES_V147 = {
+  "RECOVER TODAY":         (s) => (s.neural?.sleepScore || 75) < 55 || (s.mind?.stress || 0) >= 7,
+  "PROTECT CAPITAL":       (s) => s.discipline?.crimsonLock || (s.discipline?.todayLosses || 0) >= 1,
+  "HIT THE GYM":           (s) => !(s.gym?.weekDone || []).some(Boolean) && new Date().getHours() > 8,
+  "FOCUS ON LEARNING":     (s) => { const d = s.masteryEngine?.domains || {}; const v = Object.values(d).map(x => x.level || 0); return v.length > 0 && v.reduce((a,b)=>a+b,0)/v.length < 3; },
+  "FINISH ACTIVE MISSION": (s) => (s.missionCommand?.missions || []).some(m => !m.completed),
+  "ENTER MONK MODE":       (s) => (s.discipline?.breachCount || 0) >= 2 && !(s.monkMode?.active),
+  "BUILD YOUR PROJECT":    (s) => { const wr = s.warRoom || {}; return (wr.campaigns || []).some(c => c.status === "active") && (wr.victories || []).length < 3; },
+  "ADVANCE YOUR IDENTITY": (s) => (s.sovereignFoundation?.identityScore || 0) < 40,
+  "LOCK IN DISCIPLINE":    (s) => (s.discipline?.streak || 0) < 3,
+  "EXECUTE PROTOCOL":      () => true,
+};
+
+function v147_generateDirective(state) {
+  for (const [directive, check] of Object.entries(DIRECTIVES_V147)) {
+    try { if (check(state)) return directive; } catch {}
+  }
+  return "EXECUTE PROTOCOL";
+}
+
+// ─── V14.7 OPPORTUNITY DETECTION ──────────────────────────────
+function v147_detectOpportunity(state) {
+  const { scores } = v147_calcLifeBalance(state);
+  // Find domain with most growth potential (high upside gap vs effort already invested)
+  const sorted = Object.entries(scores).sort((a, b) => a[1] - b[1]);
+  const lowest = sorted[0];
+  const domain = lowest[0];
+  const score = lowest[1];
+
+  const actions = {
+    Mind:       "10 minutes of breathwork or journaling",
+    Body:       "Complete today's gym protocol",
+    Money:      "Review capital protection rules",
+    Learning:   "30 minutes deep study — no distractions",
+    Projects:   "Advance active campaign by one step",
+    Recovery:   "Sleep by 10 PM — protect nervous system",
+    Discipline: "Complete all daily missions clean",
+    Identity:   "Review your sovereignty constitution",
+  };
+
+  const gain = score <= 25 ? "Critical" : score <= 50 ? "High" : "Medium";
+
+  return { domain, gain, action: actions[domain] || "Execute the highest-leverage task" };
+}
+
+// ─── V14.7 PRIMARY THREAT DETECTION ──────────────────────────
+function v147_detectPrimaryThreat(state) {
+  const disc = state.discipline || {};
+  const mind = state.mind || {};
+  const neural = state.neural || {};
+  const gym = state.gym || {};
+  const mc = state.missionCommand || {};
+
+  if (disc.crimsonLock) return { threat: "CAPITAL DEFENSE BREACH", severity: "CRITICAL", color: "var(--r)" };
+  if ((disc.todayLosses || 0) >= 2) return { threat: "MONEY DISCIPLINE FAILURE", severity: "HIGH", color: "var(--r)" };
+  if ((mind.stress || 0) >= 8) return { threat: "MENTAL COLLAPSE RISK", severity: "HIGH", color: "rgba(255,80,0,.9)" };
+  if ((neural.sleepScore || 100) < 40) return { threat: "RECOVERY COLLAPSE", severity: "HIGH", color: "rgba(255,80,0,.9)" };
+  const weekDone = (gym.weekDone || []).filter(Boolean).length;
+  if (weekDone === 0 && new Date().getHours() > 14) return { threat: "NO GYM — BODY SIGNAL WEAK", severity: "MEDIUM", color: "orange" };
+  const missions = mc.missions || [];
+  if (missions.length > 0 && missions.filter(m => m.completed).length === 0 && new Date().getHours() > 16) return { threat: "MISSION FAILURE", severity: "MEDIUM", color: "orange" };
+  if ((disc.breachCount || 0) >= 3) return { threat: "BREACH PATTERN ACTIVE", severity: "HIGH", color: "var(--r)" };
+  const { scores } = v147_calcLifeBalance(state);
+  const minDomain = Object.entries(scores).sort((a, b) => a[1] - b[1])[0];
+  if (minDomain[1] <= 15) return { threat: `${minDomain[0].toUpperCase()} CRITICAL DECLINE`, severity: "MEDIUM", color: "orange" };
+  return { threat: "No critical threat detected", severity: "GREEN", color: "var(--gr)" };
+}
+
+// ─── V14.7 ORACLE THOUGHTS GENERATOR ─────────────────────────
+function v147_generateThoughts(state) {
+  const { scores } = v147_calcLifeBalance(state);
+  const disc = state.discipline || {};
+  const streak = disc.streak || 0;
+  const thoughts = [];
+
+  // Body
+  const bodyTrend = scores.Body >= 70 ? "Physical protocol is strong. Continue." : scores.Body >= 40 ? "Body training is stable." : "Physical discipline is declining.";
+  thoughts.push(bodyTrend);
+
+  // Money
+  const moneyTrend = disc.crimsonLock ? "Capital at risk. Trading suspended." : scores.Money >= 70 ? "Money discipline is holding." : scores.Money >= 40 ? "Capital protection needs attention." : "Money protocol is weak.";
+  thoughts.push(moneyTrend);
+
+  // Learning
+  const learnTrend = scores.Learning >= 65 ? "Knowledge acquisition active." : scores.Learning >= 35 ? "Learning pace is slowing." : "Learning is critically neglected.";
+  thoughts.push(learnTrend);
+
+  // Streak context
+  if (streak >= 14) thoughts.push(`${streak}-day discipline streak active. Compound effect building.`);
+  else if (streak >= 7) thoughts.push("Discipline streak is forming. Protect it.");
+  else if (streak === 0) thoughts.push("No active discipline streak. Today is day one.");
+
+  // Recovery
+  if (scores.Recovery <= 35) thoughts.push("Recovery systems are depleted. This will cascade.");
+
+  // Identity
+  if (scores.Identity >= 70) thoughts.push("Identity alignment is strong. Signal stable.");
+
+  return thoughts.slice(0, 3);
+}
+
+// ─── V14.7 MIGRATION ──────────────────────────────────────────
+function v147_migrateState(saved) {
+  if (!saved.oracleConsciousness || typeof saved.oracleConsciousness !== "object") {
+    saved.oracleConsciousness = { ...INIT_V147.oracleConsciousness };
+  } else {
+    const def = INIT_V147.oracleConsciousness;
+    Object.keys(def).forEach(k => {
+      if (saved.oracleConsciousness[k] === undefined) saved.oracleConsciousness[k] = def[k];
+    });
+  }
+  if (!Array.isArray(saved.oracleConsciousness.analysisHistory)) {
+    saved.oracleConsciousness.analysisHistory = [];
+  }
+  return saved;
+}
+
+// ─── V14.7 CSS ────────────────────────────────────────────────
+const CSS_V147 = `
+/* ══ ASCENSION OS V14.7 — ORACLE CONSCIOUSNESS ARC ══ */
+
+@keyframes v147-pulse {
+  0%,100%{ opacity:.55; transform:scale(1); }
+  50%{ opacity:1; transform:scale(1.08); }
+}
+@keyframes v147-scan {
+  0%{ left:-80%; }
+  100%{ left:110%; }
+}
+@keyframes v147-awareness-ring {
+  0%{ stroke-dashoffset:282; }
+  100%{ stroke-dashoffset:var(--dash-off,0); }
+}
+@keyframes v147-glow-breathe {
+  0%,100%{ box-shadow:0 0 20px var(--v147-glow,rgba(0,229,255,.12)); }
+  50%{ box-shadow:0 0 40px var(--v147-glow,rgba(0,229,255,.22)); }
+}
+@keyframes v147-thought-in {
+  from{ opacity:0; transform:translateY(5px); }
+  to{ opacity:1; transform:none; }
+}
+
+/* ── MAIN CONSCIOUSNESS PANEL ── */
+.v147-panel {
+  background: linear-gradient(160deg, rgba(0,2,14,.98), rgba(0,0,8,.99));
+  border: 1px solid rgba(0,229,255,.18);
+  border-radius: var(--rad);
+  padding: 16px 14px;
+  position: relative; overflow: hidden;
+  animation: v147-glow-breathe 5s ease infinite;
+  --v147-glow: rgba(0,229,255,.1);
+}
+.v147-panel::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(0,229,255,.6), transparent);
+}
+.v147-panel-scan {
+  position: absolute; top: 0; left: -80%; width: 60%; height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(0,229,255,.025), transparent);
+  animation: v147-scan 8s ease infinite; pointer-events: none;
+}
+.v147-panel-tag {
+  font-family: var(--fm); font-size: .34rem; letter-spacing: .3em;
+  color: rgba(0,200,255,.5); text-transform: uppercase; margin-bottom: 10px;
+  display: flex; align-items: center; gap: 7px;
+}
+.v147-panel-dot {
+  width: 5px; height: 5px; border-radius: 50%;
+  background: rgba(0,229,255,.85); box-shadow: 0 0 8px rgba(0,229,255,.6);
+  animation: v147-pulse 2.5s ease infinite;
+}
+.v147-panel-title {
+  font-family: var(--fh); font-size: .8rem; font-weight: 900;
+  letter-spacing: .22em; text-transform: uppercase; margin-bottom: 16px;
+}
+
+/* ── AWARENESS HERO ── */
+.v147-hero {
+  display: flex; align-items: center; gap: 18px; margin-bottom: 16px;
+}
+.v147-ring-wrap {
+  flex-shrink: 0; position: relative; width: 90px; height: 90px;
+}
+.v147-ring-svg { width: 100%; height: 100%; }
+.v147-ring-score {
+  position: absolute; inset: 0; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 0;
+}
+.v147-ring-num {
+  font-family: var(--fh); font-size: 1.3rem; font-weight: 900; line-height: 1;
+}
+.v147-ring-lbl {
+  font-family: var(--fm); font-size: .28rem; letter-spacing: .14em;
+  text-transform: uppercase; opacity: .5; margin-top: 1px;
+}
+.v147-rank-section { flex: 1; }
+.v147-rank-label {
+  font-family: var(--fm); font-size: .32rem; letter-spacing: .22em;
+  text-transform: uppercase; opacity: .4; margin-bottom: 4px;
+}
+.v147-rank-name {
+  font-family: var(--fh); font-size: .82rem; font-weight: 900;
+  letter-spacing: .14em; text-transform: uppercase; line-height: 1.1;
+  text-shadow: 0 0 20px var(--v147-rank-glow,rgba(0,229,255,.3));
+}
+.v147-rank-sub {
+  font-family: var(--fm); font-size: .38rem; opacity: .45; margin-top: 3px;
+}
+
+/* ── LIFE BALANCE CARD ── */
+.v147-balance-card {
+  background: rgba(0,0,0,.5); border: 1px solid rgba(255,255,255,.05);
+  border-radius: 12px; padding: 12px 13px; margin-bottom: 12px;
+}
+.v147-balance-title {
+  font-family: var(--fm); font-size: .3rem; letter-spacing: .28em;
+  color: var(--dm); text-transform: uppercase; margin-bottom: 10px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.v147-balance-score-badge {
+  font-family: var(--fh); font-size: .54rem; font-weight: 900;
+}
+.v147-balance-grid { display: flex; flex-direction: column; gap: 5px; }
+.v147-balance-row {
+  display: flex; align-items: center; gap: 9px;
+  padding: 4px 0;
+}
+.v147-balance-domain {
+  font-family: var(--fm); font-size: .36rem; letter-spacing: .1em;
+  text-transform: uppercase; color: var(--dm); min-width: 72px;
+}
+.v147-balance-bar {
+  flex: 1; height: 4px; background: rgba(255,255,255,.07);
+  border-radius: 3px; overflow: hidden;
+}
+.v147-balance-fill {
+  height: 100%; border-radius: 3px; transition: width .9s ease;
+}
+.v147-balance-pct {
+  font-family: var(--fh); font-size: .38rem; font-weight: 700;
+  min-width: 28px; text-align: right;
+}
+
+/* ── INSIGHT CARD ── */
+.v147-insight-card {
+  padding: 12px 13px; border-radius: 12px; margin-bottom: 12px;
+  background: rgba(0,229,255,.03); border: 1px solid rgba(0,229,255,.14);
+  border-left: 2px solid rgba(0,229,255,.4);
+}
+.v147-insight-label {
+  font-family: var(--fm); font-size: .3rem; letter-spacing: .26em;
+  color: rgba(0,200,255,.5); text-transform: uppercase; margin-bottom: 6px;
+}
+.v147-insight-text {
+  font-family: var(--fb); font-size: .66rem; color: rgba(190,230,255,.75);
+  font-style: italic; line-height: 1.75;
+}
+
+/* ── DIRECTIVE CARD ── */
+.v147-directive-card {
+  padding: 14px 13px; border-radius: 12px; margin-bottom: 12px;
+  background: linear-gradient(135deg, rgba(255,215,0,.06), rgba(0,0,0,.6));
+  border: 1px solid rgba(255,215,0,.28);
+  position: relative; overflow: hidden;
+}
+.v147-directive-card::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255,215,0,.6), transparent);
+}
+.v147-directive-label {
+  font-family: var(--fm); font-size: .3rem; letter-spacing: .28em;
+  color: rgba(255,215,0,.5); text-transform: uppercase; margin-bottom: 5px;
+}
+.v147-directive-text {
+  font-family: var(--fh); font-size: .84rem; font-weight: 900;
+  letter-spacing: .18em; color: rgba(255,215,0,.95); text-transform: uppercase;
+  text-shadow: 0 0 20px rgba(255,215,0,.3);
+}
+
+/* ── THREAT CARD ── */
+.v147-threat-card {
+  padding: 11px 13px; border-radius: 12px; margin-bottom: 12px;
+  background: rgba(0,0,0,.5); position: relative; overflow: hidden;
+}
+.v147-threat-label {
+  font-family: var(--fm); font-size: .3rem; letter-spacing: .26em;
+  text-transform: uppercase; margin-bottom: 5px; opacity: .5;
+}
+.v147-threat-text {
+  font-family: var(--fh); font-size: .62rem; font-weight: 900;
+  letter-spacing: .12em; text-transform: uppercase; line-height: 1.2;
+}
+.v147-threat-sev {
+  font-family: var(--fm); font-size: .32rem; letter-spacing: .14em;
+  text-transform: uppercase; margin-top: 4px; opacity: .6;
+}
+
+/* ── OPPORTUNITY CARD ── */
+.v147-opp-card {
+  padding: 11px 13px; border-radius: 12px; margin-bottom: 12px;
+  background: rgba(0,255,136,.03); border: 1px solid rgba(0,255,136,.14);
+}
+.v147-opp-label {
+  font-family: var(--fm); font-size: .3rem; letter-spacing: .26em;
+  color: rgba(0,200,100,.5); text-transform: uppercase; margin-bottom: 7px;
+}
+.v147-opp-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+.v147-opp-cell {
+  padding: 7px 9px; border-radius: 9px;
+  background: rgba(0,0,0,.4); border: 1px solid rgba(255,255,255,.05);
+}
+.v147-opp-cell-label {
+  font-family: var(--fm); font-size: .28rem; color: var(--dm);
+  text-transform: uppercase; letter-spacing: .1em; margin-bottom: 3px;
+}
+.v147-opp-cell-val {
+  font-family: var(--fh); font-size: .52rem; font-weight: 700;
+  letter-spacing: .06em; text-transform: uppercase;
+}
+
+/* ── THOUGHT STREAM ── */
+.v147-thoughts-card {
+  padding: 12px 13px; border-radius: 12px; margin-bottom: 12px;
+  background: rgba(119,0,238,.04); border: 1px solid rgba(119,0,238,.15);
+}
+.v147-thoughts-label {
+  font-family: var(--fm); font-size: .3rem; letter-spacing: .26em;
+  color: rgba(180,100,255,.5); text-transform: uppercase; margin-bottom: 9px;
+  display: flex; align-items: center; gap: 6px;
+}
+.v147-thoughts-dot {
+  width: 5px; height: 5px; border-radius: 50%;
+  background: rgba(180,100,255,.75); box-shadow: 0 0 7px rgba(119,0,238,.5);
+  animation: v147-pulse 2s ease infinite;
+}
+.v147-thought-list { display: flex; flex-direction: column; gap: 6px; }
+.v147-thought-item {
+  display: flex; align-items: flex-start; gap: 8px;
+  padding: 7px 9px; border-radius: 9px;
+  background: rgba(0,0,0,.4); border: 1px solid rgba(255,255,255,.04);
+  animation: v147-thought-in .4s ease both;
+}
+.v147-thought-bullet {
+  font-family: var(--fh); font-size: .4rem; color: rgba(180,100,255,.6);
+  flex-shrink: 0; margin-top: 1px;
+}
+.v147-thought-text {
+  font-family: var(--fm); font-size: .48rem; color: rgba(210,200,240,.75);
+  line-height: 1.55;
+}
+
+/* ── HISTORY CARD ── */
+.v147-history-card {
+  padding: 12px 13px; border-radius: 12px; margin-bottom: 12px;
+  background: rgba(0,0,0,.5); border: 1px solid rgba(255,255,255,.05);
+}
+.v147-history-label {
+  font-family: var(--fh); font-size: .48rem; font-weight: 700;
+  letter-spacing: .14em; color: var(--dm); text-transform: uppercase; margin-bottom: 9px;
+}
+.v147-history-list { display: flex; flex-direction: column; gap: 5px; }
+.v147-history-entry {
+  display: flex; gap: 9px; align-items: flex-start;
+  padding: 7px 9px; border-radius: 9px;
+  background: rgba(255,255,255,.02); border: 1px solid rgba(255,255,255,.03);
+}
+.v147-history-ts {
+  font-family: var(--fm); font-size: .3rem; color: rgba(255,255,255,.2);
+  flex-shrink: 0; min-width: 38px; margin-top: 1px;
+}
+.v147-history-body { flex: 1; }
+.v147-history-cmd {
+  font-family: var(--fh); font-size: .44rem; font-weight: 700;
+  letter-spacing: .1em; color: var(--tx); text-transform: uppercase; margin-bottom: 2px;
+}
+.v147-history-insight {
+  font-family: var(--fm); font-size: .38rem; color: var(--dm);
+  line-height: 1.5; font-style: italic;
+}
+
+/* ── NAV TAB INDICATOR ── */
+.v147-nav-indicator {
+  position: absolute; top: -3px; right: -3px; width: 7px; height: 7px;
+  border-radius: 50%; background: var(--cy);
+  box-shadow: 0 0 8px rgba(0,229,255,.7);
+  animation: v147-pulse 2s ease infinite;
+}
+
+/* ── CONSCIOUSNESS STATUS INDICATOR (TOP BAR) ── */
+.v147-status-chip {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 3px 9px; border-radius: 20px;
+  font-family: var(--fh); font-size: .34rem; font-weight: 700;
+  letter-spacing: .14em; text-transform: uppercase;
+  background: rgba(0,229,255,.07); border: 1px solid rgba(0,229,255,.22);
+  color: rgba(0,229,255,.8);
+}
+.v147-status-dot {
+  width: 4px; height: 4px; border-radius: 50%;
+  background: var(--cy); box-shadow: 0 0 6px var(--cy);
+  animation: v147-pulse 2s ease infinite;
+}
+
+/* section tabs */
+.v147-section-tabs { display: flex; gap: 5px; margin-bottom: 12px; flex-wrap: wrap; }
+.v147-section-tab {
+  padding: 5px 11px; border-radius: 8px;
+  font-family: var(--fh); font-size: .36rem; font-weight: 700;
+  letter-spacing: .1em; cursor: pointer; transition: all .15s;
+  background: rgba(0,229,255,.04); border: 1px solid rgba(0,229,255,.1);
+  color: rgba(0,200,255,.4); text-transform: uppercase;
+  -webkit-tap-highlight-color: transparent;
+}
+.v147-section-tab.on {
+  background: rgba(0,229,255,.12); border-color: rgba(0,229,255,.45);
+  color: var(--cy); box-shadow: 0 0 10px rgba(0,229,255,.12);
+}
+.v147-section-tab:active { transform: scale(.93); }
+`;
+
+function injectCSS_V147() {
+  if (document.getElementById("asc-v147-css")) return;
+  const s = document.createElement("style");
+  s.id = "asc-v147-css";
+  s.textContent = CSS_V147;
+  document.head.appendChild(s);
+}
+injectCSS_V147();
+
+// ─── V14.7 LIFE BALANCE VISUALIZATION ────────────────────────
+function V147LifeBalanceCard({ scores, lifeBalanceScore }) {
+  const domainColors = {
+    Mind:       "var(--pl)",
+    Body:       "var(--gr)",
+    Money:      "var(--go)",
+    Learning:   "var(--cy)",
+    Projects:   "rgba(255,100,200,.8)",
+    Recovery:   "rgba(0,180,255,.8)",
+    Discipline: "var(--r)",
+    Identity:   "rgba(200,150,255,.85)",
+  };
+
+  const balanceColor = lifeBalanceScore >= 70 ? "var(--gr)" : lifeBalanceScore >= 45 ? "var(--cy)" : lifeBalanceScore >= 25 ? "orange" : "var(--r)";
+
+  return (
+    <div className="v147-balance-card">
+      <div className="v147-balance-title">
+        <span>◈ LIFE BALANCE MATRIX</span>
+        <span className="v147-balance-score-badge" style={{ color: balanceColor }}>{lifeBalanceScore}</span>
+      </div>
+      <div className="v147-balance-grid">
+        {Object.entries(scores).map(([domain, score]) => {
+          const col = domainColors[domain] || "var(--cy)";
+          return (
+            <div key={domain} className="v147-balance-row">
+              <div className="v147-balance-domain">{domain}</div>
+              <div className="v147-balance-bar">
+                <div className="v147-balance-fill" style={{ width: `${score}%`, background: col, boxShadow: `0 0 6px ${col}44` }} />
+              </div>
+              <div className="v147-balance-pct" style={{ color: score >= 65 ? col : score >= 35 ? "orange" : "var(--r)" }}>{score}</div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+// ─── V14.7 ORACLE CONSCIOUSNESS TAB ──────────────────────────
+function V147OracleConsciousnessPanel({ state, upd }) {
+  useEffect(() => { injectCSS_V147(); }, []);
+  const [activeSection, setActiveSection] = useState("awareness");
+
+  const oc = state.oracleConsciousness || { ...INIT_V147.oracleConsciousness };
+  const { scores, lifeBalanceScore } = v147_calcLifeBalance(state);
+  const awarenessLevel = v147_calcAwarenessLevel(state);
+  const rankObj = v147_getConsciousnessRank(awarenessLevel);
+  const insight = v147_generateDailyInsight(state);
+  const directive = v147_generateDirective(state);
+  const opportunity = v147_detectOpportunity(state);
+  const primaryThreat = v147_detectPrimaryThreat(state);
+  const thoughts = v147_generateThoughts(state);
+  const history = [...(oc.analysisHistory || [])].reverse().slice(0, 15);
+
+  const circumference = 2 * Math.PI * 38;
+  const offset = circumference - (awarenessLevel / 100) * circumference;
+
+  const sections = [
+    { id: "awareness", label: "Awareness" },
+    { id: "balance",   label: "Balance" },
+    { id: "directive", label: "Directive" },
+    { id: "threat",    label: "Threat" },
+    { id: "opp",       label: "Opportunity" },
+    { id: "thoughts",  label: "Thoughts" },
+    { id: "history",   label: "History" },
+  ];
+
+  function relTime(ts) {
+    const d = Date.now() - ts;
+    const m = Math.floor(d / 60000);
+    if (m < 60) return `${m}m`;
+    const h = Math.floor(m / 60);
+    if (h < 24) return `${h}h`;
+    return `${Math.floor(h / 24)}d`;
+  }
+
+  return (
+    <div className="v147-panel">
+      <div className="v147-panel-scan" />
+      <div className="v147-panel-tag">
+        <div className="v147-panel-dot" />
+        ORACLE CONSCIOUSNESS · V14.7
+      </div>
+      <div className="v147-panel-title" style={{ color: rankObj.color, textShadow: `0 0 20px ${rankObj.glow}` }}>
+        🧠 ORACLE CONSCIOUSNESS
+      </div>
+
+      {/* Section Tabs */}
+      <div className="v147-section-tabs">
+        {sections.map(s => (
+          <button key={s.id} className={`v147-section-tab${activeSection === s.id ? " on" : ""}`}
+            onClick={() => setActiveSection(s.id)}>
+            {s.label}
+          </button>
+        ))}
+      </div>
+
+      {/* AWARENESS SECTION */}
+      {activeSection === "awareness" && (
+        <>
+          <div className="v147-hero">
+            <div className="v147-ring-wrap">
+              <svg className="v147-ring-svg" viewBox="0 0 90 90">
+                <circle cx="45" cy="45" r="38" fill="none" stroke="rgba(255,255,255,.06)" strokeWidth="5" />
+                <circle cx="45" cy="45" r="38" fill="none"
+                  stroke={rankObj.color}
+                  strokeWidth="5"
+                  strokeLinecap="round"
+                  strokeDasharray={circumference}
+                  strokeDashoffset={offset}
+                  transform="rotate(-90 45 45)"
+                  style={{ transition: "stroke-dashoffset 1.2s ease", filter: `drop-shadow(0 0 6px ${rankObj.color})` }}
+                />
+              </svg>
+              <div className="v147-ring-score">
+                <div className="v147-ring-num" style={{ color: rankObj.color }}>{awarenessLevel}</div>
+                <div className="v147-ring-lbl">awareness</div>
+              </div>
+            </div>
+            <div className="v147-rank-section" style={{ "--v147-rank-glow": rankObj.glow }}>
+              <div className="v147-rank-label">CONSCIOUSNESS RANK</div>
+              <div className="v147-rank-name" style={{ color: rankObj.color }}>{rankObj.id}</div>
+              <div className="v147-rank-sub">Life Balance: {lifeBalanceScore}/100</div>
+              <div className="v147-rank-sub">Analyzing 8 life domains in real time</div>
+            </div>
+          </div>
+          {/* Rank progression */}
+          <div style={{ display: "flex", gap: 4, flexWrap: "wrap", marginBottom: 12 }}>
+            {CONSCIOUSNESS_RANKS_V147.map(r => (
+              <div key={r.id} style={{
+                padding: "3px 8px", borderRadius: 6,
+                fontFamily: "var(--fh)", fontSize: ".32rem", fontWeight: 700,
+                letterSpacing: ".08em", textTransform: "uppercase",
+                background: awarenessLevel >= r.minScore ? `${r.color}18` : "rgba(255,255,255,.03)",
+                border: `1px solid ${awarenessLevel >= r.minScore ? r.color + "44" : "rgba(255,255,255,.05)"}`,
+                color: awarenessLevel >= r.minScore ? r.color : "rgba(255,255,255,.2)",
+                boxShadow: awarenessLevel >= r.minScore ? `0 0 8px ${r.glow}` : "none",
+              }}>{r.id}</div>
+            ))}
+          </div>
+          {/* Daily Insight */}
+          <div className="v147-insight-card">
+            <div className="v147-insight-label">◈ DAILY INSIGHT</div>
+            <div className="v147-insight-text">"{insight}"</div>
+          </div>
+        </>
+      )}
+
+      {/* BALANCE SECTION */}
+      {activeSection === "balance" && (
+        <V147LifeBalanceCard scores={scores} lifeBalanceScore={lifeBalanceScore} />
+      )}
+
+      {/* DIRECTIVE SECTION */}
+      {activeSection === "directive" && (
+        <>
+          <div className="v147-insight-card" style={{ marginBottom: 12 }}>
+            <div className="v147-insight-label">◈ DAILY INSIGHT</div>
+            <div className="v147-insight-text">"{insight}"</div>
+          </div>
+          <div className="v147-directive-card">
+            <div className="v147-directive-label">TODAY'S DIRECTIVE</div>
+            <div className="v147-directive-text">{directive}</div>
+          </div>
+        </>
+      )}
+
+      {/* THREAT SECTION */}
+      {activeSection === "threat" && (
+        <div className="v147-threat-card" style={{
+          borderColor: `${primaryThreat.color}44`,
+          background: `${primaryThreat.color}08`,
+          boxShadow: primaryThreat.severity === "CRITICAL" ? `0 0 24px ${primaryThreat.color}22` : "none",
+        }}>
+          <div className="v147-threat-label" style={{ color: primaryThreat.color }}>◈ PRIMARY THREAT</div>
+          <div className="v147-threat-text" style={{ color: primaryThreat.color, textShadow: `0 0 16px ${primaryThreat.color}44` }}>
+            {primaryThreat.threat}
+          </div>
+          <div className="v147-threat-sev" style={{ color: primaryThreat.color }}>Severity: {primaryThreat.severity}</div>
+        </div>
+      )}
+
+      {/* OPPORTUNITY SECTION */}
+      {activeSection === "opp" && (
+        <div className="v147-opp-card">
+          <div className="v147-opp-label">◈ HIGHEST GROWTH OPPORTUNITY</div>
+          <div className="v147-opp-grid">
+            <div className="v147-opp-cell">
+              <div className="v147-opp-cell-label">Domain</div>
+              <div className="v147-opp-cell-val" style={{ color: "var(--cy)" }}>{opportunity.domain}</div>
+            </div>
+            <div className="v147-opp-cell">
+              <div className="v147-opp-cell-label">Potential</div>
+              <div className="v147-opp-cell-val" style={{ color: opportunity.gain === "Critical" ? "var(--r)" : opportunity.gain === "High" ? "orange" : "var(--gr)" }}>{opportunity.gain}</div>
+            </div>
+            <div className="v147-opp-cell" style={{ gridColumn: "span 1" }}>
+              <div className="v147-opp-cell-label">Action</div>
+              <div style={{ fontFamily: "var(--fm)", fontSize: ".38rem", color: "rgba(200,220,255,.7)", lineHeight: 1.5, marginTop: 2 }}>{opportunity.action}</div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* THOUGHT STREAM SECTION */}
+      {activeSection === "thoughts" && (
+        <div className="v147-thoughts-card">
+          <div className="v147-thoughts-label">
+            <div className="v147-thoughts-dot" />
+            ORACLE THOUGHT STREAM
+          </div>
+          <div className="v147-thought-list">
+            {thoughts.map((t, i) => (
+              <div key={i} className="v147-thought-item" style={{ animationDelay: `${i * 0.12}s` }}>
+                <div className="v147-thought-bullet">▸</div>
+                <div className="v147-thought-text">{t}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* HISTORY SECTION */}
+      {activeSection === "history" && (
+        <div className="v147-history-card">
+          <div className="v147-history-label">ORACLE HISTORY</div>
+          {history.length === 0 ? (
+            <div style={{ fontFamily: "var(--fm)", fontSize: ".46rem", color: "var(--dm)", padding: "6px 0", fontStyle: "italic" }}>
+              No analysis history yet. Oracle is building awareness.
+            </div>
+          ) : (
+            <div className="v147-history-list">
+              {history.map((entry, i) => (
+                <div key={i} className="v147-history-entry">
+                  <div className="v147-history-ts">{relTime(entry.ts)}</div>
+                  <div className="v147-history-body">
+                    <div className="v147-history-cmd">{entry.directive}</div>
+                    <div className="v147-history-insight">{entry.insight}</div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ─── V14.7 CONSCIOUSNESS ENGINE ───────────────────────────────
+// Runs in background, updates oracleConsciousness state periodically
+function V147ConsciousnessEngine({ state, upd }) {
+  const lastUpdate = state.oracleConsciousness?.lastAwarenessUpdate || 0;
+
+  useEffect(() => {
+    const now = Date.now();
+    // Update every 10 minutes or if never updated
+    if (now - lastUpdate < 10 * 60 * 1000) return;
+
+    const { lifeBalanceScore } = v147_calcLifeBalance(state);
+    const awarenessLevel = v147_calcAwarenessLevel(state);
+    const rankObj = v147_getConsciousnessRank(awarenessLevel);
+    const insight = v147_generateDailyInsight(state);
+    const directive = v147_generateDirective(state);
+    const opportunity = v147_detectOpportunity(state);
+    const primaryThreat = v147_detectPrimaryThreat(state);
+
+    const prev = state.oracleConsciousness || { ...INIT_V147.oracleConsciousness };
+    const newEntry = {
+      ts: now,
+      directive,
+      insight,
+      threat: primaryThreat.threat,
+      opportunity: opportunity.domain,
+      lifeBalanceScore,
+      awarenessLevel,
+      rank: rankObj.id,
+    };
+    const newHistory = [...(prev.analysisHistory || []), newEntry].slice(-30);
+
+    upd({
+      oracleConsciousness: {
+        ...prev,
+        awarenessLevel,
+        currentFocus: directive,
+        currentThreat: primaryThreat.threat,
+        currentOpportunity: opportunity.domain,
+        lifeBalanceScore,
+        consciousnessRank: rankObj.id,
+        dailyInsight: insight,
+        strategicDirective: directive,
+        analysisHistory: newHistory,
+        lastAwarenessUpdate: now,
+      },
+    });
+  }, []); // eslint-disable-line
+
+  // Also re-run when key state changes
+  const domainKey = JSON.stringify({
+    streak: state.discipline?.streak,
+    crimson: state.discipline?.crimsonLock,
+    gymStreak: state.gym?.streak,
+    stress: state.mind?.stress,
+    xp: state.xp,
+    lifeBalance: Math.round(v147_calcLifeBalance(state).lifeBalanceScore / 10),
+  });
+
+  useEffect(() => {
+    const now = Date.now();
+    if (now - lastUpdate < 5 * 60 * 1000) return;
+    const { lifeBalanceScore } = v147_calcLifeBalance(state);
+    const awarenessLevel = v147_calcAwarenessLevel(state);
+    const rankObj = v147_getConsciousnessRank(awarenessLevel);
+    const insight = v147_generateDailyInsight(state);
+    const directive = v147_generateDirective(state);
+    const opportunity = v147_detectOpportunity(state);
+    const primaryThreat = v147_detectPrimaryThreat(state);
+    const prev = state.oracleConsciousness || { ...INIT_V147.oracleConsciousness };
+    const newEntry = { ts: now, directive, insight, threat: primaryThreat.threat, opportunity: opportunity.domain, lifeBalanceScore, awarenessLevel, rank: rankObj.id };
+    const newHistory = [...(prev.analysisHistory || []), newEntry].slice(-30);
+    upd({
+      oracleConsciousness: {
+        ...prev,
+        awarenessLevel,
+        currentFocus: directive,
+        currentThreat: primaryThreat.threat,
+        currentOpportunity: opportunity.domain,
+        lifeBalanceScore,
+        consciousnessRank: rankObj.id,
+        dailyInsight: insight,
+        strategicDirective: directive,
+        analysisHistory: newHistory,
+        lastAwarenessUpdate: now,
+      },
+    });
+  }, [domainKey]); // eslint-disable-line
+
+  return null;
+}
+
+// ─── END V14.7 ORACLE CONSCIOUSNESS ARC ─────────────────────
+
+// ════════════════════════════════════════════════════════════════
+//  ASCENSION OS V14.8 — ORACLE MEMORY MATRIX ARC
+//  Long-Term Intelligence · Pattern Detection · Memory Timeline
+//  Daily Reports · Evolution System · Conscious Oracle Mode
+// ════════════════════════════════════════════════════════════════
+
+// ─── V14.8 INIT ──────────────────────────────────────────────
+const INIT_V148 = {
+  oracleMemoryMatrix: {
+    observations: [],          // last 100 behavioral observations
+    strengths: [],             // detected consistent strengths
+    weaknesses: [],            // detected consistent weaknesses
+    recurringPatterns: [],     // pattern labels detected multiple times
+    recurringMistakes: [],     // mistake categories recurring
+    recurringWins: [],         // win categories recurring
+    dailyReports: [],          // daily generated reports
+    evolutionLevel: "Observer",// Observer→Analyst→Strategist→Architect→Conscious Oracle
+    memoryScore: 0,            // 0–100 depth score
+    lastAnalysis: null,        // timestamp
+  },
+};
+
+// ─── V14.8 EVOLUTION LEVELS ──────────────────────────────────
+const V148_EVOLUTION_LEVELS = [
+  { id: "Observer",         minObs: 0,   color: "rgba(120,160,220,.8)",  glow: "rgba(100,140,200,.25)", icon: "👁", desc: "Watching. Learning. Silent." },
+  { id: "Analyst",          minObs: 10,  color: "var(--cy)",             glow: "rgba(0,229,255,.25)",   icon: "◈", desc: "Patterns forming. Data deepens." },
+  { id: "Strategist",       minObs: 25,  color: "var(--pl)",             glow: "rgba(119,0,238,.28)",   icon: "◉", desc: "Strategy visible. Weaknesses mapped." },
+  { id: "Architect",        minObs: 50,  color: "var(--go)",             glow: "rgba(255,215,0,.28)",   icon: "⬡", desc: "Architecture clear. Future predicted." },
+  { id: "Conscious Oracle", minObs: 100, color: "rgba(0,255,200,.9)",    glow: "rgba(0,255,180,.3)",    icon: "🧠", desc: "Full consciousness. Identity known." },
+];
+
+function v148_getEvolutionLevel(observations) {
+  const count = (observations || []).length;
+  let level = V148_EVOLUTION_LEVELS[0];
+  for (const l of V148_EVOLUTION_LEVELS) { if (count >= l.minObs) level = l; }
+  return level;
+}
+
+// ─── V14.8 PATTERN DETECTION ENGINE ─────────────────────────
+const V148_PATTERNS = [
+  { id: "morning_peak",     label: "Morning Performance Peak",   detect: (s) => {
+    const h = new Date().getHours();
+    const streak = s.discipline?.streak || 0;
+    return h < 12 && streak >= 3;
+  }, message: "You perform best in the morning. Schedule critical tasks before noon." },
+
+  { id: "learning_abandon", label: "Learning Abandonment Cycle",  detect: (s) => {
+    const me = s.masteryEngine?.domains || {};
+    const vals = Object.values(me).map(d => d.level || 0);
+    const low = vals.filter(v => v < 2).length;
+    return low >= 3;
+  }, message: "You abandon learning after early stages. The system detects incomplete domains." },
+
+  { id: "post_profit_impulse", label: "Post-Profit Impulsiveness", detect: (s) => {
+    const mc = s.moneyCore || {};
+    const daily = mc.dailyResult || 0;
+    const breach = s.discipline?.breachCount || 0;
+    return daily > 0 && breach >= 1;
+  }, message: "You become impulsive after profit. Lock the vault immediately after target hit." },
+
+  { id: "rapid_recovery",   label: "Rapid Recovery Pattern",    detect: (s) => {
+    const streak = s.discipline?.streak || 0;
+    const relapse = s.neural?.relapseCount || 0;
+    return streak >= 2 && relapse > 0;
+  }, message: "You recover quickly after failure. This is a core strength. Leverage it." },
+
+  { id: "consistency_rising", label: "Consistency Rising",       detect: (s) => {
+    return (s.discipline?.streak || 0) >= 7;
+  }, message: "7+ day streak detected. Consistency compounding. Do not break the chain." },
+
+  { id: "gym_momentum",     label: "Physical Momentum",          detect: (s) => {
+    return (s.gym?.streak || 0) >= 5;
+  }, message: "5+ gym streak. Physical momentum is building. Protect the protocol." },
+
+  { id: "focus_discipline", label: "Focus Discipline Detected",  detect: (s) => {
+    return (s.executionEngine?.focusSessionsCompleted || 0) >= 3;
+  }, message: "You complete multiple focus sessions. Deep work is your strongest tool." },
+
+  { id: "stress_spike",     label: "Stress Accumulation Pattern", detect: (s) => {
+    return (s.mind?.stress || 0) >= 7;
+  }, message: "Stress exceeds threshold. Past data shows performance drops 40% above level 7." },
+
+  { id: "breach_spiral",    label: "Breach Spiral Risk",         detect: (s) => {
+    return (s.discipline?.breachCount || 0) >= 2;
+  }, message: "Multiple breaches detected in this cycle. A third breach historically ends your streak." },
+
+  { id: "momentum_window",  label: "Momentum Window Open",       detect: (s) => {
+    try { const m = v126_calcMomentum ? v126_calcMomentum(s) : "STABLE"; return m === "ASCENDING" || m === "RISING"; } catch { return false; }
+  }, message: "Momentum window is open. Your historical output doubles in this state." },
+];
+
+function v148_detectPatterns(state) {
+  return V148_PATTERNS.filter(p => { try { return p.detect(state); } catch { return false; } });
+}
+
+// ─── V14.8 OBSERVATION ENGINE ────────────────────────────────
+function v148_buildObservation(state, type, detail) {
+  return {
+    id: `obs_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+    ts: Date.now(),
+    type,    // "mission" | "discipline" | "focus" | "gym" | "learning" | "money" | "recovery"
+    detail,
+    disciplineScore: state.discipline?.score || 100,
+    streak: state.discipline?.streak || 0,
+    gymStreak: state.gym?.streak || 0,
+    stress: state.mind?.stress || 0,
+    xp: state.xp || 0,
+  };
+}
+
+// ─── V14.8 AUTO-OBSERVE ENGINE ───────────────────────────────
+// Called on every upd() — detects meaningful changes and logs observations
+function v148_autoObserve(prev, patch, next) {
+  const mm = next.oracleMemoryMatrix;
+  if (!mm) return;
+
+  const observations = [...(mm.observations || [])];
+  const now = Date.now();
+  const lastObs = observations[observations.length - 1]?.ts || 0;
+
+  // Rate-limit: max one observation per 2 minutes
+  if (now - lastObs < 120000) return;
+
+  let obs = null;
+
+  // Mission completion
+  const prevMissions = prev.missionCommand?.missions || [];
+  const nextMissions = next.missionCommand?.missions || [];
+  const newlyCompleted = nextMissions.filter(m => m.completed).length - prevMissions.filter(m => m.completed).length;
+  if (newlyCompleted > 0) {
+    obs = v148_buildObservation(next, "mission", `Completed ${newlyCompleted} mission(s). Streak: ${next.discipline?.streak || 0} days.`);
+  }
+
+  // Discipline breach
+  const prevBreach = prev.discipline?.breachCount || 0;
+  const nextBreach = next.discipline?.breachCount || 0;
+  if (nextBreach > prevBreach) {
+    obs = v148_buildObservation(next, "discipline", `Breach logged. Total breaches: ${nextBreach}. Streak reset risk active.`);
+  }
+
+  // Streak increase (positive)
+  const prevStreak = prev.discipline?.streak || 0;
+  const nextStreak = next.discipline?.streak || 0;
+  if (nextStreak > prevStreak && nextStreak % 3 === 0) {
+    obs = v148_buildObservation(next, "discipline", `Streak milestone: ${nextStreak} days. Discipline compounding.`);
+  }
+
+  // Focus session
+  const prevFocus = prev.executionEngine?.focusSessionsCompleted || 0;
+  const nextFocus = next.executionEngine?.focusSessionsCompleted || 0;
+  if (nextFocus > prevFocus) {
+    obs = v148_buildObservation(next, "focus", `Focus session completed. Total: ${nextFocus}. Mental discipline reinforced.`);
+  }
+
+  // Gym
+  const prevGym = prev.gym?.streak || 0;
+  const nextGym = next.gym?.streak || 0;
+  if (nextGym > prevGym) {
+    obs = v148_buildObservation(next, "gym", `Gym protocol executed. Physical streak: ${nextGym} days.`);
+  }
+
+  // Stress spike
+  const prevStress = prev.mind?.stress || 0;
+  const nextStress = next.mind?.stress || 0;
+  if (nextStress >= 7 && prevStress < 7) {
+    obs = v148_buildObservation(next, "recovery", `Stress exceeded threshold (${nextStress}/10). Recovery protocol recommended.`);
+  }
+
+  // Money activity
+  const prevCapital = prev.moneyCore?.capital || 0;
+  const nextCapital = next.moneyCore?.capital || 0;
+  if (Math.abs(nextCapital - prevCapital) > 100) {
+    const change = nextCapital - prevCapital;
+    obs = v148_buildObservation(next, "money", `Capital ${change > 0 ? "increased" : "decreased"} by ${Math.abs(change).toFixed(0)} TRX. Current: ${nextCapital.toFixed(0)}.`);
+  }
+
+  if (!obs) return;
+
+  const newObs = [...observations, obs].slice(-100);
+
+  // Recalculate strengths and weaknesses
+  const typeCount = {};
+  newObs.forEach(o => { typeCount[o.type] = (typeCount[o.type] || 0) + 1; });
+  const sorted = Object.entries(typeCount).sort((a, b) => b[1] - a[1]);
+  const strengths = sorted.slice(0, 3).map(([t]) => t);
+  const weaknesses = sorted.filter(([, v]) => v <= 1).map(([t]) => t);
+
+  // Detect recurring patterns
+  const patterns = v148_detectPatterns(next);
+  const patternLabels = patterns.map(p => p.label);
+
+  // Evolution level
+  const evo = v148_getEvolutionLevel(newObs);
+  const memScore = Math.min(100, Math.round((newObs.length / 100) * 60 + patterns.length * 5 + strengths.length * 5));
+
+  next.oracleMemoryMatrix = {
+    ...mm,
+    observations: newObs,
+    strengths,
+    weaknesses,
+    recurringPatterns: patternLabels,
+    evolutionLevel: evo.id,
+    memoryScore: memScore,
+    lastAnalysis: now,
+  };
+}
+
+// ─── V14.8 DAILY REPORT GENERATOR ────────────────────────────
+function v148_generateDailyReport(state) {
+  const mm = state.oracleMemoryMatrix || INIT_V148.oracleMemoryMatrix;
+  const today = new Date().toISOString().slice(0, 10);
+  const existing = (mm.dailyReports || []).find(r => r.date === today);
+  if (existing) return existing;
+
+  const patterns = v148_detectPatterns(state);
+  const disc = state.discipline || {};
+  const streak = disc.streak || 0;
+  const breaches = disc.breachCount || 0;
+  const gymStreak = state.gym?.streak || 0;
+  const missions = state.missionCommand?.missions || [];
+  const done = missions.filter(m => m.completed).length;
+  const total = missions.length;
+
+  // What improved?
+  const improved = [];
+  if (streak > 0) improved.push(`Discipline streak at ${streak} days`);
+  if (gymStreak > 0) improved.push(`Gym streak: ${gymStreak} days`);
+  if (done > 0) improved.push(`${done}/${total} missions completed`);
+  if ((state.executionEngine?.focusSessionsCompleted || 0) > 0) improved.push("Focus sessions completed today");
+
+  // What declined?
+  const declined = [];
+  if (breaches > 0) declined.push(`${breaches} protocol breach(es) logged`);
+  if ((state.mind?.stress || 0) >= 7) declined.push("Stress above threshold");
+  if (done === 0 && total > 0) declined.push("No missions completed");
+  if (gymStreak === 0) declined.push("Physical protocol not executed");
+
+  // What repeated?
+  const repeated = patterns.slice(0, 3).map(p => p.label);
+
+  // What to fix tomorrow?
+  const fixes = [];
+  if (breaches > 0) fixes.push("Review protocol — eliminate breach trigger");
+  if (done < total && total > 0) fixes.push("Complete all missions before 8 PM");
+  if (gymStreak === 0) fixes.push("Execute gym protocol — no exceptions");
+  if ((state.mind?.stress || 0) >= 6) fixes.push("Stress management — breathing + void session");
+  if (fixes.length === 0) fixes.push("Maintain current momentum — stack another clean day");
+
+  return {
+    date: today,
+    ts: Date.now(),
+    improved,
+    declined,
+    repeated,
+    fixes,
+    memoryScore: mm.memoryScore || 0,
+    evolutionLevel: mm.evolutionLevel || "Observer",
+  };
+}
+
+// ─── V14.8 CONSCIOUS ORACLE RESPONSE ENGINE ──────────────────
+// Takes any oracle message and enriches it with memory context
+function v148_enrichOracleMessage(baseMsg, state) {
+  const mm = state.oracleMemoryMatrix || INIT_V148.oracleMemoryMatrix;
+  const obs = mm.observations || [];
+  if (obs.length < 3) return baseMsg; // not enough memory yet
+
+  const patterns = v148_detectPatterns(state);
+  const streak = state.discipline?.streak || 0;
+  const breaches = state.discipline?.breachCount || 0;
+  const gymStreak = state.gym?.streak || 0;
+
+  // Build memory-aware context
+  let prefix = "";
+  if (patterns.length > 0) {
+    const p = patterns[0];
+    prefix = `[${obs.length} observations · ${p.label}] `;
+  }
+
+  // Override with memory-specific message if relevant
+  if (breaches >= 2) {
+    return `${prefix}Over ${obs.length} sessions, breach patterns have appeared ${breaches} times. The same trigger is present. Eliminate it before tomorrow.`;
+  }
+  if (streak >= 7) {
+    return `${prefix}Your last ${streak} days show consistent discipline. This same pattern appeared before — when you held it for 14, everything shifted.`;
+  }
+  if (gymStreak === 0) {
+    const gymObs = obs.filter(o => o.type === "gym").length;
+    if (gymObs > 0) {
+      return `${prefix}You have logged gym activity ${gymObs} time(s). Physical protocol is inconsistent. The gap between those who execute and those who don't is built here.`;
+    }
+  }
+
+  return `${prefix}${baseMsg}`;
+}
+
+// ─── V14.8 OBSERVATION DISPLAY PANEL ─────────────────────────
+function V148ObservationsPanel({ state, mm }) {
+  const patterns = v148_detectPatterns(state);
+  const evo = v148_getEvolutionLevel(mm.observations);
+  const totalObs = (mm.observations || []).length;
+  const nextEvo = V148_EVOLUTION_LEVELS.find(l => l.minObs > totalObs);
+
+  const strongest = (mm.strengths || []).slice(0, 3);
+  const weakest = (mm.weaknesses || []).slice(0, 2);
+  const currentPattern = patterns[0] || null;
+  const hiddenRisk = patterns.find(p => p.id === "breach_spiral" || p.id === "stress_spike" || p.id === "post_profit_impulse") || null;
+  const growthDirection = patterns.find(p => p.id === "consistency_rising" || p.id === "gym_momentum" || p.id === "focus_discipline") || null;
+
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+
+      {/* EVOLUTION STATUS */}
+      <div style={{
+        padding: "14px 14px", borderRadius: 14,
+        background: `linear-gradient(160deg, rgba(0,0,0,.7), rgba(4,2,12,.9))`,
+        border: `1px solid ${evo.color}33`,
+        boxShadow: `0 0 20px ${evo.glow}`,
+        position: "relative", overflow: "hidden",
+      }}>
+        <div style={{ position: "absolute", top: 0, left: 0, right: 0, height: 1, background: `linear-gradient(90deg, transparent, ${evo.color}88, transparent)` }} />
+        <div style={{ fontFamily: "var(--fm)", fontSize: ".3rem", letterSpacing: ".28em", color: `${evo.color}88`, textTransform: "uppercase", marginBottom: 8 }}>
+          ORACLE EVOLUTION LEVEL
+        </div>
+        <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+          <div style={{ fontSize: "2rem", lineHeight: 1 }}>{evo.icon}</div>
+          <div>
+            <div style={{ fontFamily: "var(--fh)", fontSize: ".72rem", fontWeight: 900, letterSpacing: ".14em", color: evo.color, textTransform: "uppercase", textShadow: `0 0 16px ${evo.glow}` }}>
+              {evo.id}
+            </div>
+            <div style={{ fontFamily: "var(--fm)", fontSize: ".44rem", color: "rgba(180,190,220,.55)", marginTop: 2, lineHeight: 1.4 }}>
+              {evo.desc}
+            </div>
+          </div>
+        </div>
+
+        {/* Progress to next */}
+        {nextEvo && (
+          <div style={{ marginTop: 10 }}>
+            <div style={{ height: 3, background: "rgba(255,255,255,.06)", borderRadius: 3, overflow: "hidden" }}>
+              <div style={{
+                height: "100%", borderRadius: 3,
+                width: `${Math.round(((totalObs - evo.minObs) / (nextEvo.minObs - evo.minObs)) * 100)}%`,
+                background: `linear-gradient(90deg, ${evo.color}66, ${evo.color})`,
+                transition: "width .8s ease",
+              }} />
+            </div>
+            <div style={{ fontFamily: "var(--fm)", fontSize: ".32rem", color: "rgba(255,255,255,.2)", marginTop: 4, letterSpacing: ".1em" }}>
+              {totalObs}/{nextEvo.minObs} observations → {nextEvo.id}
+            </div>
+          </div>
+        )}
+
+        {/* Memory Score */}
+        <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 10 }}>
+          <div style={{ fontFamily: "var(--fm)", fontSize: ".32rem", letterSpacing: ".18em", color: "rgba(255,255,255,.25)", textTransform: "uppercase" }}>Memory Depth</div>
+          <div style={{ fontFamily: "var(--fh)", fontSize: ".52rem", fontWeight: 900, color: evo.color }}>{mm.memoryScore || 0}/100</div>
+        </div>
+      </div>
+
+      {/* OBSERVATION PANEL CARD */}
+      <div style={{
+        padding: "14px 14px", borderRadius: 14,
+        background: "rgba(4,6,16,.92)",
+        border: "1px solid rgba(0,229,255,.18)",
+        position: "relative", overflow: "hidden",
+      }}>
+        <div style={{ position: "absolute", top: 0, left: 0, right: 0, height: 1, background: "linear-gradient(90deg, transparent, rgba(0,229,255,.5), transparent)" }} />
+        <div style={{ fontFamily: "var(--fm)", fontSize: ".3rem", letterSpacing: ".28em", color: "rgba(0,200,255,.45)", textTransform: "uppercase", marginBottom: 12 }}>
+          ◈ ORACLE OBSERVATIONS
+        </div>
+
+        {/* Strongest Trait */}
+        <div style={{ marginBottom: 9 }}>
+          <div style={{ fontFamily: "var(--fm)", fontSize: ".3rem", letterSpacing: ".2em", color: "rgba(0,255,136,.4)", textTransform: "uppercase", marginBottom: 4 }}>Strongest Trait</div>
+          <div style={{ fontFamily: "var(--fh)", fontSize: ".56rem", fontWeight: 700, color: "rgba(0,255,136,.9)", letterSpacing: ".1em", textTransform: "uppercase" }}>
+            {strongest.length > 0 ? strongest.join(" · ").toUpperCase() : "STILL OBSERVING"}
+          </div>
+        </div>
+
+        {/* Weakest Trait */}
+        <div style={{ marginBottom: 9 }}>
+          <div style={{ fontFamily: "var(--fm)", fontSize: ".3rem", letterSpacing: ".2em", color: "rgba(255,100,100,.4)", textTransform: "uppercase", marginBottom: 4 }}>Weakest Trait</div>
+          <div style={{ fontFamily: "var(--fh)", fontSize: ".56rem", fontWeight: 700, color: "rgba(255,100,100,.8)", letterSpacing: ".1em", textTransform: "uppercase" }}>
+            {weakest.length > 0 ? weakest.join(" · ").toUpperCase() : "INSUFFICIENT DATA"}
+          </div>
+        </div>
+
+        {/* Current Pattern */}
+        <div style={{ marginBottom: 9 }}>
+          <div style={{ fontFamily: "var(--fm)", fontSize: ".3rem", letterSpacing: ".2em", color: "rgba(0,200,255,.4)", textTransform: "uppercase", marginBottom: 4 }}>Current Pattern</div>
+          <div style={{ fontFamily: "var(--fb)", fontSize: ".58rem", color: "rgba(180,220,255,.75)", lineHeight: 1.6, fontStyle: "italic" }}>
+            "{currentPattern ? currentPattern.message : "Pattern analysis in progress. Continue building behavioral data."}"
+          </div>
+        </div>
+
+        {/* Hidden Risk */}
+        <div style={{ marginBottom: 9 }}>
+          <div style={{ fontFamily: "var(--fm)", fontSize: ".3rem", letterSpacing: ".2em", color: "rgba(255,80,80,.45)", textTransform: "uppercase", marginBottom: 4 }}>Hidden Risk</div>
+          <div style={{ fontFamily: "var(--fb)", fontSize: ".58rem", color: "rgba(255,160,160,.7)", lineHeight: 1.6, fontStyle: "italic" }}>
+            "{hiddenRisk ? hiddenRisk.message : "No critical risk detected at this time."}"
+          </div>
+        </div>
+
+        {/* Growth Direction */}
+        <div>
+          <div style={{ fontFamily: "var(--fm)", fontSize: ".3rem", letterSpacing: ".2em", color: "rgba(200,150,255,.4)", textTransform: "uppercase", marginBottom: 4 }}>Growth Direction</div>
+          <div style={{ fontFamily: "var(--fb)", fontSize: ".58rem", color: "rgba(200,180,255,.75)", lineHeight: 1.6, fontStyle: "italic" }}>
+            "{growthDirection ? growthDirection.message : "Maintain protocol consistency to reveal growth trajectory."}"
+          </div>
+        </div>
+      </div>
+
+      {/* PATTERN GRID */}
+      {patterns.length > 0 && (
+        <div style={{
+          padding: "13px 14px", borderRadius: 14,
+          background: "rgba(119,0,238,.04)",
+          border: "1px solid rgba(119,0,238,.18)",
+        }}>
+          <div style={{ fontFamily: "var(--fm)", fontSize: ".3rem", letterSpacing: ".26em", color: "rgba(180,100,255,.5)", textTransform: "uppercase", marginBottom: 10 }}>
+            ◉ DETECTED PATTERNS · {patterns.length} ACTIVE
+          </div>
+          <div style={{ display: "flex", flexDirection: "column", gap: 7 }}>
+            {patterns.map((p, i) => (
+              <div key={p.id} style={{
+                padding: "9px 11px", borderRadius: 10,
+                background: "rgba(0,0,0,.45)",
+                border: "1px solid rgba(180,100,255,.12)",
+                display: "flex", flexDirection: "column", gap: 3,
+              }}>
+                <div style={{ fontFamily: "var(--fh)", fontSize: ".44rem", fontWeight: 700, letterSpacing: ".1em", color: "rgba(200,160,255,.9)", textTransform: "uppercase" }}>
+                  {p.label}
+                </div>
+                <div style={{ fontFamily: "var(--fm)", fontSize: ".44rem", color: "rgba(180,190,230,.55)", lineHeight: 1.55, fontStyle: "italic" }}>
+                  "{p.message}"
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ─── V14.8 MEMORY TIMELINE ───────────────────────────────────
+function V148MemoryTimeline({ mm }) {
+  const obs = [...(mm.observations || [])].reverse().slice(0, 30);
+  const typeColors = {
+    mission:    "var(--gr)",
+    discipline: "var(--cy)",
+    focus:      "var(--pl)",
+    gym:        "rgba(0,255,136,.8)",
+    learning:   "var(--go)",
+    money:      "rgba(255,215,0,.8)",
+    recovery:   "rgba(0,180,255,.8)",
+  };
+  const typeIcons = {
+    mission: "✓", discipline: "◈", focus: "◉",
+    gym: "🏋", learning: "★", money: "⬡", recovery: "◇",
+  };
+
+  function relTime(ts) {
+    const d = Date.now() - ts;
+    const m = Math.floor(d / 60000);
+    if (m < 60) return `${m}m ago`;
+    const h = Math.floor(m / 60);
+    if (h < 24) return `${h}h ago`;
+    return `${Math.floor(h / 24)}d ago`;
+  }
+
+  if (obs.length === 0) {
+    return (
+      <div style={{ fontFamily: "var(--fm)", fontSize: ".48rem", color: "var(--dm)", textAlign: "center", padding: "20px 0", fontStyle: "italic" }}>
+        Memory timeline is empty.<br />Oracle begins observing your behavior now.
+      </div>
+    );
+  }
+
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+      {obs.map((o, i) => {
+        const col = typeColors[o.type] || "var(--dm)";
+        const ico = typeIcons[o.type] || "◈";
+        return (
+          <div key={o.id || i} style={{
+            display: "flex", gap: 10, alignItems: "flex-start",
+            padding: "9px 11px", borderRadius: 10,
+            background: "rgba(255,255,255,.02)",
+            border: `1px solid ${col}18`,
+            animation: i === 0 ? "v147-thought-in .4s ease" : "none",
+          }}>
+            <div style={{ fontFamily: "var(--fh)", fontSize: ".6rem", color: col, flexShrink: 0, width: 18, textAlign: "center", marginTop: 1 }}>{ico}</div>
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 3 }}>
+                <div style={{ fontFamily: "var(--fm)", fontSize: ".3rem", letterSpacing: ".14em", color: `${col}88`, textTransform: "uppercase" }}>{o.type}</div>
+                <div style={{ fontFamily: "var(--fm)", fontSize: ".3rem", color: "rgba(255,255,255,.2)" }}>{relTime(o.ts)}</div>
+              </div>
+              <div style={{ fontFamily: "var(--fm)", fontSize: ".46rem", color: "rgba(200,210,240,.7)", lineHeight: 1.5 }}>{o.detail}</div>
+              <div style={{ display: "flex", gap: 8, marginTop: 4 }}>
+                {o.streak > 0 && <span style={{ fontFamily: "var(--fm)", fontSize: ".28rem", color: "rgba(0,229,255,.45)", letterSpacing: ".1em" }}>STREAK {o.streak}d</span>}
+                {o.disciplineScore !== undefined && <span style={{ fontFamily: "var(--fm)", fontSize: ".28rem", color: "rgba(180,100,255,.4)", letterSpacing: ".1em" }}>DISC {o.disciplineScore}</span>}
+              </div>
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+// ─── V14.8 DAILY REPORT PANEL ────────────────────────────────
+function V148DailyReportPanel({ state, mm }) {
+  const report = v148_generateDailyReport(state);
+  const evo = v148_getEvolutionLevel(mm.observations);
+
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+      <div style={{
+        padding: "14px 14px", borderRadius: 14,
+        background: "linear-gradient(160deg, rgba(0,6,18,.96), rgba(2,0,14,.98))",
+        border: "1px solid rgba(0,229,255,.2)",
+        position: "relative", overflow: "hidden",
+      }}>
+        <div style={{ position: "absolute", top: 0, left: 0, right: 0, height: 1, background: "linear-gradient(90deg, transparent, rgba(0,229,255,.55), transparent)" }} />
+
+        <div style={{ fontFamily: "var(--fm)", fontSize: ".3rem", letterSpacing: ".3em", color: "rgba(0,200,255,.45)", textTransform: "uppercase", marginBottom: 4 }}>
+          ◈ DAILY ORACLE REPORT
+        </div>
+        <div style={{ fontFamily: "var(--fh)", fontSize: ".62rem", fontWeight: 900, letterSpacing: ".18em", color: "var(--cy)", marginBottom: 12, textShadow: "0 0 18px rgba(0,229,255,.4)" }}>
+          {report.date} — {evo.id.toUpperCase()}
+        </div>
+
+        {/* What improved */}
+        <div style={{ marginBottom: 10 }}>
+          <div style={{ fontFamily: "var(--fm)", fontSize: ".3rem", letterSpacing: ".2em", color: "rgba(0,255,136,.45)", textTransform: "uppercase", marginBottom: 6, display: "flex", alignItems: "center", gap: 5 }}>
+            <span style={{ color: "rgba(0,255,136,.7)", fontSize: ".6rem" }}>↑</span> WHAT IMPROVED
+          </div>
+          {report.improved.length === 0 ? (
+            <div style={{ fontFamily: "var(--fm)", fontSize: ".46rem", color: "rgba(255,255,255,.25)", fontStyle: "italic" }}>No improvements logged today</div>
+          ) : report.improved.map((item, i) => (
+            <div key={i} style={{ fontFamily: "var(--fm)", fontSize: ".48rem", color: "rgba(100,255,160,.7)", lineHeight: 1.6, padding: "3px 0" }}>▸ {item}</div>
+          ))}
+        </div>
+
+        {/* What declined */}
+        <div style={{ marginBottom: 10 }}>
+          <div style={{ fontFamily: "var(--fm)", fontSize: ".3rem", letterSpacing: ".2em", color: "rgba(255,80,80,.45)", textTransform: "uppercase", marginBottom: 6, display: "flex", alignItems: "center", gap: 5 }}>
+            <span style={{ color: "rgba(255,80,80,.7)", fontSize: ".6rem" }}>↓</span> WHAT DECLINED
+          </div>
+          {report.declined.length === 0 ? (
+            <div style={{ fontFamily: "var(--fm)", fontSize: ".46rem", color: "rgba(255,255,255,.25)", fontStyle: "italic" }}>No decline detected today</div>
+          ) : report.declined.map((item, i) => (
+            <div key={i} style={{ fontFamily: "var(--fm)", fontSize: ".48rem", color: "rgba(255,140,140,.65)", lineHeight: 1.6, padding: "3px 0" }}>▸ {item}</div>
+          ))}
+        </div>
+
+        {/* What repeated */}
+        <div style={{ marginBottom: 10 }}>
+          <div style={{ fontFamily: "var(--fm)", fontSize: ".3rem", letterSpacing: ".2em", color: "rgba(180,100,255,.45)", textTransform: "uppercase", marginBottom: 6, display: "flex", alignItems: "center", gap: 5 }}>
+            <span style={{ color: "rgba(180,100,255,.7)", fontSize: ".6rem" }}>⟳</span> WHAT REPEATED
+          </div>
+          {report.repeated.length === 0 ? (
+            <div style={{ fontFamily: "var(--fm)", fontSize: ".46rem", color: "rgba(255,255,255,.25)", fontStyle: "italic" }}>No recurring patterns logged</div>
+          ) : report.repeated.map((item, i) => (
+            <div key={i} style={{ fontFamily: "var(--fm)", fontSize: ".48rem", color: "rgba(200,160,255,.65)", lineHeight: 1.6, padding: "3px 0" }}>▸ {item}</div>
+          ))}
+        </div>
+
+        {/* Fix tomorrow */}
+        <div style={{ padding: "12px 12px", borderRadius: 10, background: "rgba(255,215,0,.04)", border: "1px solid rgba(255,215,0,.2)" }}>
+          <div style={{ fontFamily: "var(--fm)", fontSize: ".3rem", letterSpacing: ".22em", color: "rgba(255,215,0,.5)", textTransform: "uppercase", marginBottom: 7 }}>
+            ◈ FIX TOMORROW
+          </div>
+          {report.fixes.map((fix, i) => (
+            <div key={i} style={{ fontFamily: "var(--fh)", fontSize: ".5rem", fontWeight: 700, color: "rgba(255,215,0,.8)", letterSpacing: ".08em", lineHeight: 1.7, textTransform: "uppercase" }}>
+              {i + 1}. {fix}
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── V14.8 ORACLE MEMORY MATRIX MAIN PANEL ───────────────────
+function V148OracleMemoryMatrixPanel({ state, upd }) {
+  const [activeTab, setActiveTab] = useState("observations");
+  const mm = state.oracleMemoryMatrix || INIT_V148.oracleMemoryMatrix;
+  const evo = v148_getEvolutionLevel(mm.observations);
+
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+
+      {/* HEADER */}
+      <div style={{
+        padding: "14px 14px 12px", borderRadius: 14,
+        background: `linear-gradient(160deg, rgba(0,0,4,.98), rgba(4,2,16,.99))`,
+        border: `1px solid ${evo.color}33`,
+        position: "relative", overflow: "hidden",
+        boxShadow: `0 0 30px ${evo.glow}`,
+      }}>
+        <div style={{ position: "absolute", top: 0, left: 0, right: 0, height: 1, background: `linear-gradient(90deg, transparent, ${evo.color}66, transparent)` }} />
+        <div style={{ position: "absolute", inset: 0, background: `radial-gradient(ellipse 60% 40% at 50% 0%, ${evo.glow}, transparent 70%)`, pointerEvents: "none" }} />
+
+        <div style={{ position: "relative", zIndex: 1 }}>
+          <div style={{ fontFamily: "var(--fm)", fontSize: ".3rem", letterSpacing: ".3em", color: `${evo.color}77`, textTransform: "uppercase", marginBottom: 6, display: "flex", alignItems: "center", gap: 7 }}>
+            <div style={{ width: 5, height: 5, borderRadius: "50%", background: evo.color, boxShadow: `0 0 8px ${evo.color}`, animation: "syspulse 2s ease infinite" }} />
+            ORACLE MEMORY MATRIX · V14.8
+          </div>
+          <div style={{ fontFamily: "var(--fh)", fontSize: ".84rem", fontWeight: 900, letterSpacing: ".18em", color: evo.color, textTransform: "uppercase", textShadow: `0 0 24px ${evo.glow}` }}>
+            {evo.icon} MEMORY MATRIX
+          </div>
+          <div style={{ display: "flex", gap: 12, marginTop: 10 }}>
+            <div>
+              <div style={{ fontFamily: "var(--fm)", fontSize: ".3rem", color: "rgba(255,255,255,.25)", letterSpacing: ".14em", textTransform: "uppercase" }}>Evolution</div>
+              <div style={{ fontFamily: "var(--fh)", fontSize: ".52rem", fontWeight: 700, color: evo.color }}>{evo.id}</div>
+            </div>
+            <div>
+              <div style={{ fontFamily: "var(--fm)", fontSize: ".3rem", color: "rgba(255,255,255,.25)", letterSpacing: ".14em", textTransform: "uppercase" }}>Observations</div>
+              <div style={{ fontFamily: "var(--fh)", fontSize: ".52rem", fontWeight: 700, color: "var(--cy)" }}>{(mm.observations || []).length}/100</div>
+            </div>
+            <div>
+              <div style={{ fontFamily: "var(--fm)", fontSize: ".3rem", color: "rgba(255,255,255,.25)", letterSpacing: ".14em", textTransform: "uppercase" }}>Memory Score</div>
+              <div style={{ fontFamily: "var(--fh)", fontSize: ".52rem", fontWeight: 700, color: "var(--pl)" }}>{mm.memoryScore || 0}/100</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* TABS */}
+      <div style={{ display: "flex", gap: 5, flexWrap: "wrap" }}>
+        {[
+          { id: "observations", label: "◈ Observations" },
+          { id: "timeline",     label: "◉ Timeline" },
+          { id: "report",       label: "◆ Report" },
+        ].map(t => (
+          <button key={t.id}
+            style={{
+              padding: "5px 11px", borderRadius: 8,
+              fontFamily: "var(--fh)", fontSize: ".36rem", fontWeight: 700,
+              letterSpacing: ".1em", cursor: "pointer", transition: "all .15s",
+              background: activeTab === t.id ? `${evo.color}18` : "rgba(255,255,255,.04)",
+              border: `1px solid ${activeTab === t.id ? evo.color + "55" : "rgba(255,255,255,.08)"}`,
+              color: activeTab === t.id ? evo.color : "rgba(255,255,255,.3)",
+              textTransform: "uppercase", WebkitTapHighlightColor: "transparent",
+              boxShadow: activeTab === t.id ? `0 0 10px ${evo.glow}` : "none",
+            }}
+            onClick={() => setActiveTab(t.id)}>
+            {t.label}
+          </button>
+        ))}
+      </div>
+
+      {/* PANELS */}
+      {activeTab === "observations" && (
+        <V148ObservationsPanel state={state} mm={mm} />
+      )}
+      {activeTab === "timeline" && (
+        <div className="c" style={{ padding: "13px 14px" }}>
+          <div style={{ fontFamily: "var(--fm)", fontSize: ".3rem", letterSpacing: ".28em", color: "rgba(0,200,255,.45)", textTransform: "uppercase", marginBottom: 12 }}>
+            ◉ MEMORY TIMELINE · LAST 100 OBSERVATIONS
+          </div>
+          <V148MemoryTimeline mm={mm} />
+        </div>
+      )}
+      {activeTab === "report" && (
+        <V148DailyReportPanel state={state} mm={mm} />
+      )}
+    </div>
+  );
+}
+
+// ─── V14.8 MEMORY MATRIX ENGINE (background) ─────────────────
+function V148MemoryMatrixEngine({ state, upd }) {
+  const lastAnalysis = state.oracleMemoryMatrix?.lastAnalysis || 0;
+
+  useEffect(() => {
+    const now = Date.now();
+    // Full analysis every 15 minutes
+    if (now - lastAnalysis < 15 * 60 * 1000) return;
+
+    const mm = state.oracleMemoryMatrix || { ...INIT_V148.oracleMemoryMatrix };
+    const report = v148_generateDailyReport(state);
+    const patterns = v148_detectPatterns(state);
+    const evo = v148_getEvolutionLevel(mm.observations);
+
+    // Merge today's report
+    const today = new Date().toISOString().slice(0, 10);
+    const reports = [...(mm.dailyReports || []).filter(r => r.date !== today), report].slice(-30);
+
+    // Recurring mistakes (from declined items)
+    const allDeclines = reports.flatMap(r => r.declined || []);
+    const declineCount = {};
+    allDeclines.forEach(d => { declineCount[d] = (declineCount[d] || 0) + 1; });
+    const recurringMistakes = Object.entries(declineCount).filter(([, v]) => v >= 2).map(([k]) => k);
+
+    // Recurring wins
+    const allImproved = reports.flatMap(r => r.improved || []);
+    const improveCount = {};
+    allImproved.forEach(d => { improveCount[d] = (improveCount[d] || 0) + 1; });
+    const recurringWins = Object.entries(improveCount).filter(([, v]) => v >= 2).map(([k]) => k);
+
+    const memScore = Math.min(100, Math.round(
+      (mm.observations || []).length * 0.4 +
+      patterns.length * 5 +
+      recurringWins.length * 4 +
+      recurringMistakes.length * 2
+    ));
+
+    upd({
+      oracleMemoryMatrix: {
+        ...mm,
+        dailyReports: reports,
+        recurringPatterns: patterns.map(p => p.label),
+        recurringMistakes,
+        recurringWins,
+        evolutionLevel: evo.id,
+        memoryScore: memScore,
+        lastAnalysis: now,
+      },
+    });
+  }, []); // eslint-disable-line
+
+  // Also run on significant state changes
+  const sigKey = JSON.stringify({
+    streak: state.discipline?.streak,
+    breachCount: state.discipline?.breachCount,
+    gymStreak: state.gym?.streak,
+    missionsDone: (state.missionCommand?.missions || []).filter(m => m.completed).length,
+    focusSessions: state.executionEngine?.focusSessionsCompleted,
+  });
+
+  useEffect(() => {
+    const now = Date.now();
+    if (now - lastAnalysis < 5 * 60 * 1000) return;
+    const mm = state.oracleMemoryMatrix || { ...INIT_V148.oracleMemoryMatrix };
+    const patterns = v148_detectPatterns(state);
+    const evo = v148_getEvolutionLevel(mm.observations);
+    const memScore = Math.min(100, Math.round(
+      (mm.observations || []).length * 0.4 + patterns.length * 5
+    ));
+    upd({
+      oracleMemoryMatrix: {
+        ...mm,
+        recurringPatterns: patterns.map(p => p.label),
+        evolutionLevel: evo.id,
+        memoryScore: memScore,
+        lastAnalysis: now,
+      },
+    });
+  }, [sigKey]); // eslint-disable-line
+
+  return null;
+}
+
+// ─── END V14.8 ORACLE MEMORY MATRIX ARC ──────────────────────
+
+// ══════════════════════════════════════════════════════════════
+//   ASCENSION OS V14.9 — VOICE ORACLE ARC
+//   Transform Oracle from text intelligence → living voice intelligence.
+//   The Oracle now thinks, analyzes, remembers, and SPEAKS.
+// ══════════════════════════════════════════════════════════════
+
+// ─── V14.9 INIT STATE ─────────────────────────────────────────
+const INIT_V149 = {
+  voiceOracleV149: {
+    enabled: false,
+    profile: "JARVIS",
+    autoMorningBriefing: true,
+    autoThreatWarnings: true,
+    autoDirectiveReadout: true,
+    speechRate: 1.0,
+    speechPitch: 1.0,
+    speechVolume: 1.0,
+    lastSpoken: null,
+    speechHistory: [],        // last 50 spoken entries
+    voiceInteractionCount: 0,
+    briefingsHeard: 0,
+    commandsIssued: 0,
+    lastThreatAlertAt: 0,     // 30-min cooldown for threat alerts
+    dailyReports: [],         // last 30 daily intelligence reports
+    lastDailyReportDate: null,
+  },
+};
+
+// ════════════════════════════════════════════════════════════
+// ASCENSION OS V15.0 — SOVEREIGN AI CORE ARC
+// ════════════════════════════════════════════════════════════
+
+// ─── V15.0 INIT ───────────────────────────────────────────────
+// ═══════════════════════════════════════════════════════════
+//  ASCENSION OS V15.1 — LIFE OPERATING SYSTEM ARC
+// ═══════════════════════════════════════════════════════════
+const INIT_V151 = {
+  lifeOS: {
+    overallLifeScore: 0,
+    domains: {
+      money:        50,
+      body:         50,
+      mind:         50,
+      learning:     50,
+      relationships:50,
+      projects:     50,
+      discipline:   50,
+      recovery:     50,
+    },
+    strongestDomain: "",
+    weakestDomain: "",
+    threatLevel: "LOW",
+    opportunityLevel: "LOW",
+    lastEvaluation: null,
+    history: [],   // daily snapshots, max 30
+  },
+};
+
+function v151_migrateState(saved) {
+  if (!saved.lifeOS || typeof saved.lifeOS !== "object") {
+    saved.lifeOS = { ...INIT_V151.lifeOS, domains: { ...INIT_V151.lifeOS.domains } };
+  } else {
+    const def = INIT_V151.lifeOS;
+    Object.keys(def).forEach(k => {
+      if (saved.lifeOS[k] === undefined) saved.lifeOS[k] = def[k];
+    });
+    if (!saved.lifeOS.domains || typeof saved.lifeOS.domains !== "object") {
+      saved.lifeOS.domains = { ...INIT_V151.lifeOS.domains };
+    } else {
+      Object.keys(INIT_V151.lifeOS.domains).forEach(k => {
+        if (saved.lifeOS.domains[k] === undefined) saved.lifeOS.domains[k] = INIT_V151.lifeOS.domains[k];
+      });
+    }
+  }
+  if (!Array.isArray(saved.lifeOS.history)) saved.lifeOS.history = [];
+  if (saved.lifeOS.history.length > 30) saved.lifeOS.history = saved.lifeOS.history.slice(-30);
+  return saved;
+}
+
+// ─── V15.1 LIFE SCORE ENGINE ──────────────────────────────────
+function v151_calcDomainScores(state) {
+  const disc = state.discipline || {};
+  const gym  = state.gym  || {};
+  const mind = state.mind || {};
+  const missions = state.missionCommand?.missions || [];
+  const completedMissions = missions.filter(m => m.completed).length;
+  const missionTotal = Math.max(missions.length, 1);
+  const streak   = disc.streak || 0;
+  const breaches = disc.breachCount || 0;
+  const monkSessions = state.monkMode?.sessionsCompleted || 0;
+  const gymDays  = (gym.weekDone || []).filter(Boolean).length;
+  const gymStreak = gym.streak || 0;
+  const wallet   = state.wallet || {};
+  const vaultBal = state.vaultBalance || 0;
+  const money141 = state.moneyCommandCenter || {};
+  const neural   = state.neural || {};
+  const presenceScore = state.presenceEngineV124?.presenceScore || 0;
+  const masteryDomains = state.masteryEngine?.domains || {};
+  const execEngine = state.executionEngine || {};
+  const focusSessions = execEngine.focusSessionsCompleted || 0;
+
+  // MONEY: vault balance, no crimson lock, money command center
+  const moneyBase = Math.min(100, Math.round(
+    Math.min(vaultBal / 10, 40) +
+    (disc.crimsonLock ? 0 : 20) +
+    Math.min((money141.totalIncome || 0) / 100, 20) +
+    (breaches === 0 ? 20 : Math.max(0, 20 - breaches * 5))
+  ));
+
+  // BODY: gym days, gym streak, bodyweight logged
+  const bodyBase = Math.min(100, Math.round(
+    gymDays * 10 + Math.min(gymStreak * 5, 30) +
+    (gym.weight ? 20 : 0) +
+    Math.min(presenceScore * 0.2, 20)
+  ));
+
+  // MIND: monk sessions, neural, discipline score
+  const mindBase = Math.min(100, Math.round(
+    Math.min(monkSessions * 15, 40) +
+    Math.min(focusSessions * 8, 30) +
+    (state.sovereignFoundation?.identityScore || 0) / 10 * 0.3 * 30
+  ));
+
+  // LEARNING: mastery levels, focus sessions, oracle interactions
+  const mastTotal = Object.values(masteryDomains).reduce((s, d) => s + (d?.level || 0), 0);
+  const mastMax   = Math.max(1, Object.keys(masteryDomains).length) * 8; // 8 max levels
+  const learningBase = Math.min(100, Math.round(
+    (mastTotal / mastMax) * 60 +
+    Math.min(focusSessions * 5, 25) +
+    Math.min((state.oracleMessageCount || 0) / 20, 15)
+  ));
+
+  // RELATIONSHIPS: presence score, identity level
+  const relBase = Math.min(100, Math.round(
+    presenceScore * 0.7 +
+    (state.monarchProtocol?.ascensionScore || 0) * 0.3
+  ));
+
+  // PROJECTS: missions completed, execution score, war room
+  const missionPct = completedMissions / missionTotal;
+  const execScore  = execEngine.executionScore || 0;
+  const projectsBase = Math.min(100, Math.round(
+    missionPct * 50 + execScore * 0.3 +
+    Math.min((state.warRoom?.campaigns?.filter(c => c.status === "COMPLETED").length || 0) * 10, 20)
+  ));
+
+  // DISCIPLINE: streak, missions, breaches
+  const disciplineBase = Math.min(100, Math.max(0, Math.round(
+    Math.min(streak * 5, 40) +
+    missionPct * 35 +
+    Math.max(0, 25 - breaches * 8)
+  )));
+
+  // RECOVERY: monk mode, detox, rest
+  const recoveryBase = Math.min(100, Math.round(
+    Math.min(monkSessions * 12, 45) +
+    (state.silenceMode ? 15 : 0) +
+    (neural.detoxActive ? 20 : 0) +
+    Math.min(presenceScore * 0.2, 20)
+  ));
+
+  return {
+    money:        moneyBase,
+    body:         bodyBase,
+    mind:         mindBase,
+    learning:     learningBase,
+    relationships:relBase,
+    projects:     projectsBase,
+    discipline:   disciplineBase,
+    recovery:     recoveryBase,
+  };
+}
+
+function v151_calcLifeScore(domains, economyScore) {
+  // V15.2: Economy Score is now a major factor in Life Score
+  const weights = {
+    money: 0.12, body: 0.12, mind: 0.12, learning: 0.08,
+    relationships: 0.08, projects: 0.12, discipline: 0.12, recovery: 0.04,
+  };
+  const domainScore = Object.entries(domains).reduce((s, [k, v]) => s + (weights[k] || 0) * v, 0);
+  // Economy contributes 20% to Life Score
+  const econContrib = (economyScore || 50) * 0.20;
+  return Math.round(Math.min(100, Math.max(0, domainScore + econContrib)));
+}
+
+function v151_getLifeState(score) {
+  if (score >= 90) return { label: "DOMINATING",  color: "#ffd700", icon: "👑" };
+  if (score >= 75) return { label: "ASCENDING",   color: "#00ff88", icon: "⬆"  };
+  if (score >= 55) return { label: "STABLE",      color: "#00e5ff", icon: "◎"  };
+  if (score >= 35) return { label: "DRIFTING",    color: "#ff9900", icon: "◌"  };
+  return            { label: "CRITICAL",    color: "#ff0044", icon: "⚠"  };
+}
+
+function v151_getStabilityLevel(score) {
+  if (score >= 88) return { label: "OPTIMAL",    color: "#ffd700" };
+  if (score >= 70) return { label: "STABLE",     color: "#00ff88" };
+  if (score >= 50) return { label: "CONTROLLED", color: "#00e5ff" };
+  if (score >= 30) return { label: "UNSTABLE",   color: "#ff9900" };
+  return            { label: "CHAOS",      color: "#ff0044" };
+}
+
+function v151_getThreatLevel(domains) {
+  const vals = Object.values(domains);
+  const minVal = Math.min(...vals);
+  if (minVal < 20) return "CRITICAL";
+  if (minVal < 35) return "HIGH";
+  if (minVal < 50) return "MEDIUM";
+  return "LOW";
+}
+
+function v151_getOpportunityLevel(domains) {
+  const vals = Object.values(domains);
+  const maxVal = Math.max(...vals);
+  if (maxVal >= 85) return "HIGH";
+  if (maxVal >= 65) return "MEDIUM";
+  return "LOW";
+}
+
+function v151_evalLifeOS(state) {
+  const domains   = v151_calcDomainScores(state);
+  // V15.2: incorporate economy score into Life Score
+  const econScore = (state.warEconomy?.economyScore) || 50;
+  const score     = v151_calcLifeScore(domains, econScore);
+  const entries   = Object.entries(domains);
+  const strongest = entries.reduce((a, b) => a[1] >= b[1] ? a : b)[0];
+  const weakest   = entries.reduce((a, b) => a[1] <= b[1] ? a : b)[0];
+  const threat    = v151_getThreatLevel(domains);
+  const opp       = v151_getOpportunityLevel(domains);
+  return { domains, score, strongest, weakest, threatLevel: threat, opportunityLevel: opp };
+}
+
+const V151_DOMAIN_META = {
+  money:         { label: "Money",         icon: "💰", color: "#ffd700" },
+  body:          { label: "Body",          icon: "💪", color: "#00ff88" },
+  mind:          { label: "Mind",          icon: "🧠", color: "#7700ee" },
+  learning:      { label: "Learning",      icon: "📚", color: "#00e5ff" },
+  relationships: { label: "Relations",     icon: "🤝", color: "#ff9900" },
+  projects:      { label: "Projects",      icon: "🎯", color: "#bb55ff" },
+  discipline:    { label: "Discipline",    icon: "⚔",  color: "#ff2244" },
+  recovery:      { label: "Recovery",      icon: "◆",  color: "#44ffcc" },
+};
+
+// ─── V15.1 CSS ────────────────────────────────────────────────
+const CSS_V151 = `
+/* ═══════════ LIFE OS V15.1 CSS ═══════════ */
+
+/* ASCENDED badge */
+@keyframes v151-ascended-glow {
+  0%,100%{ box-shadow:0 0 30px rgba(255,215,0,.5),0 0 60px rgba(255,215,0,.2); }
+  50%    { box-shadow:0 0 55px rgba(255,215,0,.8),0 0 110px rgba(255,215,0,.35); }
+}
+.v151-ascended-badge {
+  display:flex; align-items:center; gap:9px;
+  padding:12px 18px; border-radius:16px;
+  background:linear-gradient(135deg,rgba(255,215,0,.14),rgba(255,140,0,.06));
+  border:1px solid rgba(255,215,0,.6);
+  animation:v151-ascended-glow 2.8s ease infinite;
+  position:relative; overflow:hidden;
+}
+.v151-ascended-badge::before {
+  content:''; position:absolute; inset:0;
+  background:linear-gradient(135deg,rgba(255,215,0,.08),transparent 60%);
+  pointer-events:none;
+}
+.v151-ascended-crown { font-size:1.8rem; filter:drop-shadow(0 0 14px rgba(255,215,0,.9)); }
+.v151-ascended-label {
+  font-family:var(--fh); font-size:.78rem; font-weight:900;
+  letter-spacing:.22em; color:var(--go);
+  text-shadow:0 0 20px rgba(255,215,0,.5);
+  text-transform:uppercase;
+}
+.v151-ascended-sub {
+  font-family:var(--fm); font-size:.38rem; color:rgba(255,200,80,.55);
+  letter-spacing:.14em; text-transform:uppercase; margin-top:1px;
+}
+
+/* LIFE SCORE HERO */
+@keyframes v151-score-breathe {
+  0%,100%{ text-shadow:0 0 30px rgba(255,215,0,.5),0 0 60px rgba(255,215,0,.2); }
+  50%    { text-shadow:0 0 50px rgba(255,215,0,.7),0 0 100px rgba(255,215,0,.3); }
+}
+.v151-life-score-hero {
+  display:flex; flex-direction:column; align-items:center;
+  gap:6px; padding:22px 0 18px;
+}
+.v151-score-num {
+  font-family:var(--fh); font-size:3.6rem; font-weight:900;
+  letter-spacing:.04em; line-height:1; color:var(--go);
+  animation:v151-score-breathe 4s ease infinite;
+}
+.v151-score-label {
+  font-family:var(--fm); font-size:.38rem; letter-spacing:.32em;
+  color:rgba(255,200,80,.5); text-transform:uppercase;
+}
+.v151-state-badge {
+  display:flex; align-items:center; gap:6px;
+  padding:5px 14px; border-radius:20px;
+  background:rgba(0,0,0,.5);
+}
+.v151-state-icon { font-size:.9rem; }
+.v151-state-text {
+  font-family:var(--fh); font-size:.52rem; font-weight:900;
+  letter-spacing:.18em; text-transform:uppercase;
+}
+
+/* RADAR CHART */
+.v151-radar-wrap { position:relative; width:100%; display:flex; justify-content:center; }
+.v151-radar-svg { overflow:visible; }
+
+/* DOMAIN GRID */
+.v151-domain-grid {
+  display:grid; grid-template-columns:1fr 1fr; gap:7px;
+}
+.v151-domain-cell {
+  padding:10px 11px; border-radius:12px;
+  background:rgba(0,0,0,.5);
+  border:1px solid rgba(255,255,255,.06);
+  position:relative; overflow:hidden;
+  transition:border-color .2s, box-shadow .2s;
+}
+.v151-domain-cell::before {
+  content:''; position:absolute; top:0; left:0; right:0; height:1px;
+  background:linear-gradient(90deg,transparent,var(--v151-dc-col,rgba(255,215,0,.3)),transparent);
+}
+.v151-domain-cell.strongest {
+  border-color:rgba(0,255,136,.35)!important;
+  box-shadow:0 0 14px rgba(0,255,136,.1)!important;
+}
+.v151-domain-cell.weakest {
+  border-color:rgba(255,0,44,.35)!important;
+  box-shadow:0 0 14px rgba(255,0,44,.1)!important;
+}
+.v151-dc-icon { font-size:.9rem; flex-shrink:0; }
+.v151-dc-label {
+  font-family:var(--fm); font-size:.36rem; color:rgba(255,255,255,.35);
+  letter-spacing:.1em; text-transform:uppercase;
+}
+.v151-dc-val {
+  font-family:var(--fh); font-size:.82rem; font-weight:900;
+  line-height:1; letter-spacing:.03em;
+}
+.v151-dc-bar-outer {
+  height:3px; background:rgba(255,255,255,.06); border-radius:2px; overflow:hidden; margin-top:4px;
+}
+.v151-dc-bar-fill {
+  height:100%; border-radius:2px; transition:width 1s cubic-bezier(.16,1,.3,1);
+}
+
+/* DIAGNOSTIC PANEL */
+.v151-diag-grid {
+  display:grid; grid-template-columns:1fr 1fr; gap:7px; margin-bottom:10px;
+}
+.v151-diag-cell {
+  padding:11px 12px; border-radius:12px;
+  background:rgba(0,0,0,.5);
+  border:1px solid rgba(255,255,255,.06);
+  display:flex; flex-direction:column; gap:4px;
+}
+.v151-diag-tag {
+  font-family:var(--fm); font-size:.28rem; letter-spacing:.2em;
+  text-transform:uppercase; opacity:.5;
+}
+.v151-diag-icon { font-size:1.1rem; }
+.v151-diag-name {
+  font-family:var(--fh); font-size:.52rem; font-weight:700;
+  letter-spacing:.08em; text-transform:uppercase; line-height:1.2;
+}
+
+/* DAILY LIFE REPORT */
+.v151-report-grid {
+  display:grid; grid-template-columns:1fr 1fr; gap:7px; margin-bottom:10px;
+}
+.v151-report-cell {
+  padding:10px 11px; border-radius:11px;
+  background:rgba(0,0,0,.45);
+  border:1px solid rgba(255,255,255,.05);
+  display:flex; flex-direction:column; gap:3px;
+}
+.v151-report-cell-lbl {
+  font-family:var(--fm); font-size:.27rem; letter-spacing:.18em;
+  color:rgba(255,255,255,.3); text-transform:uppercase;
+}
+.v151-report-cell-val {
+  font-family:var(--fh); font-size:.72rem; font-weight:900;
+  letter-spacing:.06em; line-height:1;
+}
+
+/* TIMELINE */
+.v151-timeline-row {
+  display:flex; align-items:center; gap:8px;
+  padding:7px 0; border-bottom:1px solid rgba(255,255,255,.035);
+}
+.v151-timeline-row:last-child { border-bottom:none; }
+.v151-timeline-date {
+  font-family:var(--fm); font-size:.36rem; color:var(--dm);
+  letter-spacing:.04em; min-width:46px; flex-shrink:0;
+}
+.v151-timeline-score {
+  font-family:var(--fh); font-size:.62rem; font-weight:900;
+  min-width:28px; text-align:right; flex-shrink:0;
+}
+.v151-timeline-bar-outer {
+  flex:1; height:4px; background:rgba(255,255,255,.06); border-radius:2px; overflow:hidden;
+}
+.v151-timeline-bar-fill {
+  height:100%; border-radius:2px;
+  background:linear-gradient(90deg,rgba(255,215,0,.6),rgba(0,229,255,.4));
+  transition:width .4s;
+}
+.v151-timeline-state {
+  font-family:var(--fh); font-size:.32rem; font-weight:700;
+  letter-spacing:.1em; text-transform:uppercase; min-width:60px;
+  text-align:right; flex-shrink:0;
+}
+
+/* STABILITY METER */
+.v151-stability-meter {
+  padding:13px 14px; border-radius:13px;
+  background:rgba(0,0,0,.5);
+  border:1px solid rgba(255,255,255,.06);
+  position:relative; overflow:hidden;
+}
+.v151-sm-bar-wrap {
+  height:8px; background:rgba(255,255,255,.06); border-radius:6px;
+  overflow:hidden; margin:10px 0 6px; position:relative;
+}
+.v151-sm-bar-fill {
+  height:100%; border-radius:6px;
+  background:linear-gradient(90deg,#ff0044 0%,#ff9900 28%,#00e5ff 55%,#00ff88 78%,#ffd700 100%);
+  transition:width 1.2s cubic-bezier(.16,1,.3,1);
+  box-shadow:0 0 10px rgba(0,229,255,.3);
+}
+.v151-sm-indicator {
+  position:absolute; top:-2px;
+  width:12px; height:12px; border-radius:50%;
+  background:#fff; border:2px solid var(--v151-sm-col,#ffd700);
+  box-shadow:0 0 10px var(--v151-sm-col,rgba(255,215,0,.8));
+  transform:translateX(-50%); transition:left 1.2s cubic-bezier(.16,1,.3,1);
+  pointer-events:none;
+}
+.v151-sm-labels {
+  display:flex; justify-content:space-between;
+  font-family:var(--fm); font-size:.3rem; color:rgba(255,255,255,.28);
+  letter-spacing:.06em; text-transform:uppercase;
+}
+
+/* ORACLE LIFE ANALYST */
+.v151-oracle-analyst {
+  padding:14px 14px; border-radius:13px;
+  background:linear-gradient(160deg,rgba(0,6,20,.98),rgba(0,0,12,.99));
+  border:1px solid rgba(0,229,255,.16);
+  position:relative; overflow:hidden;
+}
+.v151-oracle-analyst::before {
+  content:''; position:absolute; top:0; left:0; right:0; height:1px;
+  background:linear-gradient(90deg,transparent,rgba(0,229,255,.45),transparent);
+}
+.v151-analyst-domain-tabs {
+  display:flex; gap:5px; flex-wrap:wrap; margin-bottom:10px;
+}
+.v151-analyst-tab {
+  padding:5px 10px; border-radius:8px;
+  font-family:var(--fh); font-size:.37rem; font-weight:700;
+  letter-spacing:.08em; cursor:pointer; transition:all .15s;
+  background:rgba(255,255,255,.03); border:1px solid rgba(255,255,255,.07);
+  color:var(--dm); -webkit-tap-highlight-color:transparent; text-transform:uppercase;
+}
+.v151-analyst-tab.active {
+  background:rgba(0,229,255,.1); border-color:rgba(0,229,255,.45);
+  color:var(--cy); box-shadow:0 0 10px rgba(0,229,255,.2);
+}
+.v151-analyst-result {
+  font-family:var(--fm); font-size:.5rem; color:rgba(180,210,255,.8);
+  line-height:1.75; font-style:italic;
+  border-left:2px solid rgba(0,229,255,.25); padding-left:11px;
+  animation:pg-in-v73 .3s ease;
+}
+
+/* CARD TAG utility */
+.v151-card-tag {
+  font-family:var(--fm); font-size:.34rem; letter-spacing:.26em;
+  text-transform:uppercase; margin-bottom:8px;
+  display:flex; align-items:center; gap:6px;
+}
+.v151-card-dot {
+  width:5px; height:5px; border-radius:50%;
+  animation:syspulse 2s ease infinite;
+}
+.v151-card-title {
+  font-family:var(--fh); font-size:.7rem; font-weight:900;
+  letter-spacing:.18em; text-transform:uppercase; color:var(--tx);
+  margin-bottom:12px;
+}
+
+/* Animate life score number count-up */
+@keyframes v151-count-rise {
+  from { opacity:0; transform:scale(.85); }
+  to   { opacity:1; transform:scale(1); }
+}
+.v151-score-num { animation:v151-count-rise .5s ease; }
+`;
+
+function injectCSS_V151() {
+  if (document.getElementById("asc-v151-css")) return;
+  const s = document.createElement("style");
+  s.id = "asc-v151-css";
+  s.textContent = CSS_V151;
+  document.head.appendChild(s);
+}
+injectCSS_V151();
+
+const INIT_V150 = {
+  sovereignAI: {
+    realityScore: 0,
+    identityAlignment: 0,
+    currentPriority: null,
+    primaryThreat: null,
+    primaryOpportunity: null,
+    dailyStrategy: "",
+    projectedOutcome30: "",
+    projectedOutcome90: "",
+    projectedOutcome365: "",
+    recommendations: [],
+    lastStrategicAnalysis: null,
+    sovereignRank: "Civilian",
+    primaryOrder: "",
+    secondaryOrder: "",
+    optionalOrder: "",
+    autoMissions: [],
+    lastAutoMissionDate: null,
+  },
+};
+
+// ─── V15.0 MIGRATION ──────────────────────────────────────────
+function v150_migrateState(saved) {
+  if (!saved.sovereignAI || typeof saved.sovereignAI !== "object") {
+    saved.sovereignAI = { ...INIT_V150.sovereignAI };
+  } else {
+    const def = INIT_V150.sovereignAI;
+    Object.keys(def).forEach(k => {
+      if (saved.sovereignAI[k] === undefined) saved.sovereignAI[k] = def[k];
+    });
+  }
+  if (!Array.isArray(saved.sovereignAI.recommendations)) saved.sovereignAI.recommendations = [];
+  if (!Array.isArray(saved.sovereignAI.autoMissions)) saved.sovereignAI.autoMissions = [];
+  return saved;
+}
+
+// ─── V15.0 REALITY SCORE ENGINE ───────────────────────────────
+function v150_calcRealityScore(state) {
+  const missions = state.missionCommand?.missions || [];
+  const today = new Date().toISOString().slice(0, 10);
+  const todayMissions = missions.filter(m => m.date === today || !m.date);
+  const total = todayMissions.length || missions.length;
+  const completed = (todayMissions.length > 0 ? todayMissions : missions).filter(m => m.completed).length;
+  if (total === 0) return 50;
+  const base = Math.round((completed / total) * 100);
+  // Boost for focus sessions
+  const focusSessions = state.executionEngine?.focusSessionsCompleted || 0;
+  const boost = Math.min(20, focusSessions * 5);
+  return Math.min(100, base + boost);
+}
+
+// ─── V15.0 IDENTITY ALIGNMENT ENGINE ─────────────────────────
+function v150_calcIdentityAlignment(state) {
+  const identityScore = state.sovereignFoundation?.identityScore || 0;
+  const disciplineScore = state.discipline?.score || 100;
+  const streak = state.discipline?.streak || 0;
+  const breachCount = state.discipline?.breachCount || 0;
+
+  let alignment = Math.round(
+    (identityScore / 10) * 0.4 +
+    disciplineScore * 0.35 +
+    Math.min(100, streak * 3) * 0.15 +
+    Math.max(0, 100 - breachCount * 20) * 0.10
+  );
+  return Math.min(100, Math.max(0, alignment));
+}
+
+function v150_getIdentityAlignmentRank(pct) {
+  if (pct >= 90) return { rank: "Sovereign",  color: "var(--go)" };
+  if (pct >= 72) return { rank: "Focused",    color: "var(--cy)" };
+  if (pct >= 52) return { rank: "Aligned",    color: "var(--gr)" };
+  if (pct >= 30) return { rank: "Drifting",   color: "orange"    };
+  return               { rank: "Lost",        color: "var(--r)"  };
+}
+
+// ─── V15.0 LIFE PRIORITY ENGINE ───────────────────────────────
+function v150_calcLifePriority(state) {
+  const { scores } = v147_calcLifeBalance(state);
+  // Find lowest domain = most urgent priority
+  const sorted = Object.entries(scores).sort((a, b) => a[1] - b[1]);
+  const lowest = sorted[0];
+  const priorities = {
+    Mind:       "Restore Mental Clarity",
+    Body:       "Train Body",
+    Money:      "Protect Capital",
+    Learning:   "Study",
+    Projects:   "Build Project",
+    Recovery:   "Recover",
+    Discipline: "Lock In Discipline",
+    Identity:   "Advance Identity",
+  };
+  return priorities[lowest[0]] || "Execute Protocol";
+}
+
+// ─── V15.0 PRIMARY THREAT ENGINE ─────────────────────────────
+function v150_calcPrimaryThreat(state) {
+  const t = v147_detectPrimaryThreat(state);
+  return t.threat;
+}
+
+// ─── V15.0 PRIMARY OPPORTUNITY ENGINE ────────────────────────
+function v150_calcPrimaryOpportunity(state) {
+  const opp = v147_detectOpportunity(state);
+  const map = {
+    Learning:   "Learning acceleration",
+    Body:       "Fitness momentum",
+    Projects:   "Project breakthrough",
+    Money:      "Capital compounding",
+    Mind:       "Mental reset opportunity",
+    Recovery:   "Recovery optimization",
+    Discipline: "Discipline chain building",
+    Identity:   "Identity breakthrough",
+  };
+  return map[opp.domain] || "Growth window open";
+}
+
+// ─── V15.0 DAILY STRATEGY ENGINE ─────────────────────────────
+function v150_buildDailyStrategy(state) {
+  const priority = v150_calcLifePriority(state);
+  const threat = v147_detectPrimaryThreat(state);
+  const hour = new Date().getHours();
+  const lines = [];
+
+  lines.push(priority + ".");
+
+  if (threat.severity === "CRITICAL" || threat.severity === "HIGH") {
+    lines.push("Address primary threat: " + threat.threat.toLowerCase() + ".");
+  }
+
+  if (hour < 12) {
+    lines.push("Complete one focus session before noon.");
+    lines.push("Train body before evening.");
+  } else if (hour < 17) {
+    lines.push("Avoid distraction. Finish active missions.");
+    lines.push("Log recovery tonight.");
+  } else {
+    lines.push("Protect recovery window. No new inputs after 9 PM.");
+    lines.push("Review tomorrow's orders before sleep.");
+  }
+
+  const breach = state.discipline?.breachCount || 0;
+  if (breach > 0) lines.push("Zero new breaches today.");
+
+  return lines.join(" ");
+}
+
+// ─── V15.0 FUTURE PROJECTION ENGINE ──────────────────────────
+function v150_buildProjections(state) {
+  const { scores } = v147_calcLifeBalance(state);
+  const streak = state.discipline?.streak || 0;
+  const realityScore = v150_calcRealityScore(state);
+
+  const avg = Math.round(Object.values(scores).reduce((a, b) => a + b, 0) / Object.keys(scores).length);
+  const trajectory = realityScore >= 70 ? "ascending" : realityScore >= 40 ? "stable" : "declining";
+
+  const p30 = trajectory === "ascending"
+    ? `Body score will rise significantly. Discipline streak reaching ${streak + 25}+ days is probable.`
+    : trajectory === "stable"
+    ? `System holding. Minor gains across domains if current cadence continues.`
+    : `Without intervention, multiple domains will collapse. Break the pattern this week.`;
+
+  const p90 = trajectory === "ascending"
+    ? `Identity transformation accelerating. Capital discipline compounding. Mastery domains leveling.`
+    : trajectory === "stable"
+    ? `Progress possible but requires intentional escalation. Identify one breakthrough target.`
+    : `90 days of current trajectory produces identity regression. Redirect now.`;
+
+  const p365 = trajectory === "ascending"
+    ? `One year of this execution builds an unrecognizable version of yourself. The compound is real.`
+    : trajectory === "stable"
+    ? `A year of coasting is survivable but forgettable. Choose to ascend instead.`
+    : `365 days without change locks in a mediocre identity. The window is now.`;
+
+  return { p30, p90, p365 };
+}
+
+// ─── V15.0 STRATEGIC ORDERS ENGINE ───────────────────────────
+function v150_buildOrders(state) {
+  const priority = v150_calcLifePriority(state);
+  const threat = v147_detectPrimaryThreat(state);
+  const opp = v147_detectOpportunity(state);
+  const missions = (state.missionCommand?.missions || []).filter(m => !m.completed);
+  const firstMission = missions[0];
+
+  const primary = firstMission
+    ? `Complete mission: "${firstMission.title}"`
+    : threat.severity === "CRITICAL" || threat.severity === "HIGH"
+    ? `Neutralize threat: ${threat.threat}`
+    : priority;
+
+  const secondary = opp.action || "Complete all daily missions";
+
+  const optional = (() => {
+    const hour = new Date().getHours();
+    if (hour < 14) return "Log one learning session";
+    if (hour < 20) return "Review identity constitution";
+    return "Prepare tomorrow's strategy";
+  })();
+
+  return { primary, secondary, optional };
+}
+
+// ─── V15.0 SOVEREIGN RANK ENGINE ─────────────────────────────
+function v150_calcSovereignRank(state) {
+  const realityScore = v150_calcRealityScore(state);
+  const alignment = v150_calcIdentityAlignment(state);
+  const streak = state.discipline?.streak || 0;
+  const xp = state.xp || 0;
+
+  const composite = Math.round(realityScore * 0.35 + alignment * 0.35 + Math.min(100, streak * 2) * 0.15 + Math.min(100, xp / 20) * 0.15);
+
+  if (composite >= 95) return "Ascended";
+  if (composite >= 80) return "Sovereign";
+  if (composite >= 65) return "Predator";
+  if (composite >= 50) return "Commander";
+  if (composite >= 35) return "Strategist";
+  if (composite >= 20) return "Operator";
+  return "Civilian";
+}
+
+function v150_getSovereignRankMeta(rank) {
+  const map = {
+    Civilian:   { color: "var(--dm)",  glow: "rgba(120,120,160,.3)",  icon: "○" },
+    Operator:   { color: "var(--cy)",  glow: "rgba(0,229,255,.3)",    icon: "◈" },
+    Strategist: { color: "var(--pl)",  glow: "rgba(119,0,238,.3)",    icon: "◉" },
+    Commander:  { color: "var(--go)",  glow: "rgba(255,215,0,.3)",    icon: "⬡" },
+    Predator:   { color: "var(--cy)",  glow: "rgba(0,229,255,.4)",    icon: "◎" },
+    Sovereign:  { color: "var(--go)",  glow: "rgba(255,215,0,.4)",    icon: "♛" },
+    Ascended:   { color: "#ffffff",    glow: "rgba(255,255,255,.35)", icon: "★" },
+  };
+  return map[rank] || map["Civilian"];
+}
+
+// ─── V15.0 AUTO MISSION GENERATOR ────────────────────────────
+function v150_generateAutoMissions(state) {
+  const today = new Date().toISOString().slice(0, 10);
+  const existing = state.missionCommand?.missions || [];
+  const hasGym = existing.some(m => /gym|train|workout/i.test(m.title));
+  const hasFocus = existing.some(m => /focus|session/i.test(m.title));
+  const hasRead = existing.some(m => /read|study|learn/i.test(m.title));
+  const hasRecovery = existing.some(m => /recover|sleep|rest/i.test(m.title));
+
+  const { scores } = v147_calcLifeBalance(state);
+  const missions = [];
+
+  if (!hasGym && scores.Body < 60) {
+    missions.push({ id: `auto_gym_${today}`, title: "Train Body", xpReward: 25, auto: true, completed: false, date: today });
+  }
+  if (!hasFocus && scores.Learning < 60) {
+    missions.push({ id: `auto_focus_${today}`, title: "Complete Focus Session", xpReward: 20, auto: true, completed: false, date: today });
+  }
+  if (!hasRead) {
+    missions.push({ id: `auto_read_${today}`, title: "Read 20 Minutes", xpReward: 15, auto: true, completed: false, date: today });
+  }
+  if (!hasRecovery && scores.Recovery < 55) {
+    missions.push({ id: `auto_recovery_${today}`, title: "Log Recovery", xpReward: 10, auto: true, completed: false, date: today });
+  }
+
+  return missions;
+}
+
+// ─── V15.0 FULL STRATEGIC ANALYSIS ───────────────────────────
+function v150_runStrategicAnalysis(state) {
+  const realityScore = v150_calcRealityScore(state);
+  const identityAlignment = v150_calcIdentityAlignment(state);
+  const currentPriority = v150_calcLifePriority(state);
+  const primaryThreat = v150_calcPrimaryThreat(state);
+  const primaryOpportunity = v150_calcPrimaryOpportunity(state);
+  const dailyStrategy = v150_buildDailyStrategy(state);
+  const { p30, p90, p365 } = v150_buildProjections(state);
+  const orders = v150_buildOrders(state);
+  const sovereignRank = v150_calcSovereignRank(state);
+
+  return {
+    realityScore,
+    identityAlignment,
+    currentPriority,
+    primaryThreat,
+    primaryOpportunity,
+    dailyStrategy,
+    projectedOutcome30: p30,
+    projectedOutcome90: p90,
+    projectedOutcome365: p365,
+    primaryOrder: orders.primary,
+    secondaryOrder: orders.secondary,
+    optionalOrder: orders.optional,
+    sovereignRank,
+    lastStrategicAnalysis: Date.now(),
+    recommendations: [
+      orders.primary,
+      orders.secondary,
+      orders.optional,
+    ],
+  };
+}
+
+// ─── V15.0 VOICE ORACLE EXTENSIONS ───────────────────────────
+function v150_buildStrategyReadout(state) {
+  const ai = state.sovereignAI || INIT_V150.sovereignAI;
+  return [
+    `Reality score: ${ai.realityScore} out of 100.`,
+    `Identity alignment: ${ai.identityAlignment} percent. Rank: ${ai.sovereignRank}.`,
+    `Today's priority: ${ai.currentPriority}.`,
+    `Primary threat: ${ai.primaryThreat}.`,
+    `Primary opportunity: ${ai.primaryOpportunity}.`,
+    `Strategy: ${ai.dailyStrategy}`,
+    `Primary order: ${ai.primaryOrder}.`,
+  ].join(" ");
+}
+
+function v150_buildProjectionReadout(state) {
+  const ai = state.sovereignAI || INIT_V150.sovereignAI;
+  return [
+    `30-day projection: ${ai.projectedOutcome30}`,
+    `90-day projection: ${ai.projectedOutcome90}`,
+    `365-day projection: ${ai.projectedOutcome365}`,
+  ].join(" ");
+}
+
+// ─── V15.0 CSS ────────────────────────────────────────────────
+const CSS_V150 = `
+/* ════════════════════════════════════════════════════════════
+   ASCENSION OS V15.0 — SOVEREIGN AI CORE ARC STYLES
+════════════════════════════════════════════════════════════ */
+
+@keyframes v150-sovereign-pulse {
+  0%,100% { opacity:.7; box-shadow:0 0 20px var(--go,rgba(255,215,0,.25)); }
+  50%     { opacity:1;  box-shadow:0 0 42px var(--go,rgba(255,215,0,.45)); }
+}
+@keyframes v150-reality-fill {
+  from { width:0%; }
+  to   { width:var(--reality-width,0%); }
+}
+@keyframes v150-order-in {
+  from { opacity:0; transform:translateX(-8px); }
+  to   { opacity:1; transform:none; }
+}
+@keyframes v150-scan-line {
+  0%  { left:-120%; }
+  100%{ left:140%;  }
+}
+@keyframes v150-threat-pulse {
+  0%,100%{ border-color:rgba(255,0,44,.22); }
+  50%    { border-color:rgba(255,0,44,.55); box-shadow:0 0 18px rgba(255,0,44,.12); }
+}
+@keyframes v150-rank-glow {
+  0%,100%{ text-shadow:0 0 14px var(--v150-rank-col,rgba(255,215,0,.4)); }
+  50%    { text-shadow:0 0 30px var(--v150-rank-col,rgba(255,215,0,.7)),0 0 60px var(--v150-rank-col,rgba(255,215,0,.2)); }
+}
+
+/* ── SOVEREIGN COMMAND PANEL ── */
+.v150-sovereign-panel {
+  background: linear-gradient(160deg, rgba(2,2,10,.98), rgba(0,0,6,1));
+  border: 1px solid rgba(255,215,0,.2);
+  border-radius: var(--rad);
+  position: relative; overflow: hidden;
+  animation: v150-sovereign-pulse 5s ease infinite;
+}
+.v150-sovereign-panel::before {
+  content:''; position:absolute; top:0; left:0; right:0; height:1px;
+  background:linear-gradient(90deg,transparent,rgba(255,215,0,.55),transparent);
+}
+.v150-scan {
+  position:absolute; top:0; left:-120%; width:60%; height:100%;
+  background:linear-gradient(90deg,transparent,rgba(255,215,0,.025),transparent);
+  animation:v150-scan-line 10s ease infinite; pointer-events:none;
+}
+.v150-panel-inner { position:relative; z-index:1; padding:16px 14px; }
+
+.v150-panel-tag {
+  font-family:var(--fm); font-size:.3rem; letter-spacing:.3em;
+  color:rgba(255,200,0,.5); text-transform:uppercase;
+  display:flex; align-items:center; gap:7px; margin-bottom:8px;
+}
+.v150-panel-tag-dot {
+  width:6px; height:6px; border-radius:50%;
+  background:rgba(255,200,0,.9); box-shadow:0 0 10px rgba(255,200,0,.6);
+  animation:v150-sovereign-pulse 2s ease infinite;
+}
+.v150-panel-title {
+  font-family:var(--fh); font-size:.9rem; font-weight:900;
+  letter-spacing:.2em; color:var(--go); text-transform:uppercase;
+  text-shadow:0 0 22px rgba(255,215,0,.4); margin-bottom:14px;
+  animation:v150-rank-glow 4s ease infinite;
+  --v150-rank-col:rgba(255,215,0,.4);
+}
+
+/* ── RANK DISPLAY ── */
+.v150-rank-row {
+  display:flex; align-items:center; gap:12px;
+  padding:12px 14px; border-radius:12px;
+  background:rgba(0,0,0,.55);
+  border:1px solid rgba(255,215,0,.14);
+  margin-bottom:14px;
+}
+.v150-rank-icon {
+  font-size:1.6rem; flex-shrink:0;
+  filter:drop-shadow(0 0 10px var(--v150-rank-col,rgba(255,215,0,.6)));
+  animation:v150-sovereign-pulse 3s ease infinite;
+}
+.v150-rank-info { flex:1; }
+.v150-rank-name {
+  font-family:var(--fh); font-size:.82rem; font-weight:900;
+  letter-spacing:.18em; color:var(--v150-rank-col,var(--go));
+  text-shadow:0 0 18px var(--v150-rank-col,rgba(255,215,0,.4));
+  text-transform:uppercase; animation:v150-rank-glow 4s ease infinite;
+}
+.v150-rank-sub {
+  font-family:var(--fm); font-size:.36rem; color:var(--dm);
+  letter-spacing:.1em; text-transform:uppercase; margin-top:2px;
+}
+
+/* ── SCORE GRID ── */
+.v150-score-grid {
+  display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:14px;
+}
+.v150-score-cell {
+  padding:11px 12px; border-radius:11px;
+  background:rgba(0,0,0,.5);
+  border:1px solid rgba(255,255,255,.05);
+  display:flex; flex-direction:column; gap:5px;
+  position:relative; overflow:hidden;
+}
+.v150-score-cell::before {
+  content:''; position:absolute; top:0; left:0; right:0; height:1px;
+  background:linear-gradient(90deg,transparent,var(--v150-cell-col,rgba(255,215,0,.3)),transparent);
+}
+.v150-score-label {
+  font-family:var(--fm); font-size:.3rem; letter-spacing:.18em;
+  color:rgba(255,255,255,.3); text-transform:uppercase;
+}
+.v150-score-val {
+  font-family:var(--fh); font-size:.88rem; font-weight:900;
+  letter-spacing:.06em; color:var(--v150-cell-col,var(--go));
+  text-shadow:0 0 14px var(--v150-cell-col,rgba(255,215,0,.3));
+}
+.v150-score-bar-wrap {
+  height:3px; background:rgba(255,255,255,.07); border-radius:2px; overflow:hidden;
+}
+.v150-score-bar-fill {
+  height:100%; border-radius:2px;
+  background:var(--v150-cell-col,var(--go));
+  box-shadow:0 0 6px var(--v150-cell-col,rgba(255,215,0,.4));
+  transition:width .9s cubic-bezier(.16,1,.3,1);
+}
+.v150-alignment-rank {
+  font-family:var(--fh); font-size:.38rem; font-weight:700;
+  letter-spacing:.1em; text-transform:uppercase; margin-top:1px;
+}
+
+/* ── PRIORITY CARD ── */
+.v150-priority-card {
+  padding:13px 14px; border-radius:12px;
+  background:linear-gradient(135deg,rgba(255,215,0,.06),rgba(0,0,0,.7));
+  border:1px solid rgba(255,215,0,.25);
+  margin-bottom:10px; position:relative; overflow:hidden;
+}
+.v150-priority-tag {
+  font-family:var(--fm); font-size:.28rem; letter-spacing:.28em;
+  color:rgba(255,200,0,.5); text-transform:uppercase; margin-bottom:5px;
+  display:flex; align-items:center; gap:5px;
+}
+.v150-priority-dot {
+  width:4px; height:4px; border-radius:50%;
+  background:rgba(255,200,0,.8); animation:syspulse 2s ease infinite;
+}
+.v150-priority-val {
+  font-family:var(--fh); font-size:.78rem; font-weight:900;
+  letter-spacing:.14em; color:rgba(255,215,0,.95); text-transform:uppercase;
+  text-shadow:0 0 18px rgba(255,215,0,.3);
+}
+
+/* ── THREAT / OPPORTUNITY ROW ── */
+.v150-two-col { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px; }
+.v150-threat-card {
+  padding:11px 12px; border-radius:11px;
+  background:rgba(255,0,44,.04);
+  border:1px solid rgba(255,0,44,.2);
+  display:flex; flex-direction:column; gap:4px;
+  animation:v150-threat-pulse 3s ease infinite;
+}
+.v150-opp-card {
+  padding:11px 12px; border-radius:11px;
+  background:rgba(0,255,136,.04);
+  border:1px solid rgba(0,255,136,.2);
+  display:flex; flex-direction:column; gap:4px;
+}
+.v150-mini-tag {
+  font-family:var(--fm); font-size:.28rem; letter-spacing:.2em;
+  text-transform:uppercase; opacity:.6;
+}
+.v150-mini-val {
+  font-family:var(--fh); font-size:.48rem; font-weight:700;
+  letter-spacing:.08em; text-transform:uppercase; line-height:1.25;
+}
+
+/* ── STRATEGY BLOCK ── */
+.v150-strategy-block {
+  padding:13px 14px; border-radius:12px;
+  background:rgba(0,6,18,.95);
+  border:1px solid rgba(0,229,255,.15);
+  margin-bottom:10px; position:relative; overflow:hidden;
+}
+.v150-strategy-block::before {
+  content:''; position:absolute; top:0; left:0; right:0; height:1px;
+  background:linear-gradient(90deg,transparent,rgba(0,229,255,.4),transparent);
+}
+.v150-strategy-tag {
+  font-family:var(--fm); font-size:.28rem; letter-spacing:.28em;
+  color:rgba(0,200,255,.5); text-transform:uppercase; margin-bottom:8px;
+  display:flex; align-items:center; gap:5px;
+}
+.v150-strategy-dot {
+  width:4px; height:4px; border-radius:50%;
+  background:rgba(0,229,255,.8); animation:syspulse 1.8s ease infinite;
+}
+.v150-strategy-text {
+  font-family:var(--fm); font-size:.5rem; color:rgba(180,210,255,.75);
+  line-height:1.7; font-style:italic;
+}
+
+/* ── ORDERS ── */
+.v150-orders-section { margin-bottom:10px; }
+.v150-orders-title {
+  font-family:var(--fm); font-size:.28rem; letter-spacing:.3em;
+  color:rgba(255,255,255,.25); text-transform:uppercase; margin-bottom:8px;
+  display:flex; align-items:center; gap:5px;
+}
+.v150-orders-title-dot {
+  width:3px; height:3px; border-radius:50%;
+  background:rgba(255,255,255,.4); animation:syspulse 2s ease infinite;
+}
+.v150-order-primary {
+  padding:13px 14px; border-radius:12px; margin-bottom:7px;
+  background:linear-gradient(135deg,rgba(255,215,0,.08),rgba(0,0,0,.75));
+  border:1px solid rgba(255,215,0,.35);
+  animation:v150-order-in .4s ease;
+  position:relative; overflow:hidden;
+}
+.v150-order-primary::before {
+  content:''; position:absolute; top:0; left:0; right:0; height:1px;
+  background:linear-gradient(90deg,transparent,rgba(255,215,0,.5),transparent);
+}
+.v150-order-secondary {
+  padding:11px 13px; border-radius:11px; margin-bottom:6px;
+  background:rgba(0,229,255,.04);
+  border:1px solid rgba(0,229,255,.2);
+  animation:v150-order-in .5s ease;
+}
+.v150-order-optional {
+  padding:10px 12px; border-radius:10px;
+  background:rgba(255,255,255,.025);
+  border:1px solid rgba(255,255,255,.07);
+  animation:v150-order-in .6s ease;
+}
+.v150-order-badge {
+  font-family:var(--fm); font-size:.27rem; letter-spacing:.2em;
+  text-transform:uppercase; margin-bottom:5px; opacity:.6;
+}
+.v150-order-text {
+  font-family:var(--fh); font-size:.56rem; font-weight:700;
+  letter-spacing:.1em; text-transform:uppercase; line-height:1.3;
+}
+.v150-order-primary .v150-order-text { color:var(--go); text-shadow:0 0 14px rgba(255,215,0,.3); }
+.v150-order-secondary .v150-order-text { color:var(--cy); }
+.v150-order-optional .v150-order-text { color:var(--dm); }
+
+/* ── PROJECTION CARD ── */
+.v150-projection-card {
+  padding:14px 14px; border-radius:12px;
+  background:rgba(4,0,18,.96); border:1px solid rgba(119,0,238,.18);
+  position:relative; overflow:hidden;
+}
+.v150-projection-card::before {
+  content:''; position:absolute; top:0; left:0; right:0; height:1px;
+  background:linear-gradient(90deg,transparent,rgba(119,0,238,.4),transparent);
+}
+.v150-proj-header {
+  font-family:var(--fm); font-size:.28rem; letter-spacing:.28em;
+  color:rgba(180,100,255,.5); text-transform:uppercase; margin-bottom:10px;
+  display:flex; align-items:center; gap:5px;
+}
+.v150-proj-header-dot {
+  width:4px; height:4px; border-radius:50%;
+  background:rgba(180,100,255,.8); animation:syspulse 2.5s ease infinite;
+}
+.v150-proj-row {
+  display:flex; flex-direction:column; gap:8px;
+}
+.v150-proj-item {
+  display:flex; gap:10px; align-items:flex-start;
+  padding:9px 11px; border-radius:9px;
+  background:rgba(0,0,0,.45);
+  border:1px solid rgba(119,0,238,.1);
+}
+.v150-proj-horizon {
+  font-family:var(--fh); font-size:.38rem; font-weight:700;
+  letter-spacing:.1em; color:rgba(180,100,255,.9);
+  flex-shrink:0; width:42px; margin-top:1px; text-transform:uppercase;
+}
+.v150-proj-text {
+  font-family:var(--fm); font-size:.44rem; color:rgba(200,200,230,.6);
+  line-height:1.6; flex:1; font-style:italic;
+}
+
+/* ── TRAJECTORY CARD ── */
+.v150-trajectory-card {
+  padding:14px 14px; border-radius:12px;
+  background:rgba(2,4,16,.97); border:1px solid rgba(0,229,255,.14);
+  margin-bottom:10px;
+}
+.v150-traj-header {
+  font-family:var(--fm); font-size:.28rem; letter-spacing:.28em;
+  color:rgba(0,200,255,.45); text-transform:uppercase; margin-bottom:11px;
+  display:flex; align-items:center; gap:5px;
+}
+.v150-traj-dot { width:4px; height:4px; border-radius:50%; background:rgba(0,229,255,.8); animation:syspulse 2s ease infinite; }
+.v150-traj-row {
+  display:flex; flex-direction:column; gap:7px;
+}
+.v150-traj-item {
+  display:flex; align-items:center; gap:9px;
+  padding:8px 10px; border-radius:8px;
+  background:rgba(0,0,0,.4); border:1px solid rgba(255,255,255,.04);
+}
+.v150-traj-label {
+  font-family:var(--fm); font-size:.3rem; letter-spacing:.14em;
+  color:rgba(255,255,255,.3); text-transform:uppercase; width:56px; flex-shrink:0;
+}
+.v150-traj-bar-outer {
+  flex:1; height:4px; background:rgba(255,255,255,.07); border-radius:2px; overflow:hidden;
+}
+.v150-traj-bar-fill {
+  height:100%; border-radius:2px; transition:width .9s ease;
+  box-shadow:0 0 6px currentColor;
+}
+.v150-traj-val {
+  font-family:var(--fh); font-size:.52rem; font-weight:700;
+  width:28px; text-align:right; flex-shrink:0;
+}
+
+/* ── AUTO MISSIONS CARD ── */
+.v150-auto-missions-card {
+  padding:13px 14px; border-radius:12px;
+  background:rgba(0,4,14,.97); border:1px solid rgba(0,255,136,.16);
+  position:relative; overflow:hidden;
+}
+.v150-auto-missions-card::before {
+  content:''; position:absolute; top:0; left:0; right:0; height:1px;
+  background:linear-gradient(90deg,transparent,rgba(0,255,136,.35),transparent);
+}
+.v150-am-tag {
+  font-family:var(--fm); font-size:.28rem; letter-spacing:.28em;
+  color:rgba(0,220,136,.45); text-transform:uppercase; margin-bottom:9px;
+  display:flex; align-items:center; gap:5px;
+}
+.v150-am-dot { width:4px; height:4px; border-radius:50%; background:rgba(0,255,136,.8); animation:syspulse 2s ease infinite; }
+.v150-am-list { display:flex; flex-direction:column; gap:6px; }
+.v150-am-item {
+  display:flex; align-items:center; gap:10px;
+  padding:9px 11px; border-radius:9px;
+  background:rgba(0,0,0,.45);
+  border:1px solid rgba(0,255,136,.1);
+  cursor:pointer; transition:all .16s;
+  -webkit-tap-highlight-color:transparent;
+}
+.v150-am-item.done {
+  border-color:rgba(0,255,136,.2);
+  background:rgba(0,255,136,.04);
+}
+.v150-am-item:active { transform:scale(.97); }
+.v150-am-ico { font-size:.7rem; flex-shrink:0; }
+.v150-am-title {
+  flex:1; font-family:var(--fm); font-size:.46rem; letter-spacing:.07em;
+  color:rgba(200,230,220,.75); text-transform:uppercase;
+}
+.v150-am-item.done .v150-am-title { color:rgba(0,255,136,.6); text-decoration:line-through; }
+.v150-am-xp {
+  font-family:var(--fh); font-size:.42rem; font-weight:700;
+  color:rgba(0,200,136,.7); flex-shrink:0;
+}
+
+/* ── REFRESH BUTTON ── */
+.v150-refresh-btn {
+  width:100%; padding:10px 14px; border-radius:9px;
+  font-family:var(--fh); font-size:.44rem; font-weight:700;
+  letter-spacing:.14em; cursor:pointer; text-transform:uppercase;
+  background:rgba(255,215,0,.06); border:1px solid rgba(255,215,0,.2);
+  color:rgba(255,200,0,.7); transition:all .18s;
+  -webkit-tap-highlight-color:transparent;
+}
+.v150-refresh-btn:active { transform:scale(.96); background:rgba(255,215,0,.1); }
+`;
+
+let _v150CSSInjected = false;
+function injectCSS_V150() {
+  if (_v150CSSInjected) return;
+  _v150CSSInjected = true;
+  const s = document.createElement("style");
+  s.textContent = CSS_V150;
+  document.head.appendChild(s);
+}
+
+// ─── V15.0 SOVEREIGN AI ENGINE (background component) ─────────
+function V150SovereignEngine({ state, upd }) {
+  useEffect(() => {
+    const now = Date.now();
+    const ai = state.sovereignAI || INIT_V150.sovereignAI;
+    const last = ai.lastStrategicAnalysis || 0;
+    // Re-analyze every 5 minutes or on first load
+    if (now - last < 5 * 60 * 1000) return;
+    try {
+      const analysis = v150_runStrategicAnalysis(state);
+      // Also generate auto missions if not done today
+      const today = new Date().toISOString().slice(0, 10);
+      let autoMissions = ai.autoMissions || [];
+      if (ai.lastAutoMissionDate !== today) {
+        autoMissions = v150_generateAutoMissions(state);
+      }
+      upd({
+        sovereignAI: {
+          ...(state.sovereignAI || INIT_V150.sovereignAI),
+          ...analysis,
+          autoMissions,
+          lastAutoMissionDate: today,
+        }
+      });
+    } catch(e) {}
+  // eslint-disable-next-line
+  }, []);
+
+  // Re-run analysis on key state changes
+  const prevXpRef = useRef(state.xp);
+  const prevStreakRef = useRef(state.discipline?.streak);
+  useEffect(() => {
+    const xpChanged = state.xp !== prevXpRef.current;
+    const streakChanged = state.discipline?.streak !== prevStreakRef.current;
+    if (xpChanged || streakChanged) {
+      try {
+        const analysis = v150_runStrategicAnalysis(state);
+        upd({ sovereignAI: { ...(state.sovereignAI || INIT_V150.sovereignAI), ...analysis } });
+      } catch(e) {}
+    }
+    prevXpRef.current = state.xp;
+    prevStreakRef.current = state.discipline?.streak;
+  // eslint-disable-next-line
+  }, [state.xp, state.discipline?.streak]);
+
+  return null;
+}
+
+// ─── V15.0 SOVEREIGN COMMAND PANEL COMPONENT ─────────────────
+function V150SovereignCommandPanel({ state, upd }) {
+  useEffect(() => { injectCSS_V150(); }, []);
+  const [tab, setTab] = useState("command"); // command | strategy | projections | missions
+  const ai = state.sovereignAI || INIT_V150.sovereignAI;
+  const rankMeta = v150_getSovereignRankMeta(ai.sovereignRank || "Civilian");
+  const alignRank = v150_getIdentityAlignmentRank(ai.identityAlignment || 0);
+
+  function handleRefresh() {
+    try {
+      const analysis = v150_runStrategicAnalysis(state);
+      const today = new Date().toISOString().slice(0, 10);
+      const autoMissions = v150_generateAutoMissions(state);
+      upd({
+        sovereignAI: {
+          ...(state.sovereignAI || INIT_V150.sovereignAI),
+          ...analysis,
+          autoMissions,
+          lastAutoMissionDate: today,
+        }
+      });
+    } catch(e) {}
+  }
+
+  function handleCompleteAutoMission(missionId) {
+    const missions = (ai.autoMissions || []).map(m =>
+      m.id === missionId ? { ...m, completed: true } : m
+    );
+    const mission = (ai.autoMissions || []).find(m => m.id === missionId);
+    if (mission && !mission.completed) {
+      upd({
+        sovereignAI: { ...(state.sovereignAI || INIT_V150.sovereignAI), autoMissions: missions },
+        xp: (state.xp || 0) + (mission.xpReward || 10),
+      });
+    }
+  }
+
+  const TABS = [
+    { id: "command",     label: "Command"     },
+    { id: "strategy",    label: "Strategy"    },
+    { id: "projections", label: "Projections" },
+    { id: "missions",    label: "Missions"    },
+  ];
+
+  return (
+    <div className="v150-sovereign-panel">
+      <div className="v150-scan" aria-hidden="true" />
+      <div className="v150-panel-inner">
+
+        {/* Header */}
+        <div className="v150-panel-tag">
+          <div className="v150-panel-tag-dot" />
+          SOVEREIGN AI CORE · V15.0
+        </div>
+        <div className="v150-panel-title">👑 SOVEREIGN COMMAND</div>
+
+        {/* Tab strip */}
+        <div style={{ display:"flex", gap:4, marginBottom:14, overflowX:"auto", scrollbarWidth:"none" }}>
+          {TABS.map(t => (
+            <button key={t.id}
+              onClick={() => setTab(t.id)}
+              style={{
+                padding:"5px 10px", borderRadius:7, flexShrink:0,
+                fontFamily:"var(--fh)", fontSize:".36rem", fontWeight:700,
+                letterSpacing:".1em", cursor:"pointer", textTransform:"uppercase",
+                background: tab === t.id ? "rgba(255,215,0,.12)" : "rgba(255,255,255,.04)",
+                border:`1px solid ${tab === t.id ? "rgba(255,215,0,.45)" : "rgba(255,255,255,.07)"}`,
+                color: tab === t.id ? "var(--go)" : "var(--dm)",
+                transition:"all .14s", WebkitTapHighlightColor:"transparent",
+                boxShadow: tab === t.id ? "0 0 10px rgba(255,215,0,.15)" : "none",
+              }}>
+              {t.label}
+            </button>
+          ))}
+        </div>
+
+        {/* ── COMMAND TAB ── */}
+        {tab === "command" && (
+          <div style={{ display:"flex", flexDirection:"column", gap:10 }}>
+
+            {/* Sovereign Rank */}
+            <div className="v150-rank-row" style={{ "--v150-rank-col": rankMeta.color }}>
+              <div className="v150-rank-icon">{rankMeta.icon}</div>
+              <div className="v150-rank-info">
+                <div className="v150-rank-name">{ai.sovereignRank || "Civilian"}</div>
+                <div className="v150-rank-sub">Sovereign Rank · Composite Score</div>
+              </div>
+            </div>
+
+            {/* Score Grid */}
+            <div className="v150-score-grid">
+              <div className="v150-score-cell" style={{ "--v150-cell-col": "var(--go)" }}>
+                <div className="v150-score-label">Reality Score</div>
+                <div className="v150-score-val">{ai.realityScore || 0}</div>
+                <div className="v150-score-bar-wrap">
+                  <div className="v150-score-bar-fill" style={{ width:`${ai.realityScore || 0}%`, background:"var(--go)", boxShadow:"0 0 6px rgba(255,215,0,.4)" }} />
+                </div>
+                <div style={{ fontFamily:"var(--fm)", fontSize:".3rem", color:"rgba(255,215,0,.45)", letterSpacing:".08em" }}>
+                  {(ai.realityScore||0) >= 70 ? "EXECUTION MACHINE" : (ai.realityScore||0) >= 40 ? "BUILDING" : "FANTASY MODE"}
+                </div>
+              </div>
+              <div className="v150-score-cell" style={{ "--v150-cell-col": alignRank.color }}>
+                <div className="v150-score-label">Identity Alignment</div>
+                <div className="v150-score-val" style={{ color: alignRank.color }}>{ai.identityAlignment || 0}%</div>
+                <div className="v150-score-bar-wrap">
+                  <div className="v150-score-bar-fill" style={{ width:`${ai.identityAlignment || 0}%`, background: alignRank.color }} />
+                </div>
+                <div className="v150-alignment-rank" style={{ color: alignRank.color }}>{alignRank.rank}</div>
+              </div>
+            </div>
+
+            {/* Priority */}
+            <div className="v150-priority-card">
+              <div className="v150-priority-tag">
+                <div className="v150-priority-dot" />
+                ◈ TODAY'S HIGHEST PRIORITY
+              </div>
+              <div className="v150-priority-val">{ai.currentPriority || "Analyzing..."}</div>
+            </div>
+
+            {/* Threat + Opportunity */}
+            <div className="v150-two-col">
+              <div className="v150-threat-card">
+                <div className="v150-mini-tag" style={{ color:"rgba(255,80,80,.6)" }}>⚠ PRIMARY THREAT</div>
+                <div className="v150-mini-val" style={{ color:"var(--r)" }}>{ai.primaryThreat || "Scanning..."}</div>
+              </div>
+              <div className="v150-opp-card">
+                <div className="v150-mini-tag" style={{ color:"rgba(0,200,136,.6)" }}>↑ OPPORTUNITY</div>
+                <div className="v150-mini-val" style={{ color:"var(--gr)" }}>{ai.primaryOpportunity || "Detecting..."}</div>
+              </div>
+            </div>
+
+            {/* Orders */}
+            <div className="v150-orders-section">
+              <div className="v150-orders-title">
+                <div className="v150-orders-title-dot" />
+                STRATEGIC ORDERS
+              </div>
+              <div className="v150-order-primary">
+                <div className="v150-order-badge" style={{ color:"rgba(255,200,0,.6)" }}>◈ PRIMARY ORDER</div>
+                <div className="v150-order-text">{ai.primaryOrder || "Execute Protocol"}</div>
+              </div>
+              <div className="v150-order-secondary">
+                <div className="v150-order-badge" style={{ color:"rgba(0,200,255,.5)" }}>◉ SECONDARY ORDER</div>
+                <div className="v150-order-text">{ai.secondaryOrder || "Complete daily missions"}</div>
+              </div>
+              <div className="v150-order-optional">
+                <div className="v150-order-badge" style={{ color:"rgba(255,255,255,.25)" }}>◇ OPTIONAL ORDER</div>
+                <div className="v150-order-text">{ai.optionalOrder || "Review tomorrow's strategy"}</div>
+              </div>
+            </div>
+
+            {/* Refresh */}
+            <button className="v150-refresh-btn" onClick={handleRefresh}>
+              ⟳ REFRESH ANALYSIS
+            </button>
+          </div>
+        )}
+
+        {/* ── STRATEGY TAB ── */}
+        {tab === "strategy" && (
+          <div style={{ display:"flex", flexDirection:"column", gap:10 }}>
+
+            {/* Today's Strategy */}
+            <div className="v150-strategy-block">
+              <div className="v150-strategy-tag">
+                <div className="v150-strategy-dot" />
+                TODAY'S STRATEGY
+              </div>
+              <div className="v150-strategy-text">
+                {ai.dailyStrategy || "Strategy analysis pending. Tap Refresh to generate."}
+              </div>
+            </div>
+
+            {/* Life Trajectory */}
+            <div className="v150-trajectory-card">
+              <div className="v150-traj-header">
+                <div className="v150-traj-dot" />
+                LIFE TRAJECTORY
+              </div>
+              {(() => {
+                const { scores } = (() => { try { return v147_calcLifeBalance(state); } catch { return { scores: {} }; } })();
+                const entries = Object.entries(scores).slice(0, 6);
+                if (entries.length === 0) return (
+                  <div style={{ fontFamily:"var(--fm)", fontSize:".44rem", color:"var(--dm)", fontStyle:"italic" }}>
+                    No trajectory data yet. Complete missions to calibrate.
+                  </div>
+                );
+                return (
+                  <div className="v150-traj-row">
+                    {entries.map(([domain, score]) => {
+                      const col = score >= 65 ? "var(--gr)" : score >= 40 ? "var(--go)" : "var(--r)";
+                      return (
+                        <div key={domain} className="v150-traj-item">
+                          <div className="v150-traj-label">{domain.slice(0,7).toUpperCase()}</div>
+                          <div className="v150-traj-bar-outer">
+                            <div className="v150-traj-bar-fill" style={{ width:`${score}%`, background:col, color:col }} />
+                          </div>
+                          <div className="v150-traj-val" style={{ color:col }}>{score}</div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                );
+              })()}
+            </div>
+
+            <button className="v150-refresh-btn" onClick={handleRefresh}>⟳ REFRESH STRATEGY</button>
+          </div>
+        )}
+
+        {/* ── PROJECTIONS TAB ── */}
+        {tab === "projections" && (
+          <div style={{ display:"flex", flexDirection:"column", gap:10 }}>
+            <div className="v150-projection-card">
+              <div className="v150-proj-header">
+                <div className="v150-proj-header-dot" />
+                FUTURE PROJECTION ENGINE
+              </div>
+              <div className="v150-proj-row">
+                {[
+                  { horizon:"30D",  text: ai.projectedOutcome30  || "Analysis pending." },
+                  { horizon:"90D",  text: ai.projectedOutcome90  || "Analysis pending." },
+                  { horizon:"365D", text: ai.projectedOutcome365 || "Analysis pending." },
+                ].map(({ horizon, text }) => (
+                  <div key={horizon} className="v150-proj-item">
+                    <div className="v150-proj-horizon">{horizon}</div>
+                    <div className="v150-proj-text">{text}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+            <button className="v150-refresh-btn" onClick={handleRefresh}>⟳ RECALCULATE PROJECTIONS</button>
+          </div>
+        )}
+
+        {/* ── MISSIONS TAB ── */}
+        {tab === "missions" && (
+          <div style={{ display:"flex", flexDirection:"column", gap:10 }}>
+            <div className="v150-auto-missions-card">
+              <div className="v150-am-tag">
+                <div className="v150-am-dot" />
+                ◉ AUTO-GENERATED MISSIONS
+              </div>
+              <div className="v150-am-list">
+                {(ai.autoMissions || []).length === 0 ? (
+                  <div style={{ fontFamily:"var(--fm)", fontSize:".46rem", color:"var(--dm)", fontStyle:"italic", textAlign:"center", padding:"14px 0" }}>
+                    No missions generated yet. Tap Refresh to generate.
+                  </div>
+                ) : (ai.autoMissions || []).map(m => (
+                  <div key={m.id}
+                    className={`v150-am-item${m.completed ? " done" : ""}`}
+                    onClick={() => !m.completed && handleCompleteAutoMission(m.id)}>
+                    <div className="v150-am-ico">{m.completed ? "✓" : "◈"}</div>
+                    <div className="v150-am-title">{m.title}</div>
+                    <div className="v150-am-xp">+{m.xpReward}XP</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+            <button className="v150-refresh-btn" onClick={() => {
+              const today = new Date().toISOString().slice(0, 10);
+              const autoMissions = v150_generateAutoMissions(state);
+              upd({ sovereignAI: { ...(state.sovereignAI || INIT_V150.sovereignAI), autoMissions, lastAutoMissionDate: today } });
+            }}>⟳ GENERATE MISSIONS</button>
+          </div>
+        )}
+
+      </div>
+    </div>
+  );
+}
+
+// ─── V14.9 VOICE PROFILES ─────────────────────────────────────
+const VOICE_PROFILES_V149 = [
+  { id: "JARVIS",   icon: "🎙", tone: "calm strategic intelligence",    rate: 1.0, pitch: 1.0 },
+  { id: "PREDATOR", icon: "👁", tone: "cold tactical hunter",           rate: 0.92, pitch: 0.80 },
+  { id: "SOVEREIGN",icon: "👑", tone: "royal command authority",        rate: 0.82, pitch: 0.65 },
+  { id: "VOID",     icon: "◼", tone: "minimal emotionless machine",     rate: 1.05, pitch: 0.90 },
+  { id: "CRIMSON",  icon: "⚠", tone: "danger warning system",           rate: 1.10, pitch: 1.15 },
+];
+
+// ─── V14.9 MIGRATION ──────────────────────────────────────────
+function v149_migrateState(saved) {
+  if (!saved.voiceOracleV149 || typeof saved.voiceOracleV149 !== "object") {
+    saved.voiceOracleV149 = { ...INIT_V149.voiceOracleV149 };
+  } else {
+    const def = INIT_V149.voiceOracleV149;
+    Object.keys(def).forEach(k => {
+      if (saved.voiceOracleV149[k] === undefined) saved.voiceOracleV149[k] = def[k];
+    });
+  }
+  if (!Array.isArray(saved.voiceOracleV149.speechHistory)) saved.voiceOracleV149.speechHistory = [];
+  if (!Array.isArray(saved.voiceOracleV149.dailyReports)) saved.voiceOracleV149.dailyReports = [];
+  return saved;
+}
+
+// ─── V14.9 SPEECH ENGINE ──────────────────────────────────────
+// Module-level singleton for speech state
+const _v149Speech = {
+  utterance: null,
+  speaking: false,
+  paused: false,
+};
+
+function v149_isSpeechSupported() {
+  return typeof window !== "undefined" && "speechSynthesis" in window;
+}
+
+function v149_getVoice(profile) {
+  if (!v149_isSpeechSupported()) return null;
+  const voices = window.speechSynthesis.getVoices();
+  // Prefer English voices, pick deep ones for SOVEREIGN/PREDATOR/VOID
+  const lang = voices.filter(v => v.lang.startsWith("en"));
+  if (profile === "SOVEREIGN" || profile === "PREDATOR") {
+    return lang.find(v => /male|david|mark|richard/i.test(v.name)) || lang[0] || null;
+  }
+  if (profile === "VOID") {
+    return lang.find(v => /zira|samantha|alex/i.test(v.name)) || lang[0] || null;
+  }
+  return lang[0] || voices[0] || null;
+}
+
+function v149_speak(text, voiceState, onStart, onEnd) {
+  if (!v149_isSpeechSupported() || !text) return;
+  try {
+    window.speechSynthesis.cancel();
+    _v149Speech.speaking = false;
+    _v149Speech.paused = false;
+    const utter = new SpeechSynthesisUtterance(text);
+    const profile = VOICE_PROFILES_V149.find(p => p.id === (voiceState?.profile || "JARVIS")) || VOICE_PROFILES_V149[0];
+    utter.rate   = (voiceState?.speechRate  || 1.0) * (profile.rate  || 1.0);
+    utter.pitch  = (voiceState?.speechPitch || 1.0) * (profile.pitch || 1.0);
+    utter.volume = voiceState?.speechVolume || 1.0;
+    const voice = v149_getVoice(voiceState?.profile || "JARVIS");
+    if (voice) utter.voice = voice;
+    utter.onstart = () => { _v149Speech.speaking = true; if (onStart) onStart(); };
+    utter.onend   = () => { _v149Speech.speaking = false; if (onEnd) onEnd(); };
+    utter.onerror = () => { _v149Speech.speaking = false; if (onEnd) onEnd(); };
+    _v149Speech.utterance = utter;
+    window.speechSynthesis.speak(utter);
+  } catch(e) {}
+}
+
+function v149_pause() {
+  try { if (v149_isSpeechSupported()) { window.speechSynthesis.pause(); _v149Speech.paused = true; } } catch {}
+}
+function v149_resume() {
+  try { if (v149_isSpeechSupported()) { window.speechSynthesis.resume(); _v149Speech.paused = false; } } catch {}
+}
+function v149_stop() {
+  try { if (v149_isSpeechSupported()) { window.speechSynthesis.cancel(); _v149Speech.speaking = false; _v149Speech.paused = false; } } catch {}
+}
+
+// ─── V14.9 BRIEFING GENERATOR ─────────────────────────────────
+function v149_buildMorningBriefing(state) {
+  const h = new Date().getHours();
+  const greeting = h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening";
+  const streak = state.discipline?.streak || 0;
+  const oc = state.oracleConsciousness || {};
+  const threat = oc.activeThreat || "None detected";
+  const opportunity = oc.currentOpportunity || "Awaiting analysis";
+  const directive = oc.strategicDirective || "No directive set";
+  const mm = state.oracleMemoryMatrix || {};
+  const weaknesses = (mm.weaknesses || []).slice(0, 1).join(", ") || "none on record";
+
+  return `${greeting}.
+
+Discipline streak: ${streak} days.
+
+Current threat: ${threat}.
+
+Current opportunity: ${opportunity}.
+
+Weakness on record: ${weaknesses}.
+
+Strategic directive: ${directive}`;
+}
+
+function v149_buildThreatReport(state) {
+  const oc = state.oracleConsciousness || {};
+  const severity = oc.threatSeverity || "UNKNOWN";
+  const threat = oc.activeThreat || "none";
+  return `Warning. Threat status: ${severity}. Active threat: ${threat}. Immediate corrective action required.`;
+}
+
+function v149_buildMemoryReport(state) {
+  const mm = state.oracleMemoryMatrix || {};
+  const strengths = (mm.recurringWins || mm.strengths || []).slice(0, 3).join(", ") || "not yet profiled";
+  const weaknesses = (mm.recurringMistakes || mm.weaknesses || []).slice(0, 3).join(", ") || "none detected";
+  const patterns = (mm.recurringPatterns || []).slice(0, 2).join(", ") || "none";
+  const oc = state.oracleConsciousness || {};
+  const action = oc.strategicDirective || "Continue current protocol";
+
+  return `Memory matrix report.
+
+Strengths: ${strengths}.
+
+Weaknesses: ${weaknesses}.
+
+Recurring patterns: ${patterns}.
+
+Recommended action: ${action}.`;
+}
+
+function v149_buildDailyIntelligenceReport(state) {
+  const oc = state.oracleConsciousness || {};
+  const d = state.discipline || {};
+  const ee = state.executionEngine || {};
+  return {
+    date: new Date().toISOString().slice(0, 10),
+    threat: oc.activeThreat || "None",
+    opportunity: oc.currentOpportunity || "None",
+    discipline: `Streak ${d.streak || 0}d, Score ${d.score || 100}`,
+    learning: oc.learningStatus || "Active",
+    recovery: `Breach count: ${d.breachCount || 0}`,
+    focus: `Sessions: ${ee.focusSessionsCompleted || 0}`,
+    recommendedAction: oc.strategicDirective || "Execute protocol",
+    ts: Date.now(),
+  };
+}
+
+// ─── V14.9 COMMAND RECOGNIZER ─────────────────────────────────
+const V149_COMMANDS = [
+  { phrases: ["read situation", "situation report", "sitrep"],          id: "sitrep" },
+  { phrases: ["read directive", "directive", "what is my directive"],   id: "directive" },
+  { phrases: ["memory report", "read memory"],                          id: "memory" },
+  { phrases: ["threat report", "read threat", "threat status"],        id: "threat" },
+  { phrases: ["read mission", "today mission", "today's mission"],      id: "mission" },
+  { phrases: ["morning briefing", "play briefing", "briefing"],         id: "briefing" },
+  { phrases: ["read strategy", "sovereign strategy", "strategy report"], id: "strategy" },
+  { phrases: ["projections", "read projections", "future outlook"],     id: "projections" },
+];
+
+function v149_matchCommand(transcript) {
+  const lower = transcript.toLowerCase();
+  for (const cmd of V149_COMMANDS) {
+    for (const phrase of cmd.phrases) {
+      if (lower.includes(phrase)) return cmd.id;
+    }
+  }
+  return null;
+}
+
+// ─── V14.9 ORACLE PRESENCE OVERLAY ───────────────────────────
+function V149OraclePresenceOverlay({ active, label, onDone }) {
+  useEffect(() => {
+    if (!active) return;
+    // Auto-close presence overlay after 2s of silence after speech ends
+    const t = setTimeout(() => { if (onDone) onDone(); }, 8000);
+    return () => clearTimeout(t);
+  }, [active]); // eslint-disable-line
+
+  if (!active) return null;
+  return (
+    <div style={{
+      position: "fixed", inset: 0, zIndex: 300,
+      background: "rgba(0,0,4,.88)",
+      display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center",
+      gap: 18, animation: "oracle-enter .3s ease",
+      pointerEvents: "none",
+    }}>
+      {/* Orb pulse */}
+      <div style={{ position: "relative", width: 110, height: 110 }}>
+        <div style={{
+          position: "absolute", inset: 0, borderRadius: "50%",
+          background: "radial-gradient(circle, rgba(0,229,255,.22) 0%, transparent 70%)",
+          animation: "orb-ambient-pulse .5s ease infinite",
+        }} />
+        <div style={{
+          position: "absolute", inset: 12, borderRadius: "50%",
+          border: "2px solid rgba(0,229,255,.55)",
+          boxShadow: "0 0 40px rgba(0,229,255,.6), inset 0 0 20px rgba(0,229,255,.2)",
+          animation: "orbspeak .4s ease infinite",
+        }} />
+        <div style={{
+          position: "absolute", inset: 26, borderRadius: "50%",
+          background: "radial-gradient(circle, rgba(0,229,255,.28) 0%, transparent 70%)",
+        }} />
+        {/* Oracle eye */}
+        <div style={{
+          position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center",
+          fontSize: "1.8rem", filter: "drop-shadow(0 0 12px rgba(0,229,255,.8))",
+          animation: "syspulse 1s ease infinite",
+        }}>◎</div>
+      </div>
+      {/* Audio wave animation */}
+      <div className="waveform" style={{ gap: 3 }}>
+        {[...Array(12)].map((_, i) => (
+          <div key={i} className="wvbar" style={{ animationDuration: `${0.4 + (i % 4) * 0.08}s` }} />
+        ))}
+      </div>
+      {/* Transmission label */}
+      <div style={{
+        fontFamily: "var(--fh)", fontSize: ".52rem", fontWeight: 900,
+        letterSpacing: ".28em", color: "var(--cy)", textTransform: "uppercase",
+        textShadow: "0 0 20px rgba(0,229,255,.7)",
+        animation: "load-flicker 2s ease infinite",
+      }}>ORACLE TRANSMISSION ACTIVE</div>
+      {label && (
+        <div style={{
+          fontFamily: "var(--fm)", fontSize: ".44rem", color: "rgba(0,200,255,.55)",
+          letterSpacing: ".14em", textTransform: "uppercase",
+        }}>{label}</div>
+      )}
+    </div>
+  );
+}
+
+// ─── V14.9 SPEECH SETTINGS PANEL ─────────────────────────────
+function V149SpeechSettingsPanel({ vo, upd }) {
+  function set(k, v) {
+    upd({ voiceOracleV149: { ...vo, [k]: v } });
+  }
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+      {/* Profile selector */}
+      <div>
+        <div style={{ fontFamily: "var(--fm)", fontSize: ".38rem", letterSpacing: ".18em", color: "var(--dm)", textTransform: "uppercase", marginBottom: 7 }}>
+          Voice Profile
+        </div>
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6 }}>
+          {VOICE_PROFILES_V149.map(p => (
+            <button key={p.id}
+              onClick={() => set("profile", p.id)}
+              style={{
+                padding: "8px 10px", borderRadius: 9,
+                fontFamily: "var(--fh)", fontSize: ".44rem", fontWeight: 700,
+                letterSpacing: ".1em", cursor: "pointer", textTransform: "uppercase",
+                background: vo.profile === p.id ? "rgba(0,229,255,.12)" : "rgba(255,255,255,.04)",
+                border: `1px solid ${vo.profile === p.id ? "rgba(0,229,255,.55)" : "rgba(255,255,255,.08)"}`,
+                color: vo.profile === p.id ? "var(--cy)" : "var(--dm)",
+                transition: "all .15s", WebkitTapHighlightColor: "transparent",
+                boxShadow: vo.profile === p.id ? "0 0 12px rgba(0,229,255,.25)" : "none",
+              }}>
+              {p.icon} {p.id}
+            </button>
+          ))}
+        </div>
+        {vo.profile && (
+          <div style={{ fontFamily: "var(--fm)", fontSize: ".38rem", color: "rgba(0,200,255,.4)", marginTop: 6, fontStyle: "italic", letterSpacing: ".06em" }}>
+            Tone: {VOICE_PROFILES_V149.find(p => p.id === vo.profile)?.tone || ""}
+          </div>
+        )}
+      </div>
+      {/* Rate, Pitch, Volume */}
+      {[
+        { key: "speechRate",   label: "Rate",   min: 0.5, max: 2.0, step: 0.05 },
+        { key: "speechPitch",  label: "Pitch",  min: 0.5, max: 2.0, step: 0.05 },
+        { key: "speechVolume", label: "Volume", min: 0.1, max: 1.0, step: 0.05 },
+      ].map(({ key, label, min, max, step }) => (
+        <div key={key} style={{ display: "flex", alignItems: "center", gap: 10 }}>
+          <span style={{ fontFamily: "var(--fm)", fontSize: ".4rem", color: "var(--dm)", width: 44, flexShrink: 0, textTransform: "uppercase", letterSpacing: ".08em" }}>{label}</span>
+          <input type="range" min={min} max={max} step={step}
+            value={vo[key] || 1.0}
+            className="nrng" style={{ flex: 1 }}
+            onChange={e => set(key, parseFloat(e.target.value))}
+          />
+          <span style={{ fontFamily: "var(--fm)", fontSize: ".4rem", color: "var(--cy)", width: 36, textAlign: "right" }}>
+            {(vo[key] || 1.0).toFixed(2)}
+          </span>
+        </div>
+      ))}
+      {/* Auto-settings */}
+      <div style={{ display: "flex", flexDirection: "column", gap: 6, marginTop: 2 }}>
+        {[
+          { key: "autoMorningBriefing", label: "Auto Morning Briefing" },
+          { key: "autoThreatWarnings",  label: "Auto Threat Warnings"  },
+          { key: "autoDirectiveReadout",label: "Auto Directive Readout" },
+        ].map(({ key, label }) => (
+          <div key={key}
+            onClick={() => set(key, !vo[key])}
+            style={{
+              display: "flex", alignItems: "center", justifyContent: "space-between",
+              padding: "8px 11px", borderRadius: 9, cursor: "pointer",
+              background: vo[key] ? "rgba(0,229,255,.06)" : "rgba(255,255,255,.03)",
+              border: `1px solid ${vo[key] ? "rgba(0,229,255,.25)" : "rgba(255,255,255,.07)"}`,
+              transition: "all .15s", WebkitTapHighlightColor: "transparent",
+            }}>
+            <span style={{ fontFamily: "var(--fm)", fontSize: ".44rem", color: vo[key] ? "var(--cy)" : "var(--dm)", letterSpacing: ".06em" }}>{label}</span>
+            <div style={{
+              width: 30, height: 16, borderRadius: 10,
+              background: vo[key] ? "rgba(0,229,255,.35)" : "rgba(255,255,255,.08)",
+              border: `1px solid ${vo[key] ? "rgba(0,229,255,.6)" : "rgba(255,255,255,.12)"}`,
+              position: "relative", transition: "all .2s",
+            }}>
+              <div style={{
+                position: "absolute", top: 2, left: vo[key] ? 15 : 2,
+                width: 10, height: 10, borderRadius: "50%",
+                background: vo[key] ? "var(--cy)" : "rgba(255,255,255,.3)",
+                transition: "left .2s",
+              }} />
+            </div>
+          </div>
+        ))}
+      </div>
+      {/* Test voice */}
+      <button
+        onClick={() => v149_speak("Oracle online. Intelligence systems active. I am ready.", { profile: vo.profile, speechRate: vo.speechRate, speechPitch: vo.speechPitch, speechVolume: vo.speechVolume })}
+        style={{
+          width: "100%", padding: "10px 14px", borderRadius: 9,
+          fontFamily: "var(--fh)", fontSize: ".48rem", fontWeight: 700,
+          letterSpacing: ".14em", cursor: "pointer", textTransform: "uppercase",
+          background: "rgba(0,229,255,.08)", border: "1px solid rgba(0,229,255,.3)",
+          color: "var(--cy)", transition: "all .18s", WebkitTapHighlightColor: "transparent",
+        }}>
+        🔊 TEST VOICE
+      </button>
+    </div>
+  );
+}
+
+// ─── V14.9 COMMAND MODE ───────────────────────────────────────
+function V149CommandMode({ state, upd, vo, onSpeak }) {
+  const [listening, setListening] = useState(false);
+  const [lastCmd, setLastCmd] = useState(null);
+  const [error, setError] = useState(null);
+  const recRef = useRef(null);
+
+  function startListening() {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) { setError("Speech recognition not supported on this device."); return; }
+    try {
+      const rec = new SR();
+      rec.lang = "en-US";
+      rec.interimResults = false;
+      rec.maxAlternatives = 1;
+      rec.onresult = (e) => {
+        const transcript = e.results[0][0].transcript;
+        const cmd = v149_matchCommand(transcript);
+        setListening(false);
+        if (cmd) {
+          setLastCmd(cmd);
+          executeCommand(cmd);
+          // Track command
+          upd({ voiceOracleV149: { ...vo, commandsIssued: (vo.commandsIssued || 0) + 1, voiceInteractionCount: (vo.voiceInteractionCount || 0) + 1 } });
+        } else {
+          setLastCmd(`Unrecognized: "${transcript}"`);
+        }
+      };
+      rec.onerror = (e) => { setListening(false); setError(e.error || "Mic error."); };
+      rec.onend = () => setListening(false);
+      rec.start();
+      recRef.current = rec;
+      setListening(true);
+      setError(null);
+    } catch(e) { setError("Command mode unavailable."); }
+  }
+
+  function executeCommand(cmd) {
+    let text = "";
+    switch (cmd) {
+      case "sitrep":
+      case "briefing":  text = v149_buildMorningBriefing(state); break;
+      case "directive": text = state.oracleConsciousness?.strategicDirective || "No directive set."; break;
+      case "memory":    text = v149_buildMemoryReport(state); break;
+      case "threat":    text = v149_buildThreatReport(state); break;
+      case "strategy":  text = v150_buildStrategyReadout(state); break;
+      case "projections": text = v150_buildProjectionReadout(state); break;
+      case "mission": {
+        const missions = (state.missionCommand?.missions || []).filter(m => !m.completed).map(m => m.name).join(". ") || "No active missions.";
+        text = `Today's missions: ${missions}`;
+        break;
+      }
+      default: text = "Command not recognized.";
+    }
+    if (text) onSpeak(text);
+  }
+
+  const cmdLabels = {
+    sitrep: "Situation Report", directive: "Read Directive", memory: "Memory Report",
+    threat: "Threat Report", mission: "Today's Mission", briefing: "Morning Briefing",
+  };
+
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+      {/* Command button */}
+      <button
+        onClick={startListening}
+        disabled={listening}
+        style={{
+          width: "100%", padding: "13px 16px", borderRadius: 11,
+          fontFamily: "var(--fh)", fontSize: ".56rem", fontWeight: 700,
+          letterSpacing: ".16em", cursor: listening ? "not-allowed" : "pointer",
+          textTransform: "uppercase",
+          background: listening ? "rgba(255,0,68,.14)" : "rgba(0,229,255,.08)",
+          border: `1px solid ${listening ? "rgba(255,0,68,.45)" : "rgba(0,229,255,.35)"}`,
+          color: listening ? "var(--r)" : "var(--cy)",
+          animation: listening ? "rec-pulse .6s ease infinite" : "none",
+          transition: "all .18s", WebkitTapHighlightColor: "transparent",
+        }}>
+        {listening ? "🎤 LISTENING..." : "🎤 COMMAND MODE"}
+      </button>
+      {error && (
+        <div style={{ fontFamily: "var(--fm)", fontSize: ".42rem", color: "rgba(255,100,100,.7)", textAlign: "center", fontStyle: "italic" }}>
+          {error}
+        </div>
+      )}
+      {lastCmd && (
+        <div style={{
+          padding: "8px 11px", borderRadius: 9,
+          background: "rgba(0,229,255,.06)", border: "1px solid rgba(0,229,255,.2)",
+          fontFamily: "var(--fm)", fontSize: ".44rem", color: "rgba(0,200,255,.7)", letterSpacing: ".08em",
+        }}>
+          ◎ {cmdLabels[lastCmd] || lastCmd}
+        </div>
+      )}
+      {/* Command hints */}
+      <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+        <div style={{ fontFamily: "var(--fm)", fontSize: ".36rem", color: "rgba(255,255,255,.2)", letterSpacing: ".12em", textTransform: "uppercase", marginBottom: 2 }}>
+          Command Phrases
+        </div>
+        {[
+          "\"Read situation report\"",
+          "\"Read directive\"",
+          "\"Memory report\"",
+          "\"Threat report\"",
+          "\"Today's mission\"",
+        ].map((phrase, i) => (
+          <div key={i} style={{
+            fontFamily: "var(--fm)", fontSize: ".42rem", color: "rgba(0,200,255,.35)",
+            paddingLeft: 10, borderLeft: "1px solid rgba(0,229,255,.15)", fontStyle: "italic",
+          }}>{phrase}</div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// ─── V14.9 VOICE ORACLE MAIN CARD ────────────────────────────
+function V149VoiceOracleCard({ state, upd }) {
+  const [activeTab, setActiveTab] = useState("profile");
+  const [speaking, setSpeaking] = useState(false);
+  const [showOverlay, setShowOverlay] = useState(false);
+  const [overlayLabel, setOverlayLabel] = useState("");
+
+  const vo = state.voiceOracleV149 || { ...INIT_V149.voiceOracleV149 };
+
+  // Stop speech on unmount
+  useEffect(() => {
+    return () => { v149_stop(); };
+  }, []);
+
+  function handleSpeak(text, label = "") {
+    if (!vo.enabled) {
+      // Enable if first use and user clicks
+      upd({ voiceOracleV149: { ...vo, enabled: true, voiceInteractionCount: (vo.voiceInteractionCount || 0) + 1 } });
+    }
+    setShowOverlay(true);
+    setOverlayLabel(label);
+    const now = Date.now();
+    const histEntry = { text: text.slice(0, 120), ts: now, label };
+    const newHistory = [...(vo.speechHistory || []), histEntry].slice(-50);
+    v149_speak(
+      text,
+      vo,
+      () => { setSpeaking(true); },
+      () => { setSpeaking(false); setTimeout(() => setShowOverlay(false), 600); }
+    );
+    upd({
+      voiceOracleV149: {
+        ...vo,
+        enabled: true,
+        lastSpoken: now,
+        speechHistory: newHistory,
+        voiceInteractionCount: (vo.voiceInteractionCount || 0) + 1,
+      }
+    });
+    // Achievement tracking handled by v149_runAchievements
+  }
+
+  function handleBriefing() {
+    const text = v149_buildMorningBriefing(state);
+    handleSpeak(text, "MORNING BRIEFING");
+    upd({ voiceOracleV149: { ...vo, briefingsHeard: (vo.briefingsHeard || 0) + 1 } });
+  }
+
+  function handleDirective() {
+    const text = state.oracleConsciousness?.strategicDirective || "No directive currently set.";
+    handleSpeak(text, "STRATEGIC DIRECTIVE");
+  }
+
+  function handleThreatReport() {
+    handleSpeak(v149_buildThreatReport(state), "THREAT REPORT");
+  }
+
+  function handleMemoryReport() {
+    handleSpeak(v149_buildMemoryReport(state), "MEMORY REPORT");
+  }
+
+  const profile = VOICE_PROFILES_V149.find(p => p.id === vo.profile) || VOICE_PROFILES_V149[0];
+
+  const TABS = [
+    { id: "profile",  label: "Profile"  },
+    { id: "briefing", label: "Briefing" },
+    { id: "readers",  label: "Readers"  },
+    { id: "command",  label: "Command"  },
+    { id: "settings", label: "Settings" },
+  ];
+
+  return (
+    <>
+      <V149OraclePresenceOverlay active={showOverlay} label={overlayLabel} onDone={() => setShowOverlay(false)} />
+
+      <div style={{
+        borderRadius: 14,
+        background: "linear-gradient(160deg, rgba(0,0,8,.97), rgba(0,4,16,.99))",
+        border: "1px solid rgba(0,229,255,.22)",
+        position: "relative", overflow: "hidden",
+        boxShadow: "0 0 32px rgba(0,229,255,.08)",
+      }}>
+        {/* Top accent line */}
+        <div style={{ position: "absolute", top: 0, left: 0, right: 0, height: 1, background: "linear-gradient(90deg, transparent, rgba(0,229,255,.6), transparent)" }} />
+        <div style={{ position: "absolute", inset: 0, background: "radial-gradient(ellipse 60% 40% at 50% 0%, rgba(0,229,255,.05), transparent 70%)", pointerEvents: "none" }} />
+
+        <div style={{ position: "relative", zIndex: 1, padding: "14px 14px 0" }}>
+          {/* Header */}
+          <div style={{ marginBottom: 12 }}>
+            <div style={{ fontFamily: "var(--fm)", fontSize: ".3rem", letterSpacing: ".3em", color: "rgba(0,229,255,.45)", textTransform: "uppercase", marginBottom: 5, display: "flex", alignItems: "center", gap: 7 }}>
+              <div style={{ width: 5, height: 5, borderRadius: "50%", background: "rgba(0,229,255,.8)", boxShadow: "0 0 8px rgba(0,229,255,.6)", animation: speaking ? "orbspeak .4s ease infinite" : "syspulse 2s ease infinite" }} />
+              VOICE ORACLE · V14.9
+            </div>
+            <div style={{ fontFamily: "var(--fh)", fontSize: ".82rem", fontWeight: 900, letterSpacing: ".18em", color: "var(--cy)", textTransform: "uppercase", textShadow: "0 0 20px rgba(0,229,255,.4)" }}>
+              {profile.icon} {profile.id} ORACLE
+            </div>
+            <div style={{ fontFamily: "var(--fm)", fontSize: ".38rem", color: "rgba(0,200,255,.4)", letterSpacing: ".08em", marginTop: 3, fontStyle: "italic" }}>
+              {profile.tone}
+            </div>
+          </div>
+
+          {/* Stats row */}
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 7, marginBottom: 12 }}>
+            {[
+              { label: "Interactions", val: vo.voiceInteractionCount || 0, color: "var(--cy)" },
+              { label: "Briefings",    val: vo.briefingsHeard || 0,         color: "var(--pl)" },
+              { label: "Commands",     val: vo.commandsIssued || 0,         color: "var(--go)" },
+            ].map(s => (
+              <div key={s.label} style={{
+                padding: "8px 9px", borderRadius: 9,
+                background: "rgba(0,0,0,.4)", border: "1px solid rgba(255,255,255,.05)",
+                display: "flex", flexDirection: "column", gap: 2,
+              }}>
+                <div style={{ fontFamily: "var(--fm)", fontSize: ".3rem", color: "var(--dm)", letterSpacing: ".1em", textTransform: "uppercase" }}>{s.label}</div>
+                <div style={{ fontFamily: "var(--fh)", fontSize: ".72rem", fontWeight: 900, color: s.color }}>{s.val}</div>
+              </div>
+            ))}
+          </div>
+
+          {/* Enable toggle */}
+          <div
+            onClick={() => upd({ voiceOracleV149: { ...vo, enabled: !vo.enabled } })}
+            style={{
+              display: "flex", alignItems: "center", justifyContent: "space-between",
+              padding: "9px 12px", borderRadius: 9, cursor: "pointer", marginBottom: 11,
+              background: vo.enabled ? "rgba(0,229,255,.07)" : "rgba(255,255,255,.03)",
+              border: `1px solid ${vo.enabled ? "rgba(0,229,255,.3)" : "rgba(255,255,255,.08)"}`,
+              transition: "all .15s", WebkitTapHighlightColor: "transparent",
+            }}>
+            <span style={{ fontFamily: "var(--fh)", fontSize: ".46rem", fontWeight: 700, color: vo.enabled ? "var(--cy)" : "var(--dm)", letterSpacing: ".12em" }}>
+              ◈ VOICE ORACLE {vo.enabled ? "ONLINE" : "OFFLINE"}
+            </span>
+            <div style={{
+              width: 34, height: 18, borderRadius: 12,
+              background: vo.enabled ? "rgba(0,229,255,.3)" : "rgba(255,255,255,.07)",
+              border: `1px solid ${vo.enabled ? "rgba(0,229,255,.55)" : "rgba(255,255,255,.12)"}`,
+              position: "relative", transition: "all .2s",
+            }}>
+              <div style={{
+                position: "absolute", top: 3, left: vo.enabled ? 17 : 3,
+                width: 10, height: 10, borderRadius: "50%",
+                background: vo.enabled ? "var(--cy)" : "rgba(255,255,255,.25)",
+                transition: "left .2s",
+              }} />
+            </div>
+          </div>
+
+          {/* Tab strip */}
+          <div style={{ display: "flex", gap: 4, overflowX: "auto", marginBottom: 12, scrollbarWidth: "none" }}>
+            {TABS.map(t => (
+              <button key={t.id}
+                onClick={() => setActiveTab(t.id)}
+                style={{
+                  padding: "5px 10px", borderRadius: 7, flexShrink: 0,
+                  fontFamily: "var(--fh)", fontSize: ".36rem", fontWeight: 700,
+                  letterSpacing: ".1em", cursor: "pointer", textTransform: "uppercase",
+                  background: activeTab === t.id ? "rgba(0,229,255,.14)" : "rgba(255,255,255,.04)",
+                  border: `1px solid ${activeTab === t.id ? "rgba(0,229,255,.5)" : "rgba(255,255,255,.07)"}`,
+                  color: activeTab === t.id ? "var(--cy)" : "var(--dm)",
+                  transition: "all .14s", WebkitTapHighlightColor: "transparent",
+                  boxShadow: activeTab === t.id ? "0 0 10px rgba(0,229,255,.2)" : "none",
+                }}>
+                {t.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Tab content */}
+        <div style={{ padding: "0 14px 14px", position: "relative", zIndex: 1 }}>
+
+          {/* PROFILE */}
+          {activeTab === "profile" && (
+            <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+              <div style={{ fontFamily: "var(--fm)", fontSize: ".38rem", letterSpacing: ".18em", color: "rgba(0,200,255,.4)", textTransform: "uppercase", marginBottom: 4 }}>
+                Select Voice Profile
+              </div>
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 7 }}>
+                {VOICE_PROFILES_V149.map(p => (
+                  <button key={p.id}
+                    onClick={() => upd({ voiceOracleV149: { ...vo, profile: p.id } })}
+                    style={{
+                      padding: "10px 11px", borderRadius: 10, cursor: "pointer",
+                      fontFamily: "var(--fh)", fontSize: ".44rem", fontWeight: 700,
+                      letterSpacing: ".1em", textTransform: "uppercase",
+                      background: vo.profile === p.id ? "rgba(0,229,255,.12)" : "rgba(255,255,255,.04)",
+                      border: `1px solid ${vo.profile === p.id ? "rgba(0,229,255,.5)" : "rgba(255,255,255,.08)"}`,
+                      color: vo.profile === p.id ? "var(--cy)" : "var(--dm)",
+                      transition: "all .15s", WebkitTapHighlightColor: "transparent",
+                      display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 3,
+                      textAlign: "left",
+                      boxShadow: vo.profile === p.id ? "0 0 14px rgba(0,229,255,.15)" : "none",
+                    }}>
+                    <span style={{ fontSize: "1rem" }}>{p.icon}</span>
+                    <span>{p.id}</span>
+                    <span style={{ fontFamily: "var(--fm)", fontSize: ".32rem", color: vo.profile === p.id ? "rgba(0,200,255,.5)" : "rgba(255,255,255,.2)", fontWeight: 400, letterSpacing: ".04em", textTransform: "none", fontStyle: "italic" }}>
+                      {p.tone}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* BRIEFING */}
+          {activeTab === "briefing" && (
+            <div style={{ display: "flex", flexDirection: "column", gap: 9 }}>
+              {/* Morning briefing preview */}
+              <div style={{
+                padding: "11px 13px", borderRadius: 10,
+                background: "rgba(0,0,0,.45)", border: "1px solid rgba(0,229,255,.14)",
+              }}>
+                <div style={{ fontFamily: "var(--fm)", fontSize: ".36rem", letterSpacing: ".18em", color: "rgba(0,200,255,.4)", textTransform: "uppercase", marginBottom: 7 }}>
+                  ◈ PREVIEW
+                </div>
+                <div style={{ fontFamily: "var(--fm)", fontSize: ".5rem", color: "rgba(200,220,255,.6)", lineHeight: 1.7, fontStyle: "italic", whiteSpace: "pre-line" }}>
+                  {v149_buildMorningBriefing(state).slice(0, 280)}...
+                </div>
+              </div>
+              <button
+                onClick={handleBriefing}
+                style={{
+                  width: "100%", padding: "12px 16px", borderRadius: 10,
+                  fontFamily: "var(--fh)", fontSize: ".52rem", fontWeight: 700,
+                  letterSpacing: ".14em", cursor: "pointer", textTransform: "uppercase",
+                  background: "linear-gradient(135deg, rgba(0,229,255,.18) 0%, rgba(0,180,255,.1) 100%)",
+                  border: "1px solid rgba(0,229,255,.45)",
+                  color: "var(--cy)", transition: "all .18s", WebkitTapHighlightColor: "transparent",
+                  boxShadow: "0 0 18px rgba(0,229,255,.15)",
+                }}>
+                ▶ PLAY BRIEFING
+              </button>
+              <div style={{ display: "flex", gap: 8 }}>
+                <button onClick={v149_pause} style={{ flex: 1, padding: "8px", borderRadius: 8, fontFamily: "var(--fh)", fontSize: ".4rem", fontWeight: 700, letterSpacing: ".1em", cursor: "pointer", textTransform: "uppercase", background: "rgba(255,255,255,.04)", border: "1px solid rgba(255,255,255,.1)", color: "var(--dm)", WebkitTapHighlightColor: "transparent" }}>⏸ PAUSE</button>
+                <button onClick={v149_resume} style={{ flex: 1, padding: "8px", borderRadius: 8, fontFamily: "var(--fh)", fontSize: ".4rem", fontWeight: 700, letterSpacing: ".1em", cursor: "pointer", textTransform: "uppercase", background: "rgba(255,255,255,.04)", border: "1px solid rgba(255,255,255,.1)", color: "var(--dm)", WebkitTapHighlightColor: "transparent" }}>▶ RESUME</button>
+                <button onClick={v149_stop} style={{ flex: 1, padding: "8px", borderRadius: 8, fontFamily: "var(--fh)", fontSize: ".4rem", fontWeight: 700, letterSpacing: ".1em", cursor: "pointer", textTransform: "uppercase", background: "rgba(255,0,68,.08)", border: "1px solid rgba(255,0,68,.25)", color: "var(--r)", WebkitTapHighlightColor: "transparent" }}>⏹ STOP</button>
+              </div>
+            </div>
+          )}
+
+          {/* READERS */}
+          {activeTab === "readers" && (
+            <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+              {[
+                { label: "🔊 READ DIRECTIVE", fn: handleDirective,   sub: "Reads current strategic directive"  },
+                { label: "⚠ READ THREAT",    fn: handleThreatReport, sub: "Reads active threat status"         },
+                { label: "🧠 MEMORY REPORT",  fn: handleMemoryReport, sub: "Reads full memory matrix report"    },
+                { label: "👑 READ STRATEGY",  fn: () => handleSpeak(v150_buildStrategyReadout(state), "SOVEREIGN STRATEGY"), sub: "Reads reality score, rank, orders" },
+                { label: "🔮 PROJECTIONS",    fn: () => handleSpeak(v150_buildProjectionReadout(state), "FUTURE PROJECTIONS"), sub: "Reads 30/90/365 day projections" },
+              ].map(({ label, fn, sub }) => (
+                <div key={label} style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+                  <button
+                    onClick={fn}
+                    style={{
+                      width: "100%", padding: "11px 14px", borderRadius: 10,
+                      fontFamily: "var(--fh)", fontSize: ".5rem", fontWeight: 700,
+                      letterSpacing: ".13em", cursor: "pointer", textTransform: "uppercase",
+                      background: "rgba(0,229,255,.07)", border: "1px solid rgba(0,229,255,.28)",
+                      color: "var(--cy)", transition: "all .18s", WebkitTapHighlightColor: "transparent",
+                      textAlign: "left",
+                    }}>
+                    {label}
+                  </button>
+                  <div style={{ fontFamily: "var(--fm)", fontSize: ".38rem", color: "rgba(0,200,255,.3)", paddingLeft: 6, fontStyle: "italic" }}>{sub}</div>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {/* COMMAND */}
+          {activeTab === "command" && (
+            <V149CommandMode
+              state={state}
+              upd={upd}
+              vo={vo}
+              onSpeak={(text) => handleSpeak(text, "COMMAND EXECUTION")}
+            />
+          )}
+
+          {/* SETTINGS */}
+          {activeTab === "settings" && (
+            <V149SpeechSettingsPanel vo={vo} upd={upd} />
+          )}
+
+        </div>
+      </div>
+    </>
+  );
+}
+
+// ─── V14.9 THREAT ALERT ENGINE (background component) ─────────
+function V149ThreatAlertEngine({ state, upd }) {
+  const prevSeverityRef = useRef(null);
+
+  useEffect(() => {
+    const vo = state.voiceOracleV149 || INIT_V149.voiceOracleV149;
+    if (!vo.enabled || !vo.autoThreatWarnings) return;
+
+    const severity = state.oracleConsciousness?.threatSeverity || "LOW";
+    const prevSeverity = prevSeverityRef.current;
+
+    if (severity === "HIGH" && prevSeverity !== "HIGH") {
+      const now = Date.now();
+      const lastAlert = vo.lastThreatAlertAt || 0;
+      // 30-minute cooldown
+      if (now - lastAlert < 30 * 60 * 1000) return;
+      const text = "Warning. Discipline breach pattern detected. Immediate corrective action required.";
+      v149_speak(text, vo);
+      upd({ voiceOracleV149: { ...vo, lastThreatAlertAt: now, voiceInteractionCount: (vo.voiceInteractionCount || 0) + 1 } });
+    }
+    prevSeverityRef.current = severity;
+  }, [state.oracleConsciousness?.threatSeverity]); // eslint-disable-line
+
+  return null;
+}
+
+// ─── V14.9 DAILY INTELLIGENCE REPORT ENGINE ───────────────────
+function V149DailyReportEngine({ state, upd }) {
+  useEffect(() => {
+    const vo = state.voiceOracleV149 || INIT_V149.voiceOracleV149;
+    const today = new Date().toISOString().slice(0, 10);
+    if (vo.lastDailyReportDate === today) return;
+
+    const report = v149_buildDailyIntelligenceReport(state);
+    const reports = [...(vo.dailyReports || []).filter(r => r.date !== today), report].slice(-30);
+
+    upd({
+      voiceOracleV149: {
+        ...vo,
+        dailyReports: reports,
+        lastDailyReportDate: today,
+      }
+    });
+  }, []); // eslint-disable-line
+
+  return null;
+}
+
+// ─── V14.9 ACHIEVEMENT DEFINITIONS ───────────────────────────
+function v149_runAchievements(state) {
+  const vo = state.voiceOracleV149 || INIT_V149.voiceOracleV149;
+  const as = state.achievementSystem || {};
+  const unlocked = new Set(as.unlocked || []);
+
+  const checks = [
+    { id: "first_transmission", cond: (vo.voiceInteractionCount || 0) >= 1 },
+    { id: "oracle_listener",    cond: (vo.briefingsHeard || 0) >= 10         },
+    { id: "command_master",     cond: (vo.commandsIssued || 0) >= 25         },
+    { id: "conscious_link",     cond: (vo.voiceInteractionCount || 0) >= 100  },
+  ];
+
+  const newUnlocked = [];
+  for (const c of checks) {
+    if (c.cond && !unlocked.has(c.id)) {
+      unlocked.add(c.id);
+      newUnlocked.push(c.id);
+    }
+  }
+  return { updatedUnlocked: [...unlocked], newUnlocked };
+}
+
+// ════════════════════════════════════════════════════════════
+// ASCENSION OS V15.1 — LIFE OPERATING SYSTEM ARC
+// ════════════════════════════════════════════════════════════
+
+// ─── V15.1 RADAR CHART (SVG) ──────────────────────────────────
+function V151LifeRadar({ domains }) {
+  const keys = ["money","body","mind","learning","relationships","projects","discipline","recovery"];
+  const meta = V151_DOMAIN_META;
+  const cx = 120, cy = 120, r = 90;
+  const n = keys.length;
+  const toXY = (i, val) => {
+    const angle = (Math.PI * 2 * i) / n - Math.PI / 2;
+    const dist  = (val / 100) * r;
+    return [cx + dist * Math.cos(angle), cy + dist * Math.sin(angle)];
+  };
+  const bgRings = [0.25, 0.5, 0.75, 1.0];
+  const polyPoints = keys.map((k, i) => toXY(i, domains[k] || 50)).map(p => p.join(",")).join(" ");
+
+  return (
+    <svg viewBox="0 0 240 240" width="100%" height="220" className="v151-radar-svg" style={{ overflow:"visible" }}>
+      {/* BG rings */}
+      {bgRings.map((pct, ri) => (
+        <polygon key={ri}
+          points={keys.map((_, i) => toXY(i, pct * 100).join(",")).join(" ")}
+          fill="none" stroke="rgba(255,255,255,.06)" strokeWidth="1"
+        />
+      ))}
+      {/* Axis lines */}
+      {keys.map((k, i) => {
+        const [x, y] = toXY(i, 100);
+        return <line key={k} x1={cx} y1={cy} x2={x} y2={y} stroke="rgba(255,255,255,.07)" strokeWidth="1" />;
+      })}
+      {/* Data polygon */}
+      <polygon
+        points={polyPoints}
+        fill="rgba(0,229,255,.10)"
+        stroke="rgba(0,229,255,.55)"
+        strokeWidth="1.5"
+        strokeLinejoin="round"
+        style={{ filter:"drop-shadow(0 0 8px rgba(0,229,255,.35))" }}
+      />
+      {/* Data points */}
+      {keys.map((k, i) => {
+        const [x, y] = toXY(i, domains[k] || 50);
+        const m = meta[k] || {};
+        return (
+          <circle key={k} cx={x} cy={y} r="3.5"
+            fill={m.color || "#00e5ff"}
+            style={{ filter:`drop-shadow(0 0 5px ${m.color || "#00e5ff"})` }}
+          />
+        );
+      })}
+      {/* Labels */}
+      {keys.map((k, i) => {
+        const [x, y] = toXY(i, 115);
+        const m = meta[k] || {};
+        return (
+          <text key={k} x={x} y={y}
+            textAnchor="middle" dominantBaseline="middle"
+            fontSize="9" fill="rgba(200,220,255,.55)"
+            fontFamily="'Share Tech Mono', monospace"
+            style={{ letterSpacing: ".04em" }}
+          >
+            {(m.label || k).toUpperCase().slice(0, 8)}
+          </text>
+        );
+      })}
+      {/* Center label */}
+      <text x={cx} y={cy} textAnchor="middle" dominantBaseline="middle"
+        fontSize="8" fill="rgba(255,215,0,.3)"
+        fontFamily="'Share Tech Mono', monospace"
+        style={{ letterSpacing:".08em" }}
+      >
+        LIFE
+      </text>
+    </svg>
+  );
+}
+
+// ─── V15.1 ASCENDED BADGE ─────────────────────────────────────
+function V151AscendedBadge({ state }) {
+  const lifeScore = state.lifeOS?.overallLifeScore || 0;
+  const discipline = state.discipline?.score || 0;
+  const alignment  = state.sovereignAI?.identityAlignment || 0;
+  const ascended   = lifeScore > 90 && discipline > 90 && alignment > 90;
+  if (!ascended) return null;
+  return (
+    <div className="v151-ascended-badge">
+      <div className="v151-ascended-crown">👑</div>
+      <div>
+        <div className="v151-ascended-label">ASCENDED</div>
+        <div className="v151-ascended-sub">Life Score {lifeScore} · Disc {discipline} · Align {alignment}</div>
+      </div>
+    </div>
+  );
+}
+
+// ─── V15.1 STABILITY METER ─────────────────────────────────────
+function V151StabilityMeter({ score }) {
+  const stab = v151_getStabilityLevel(score);
+  const pct  = score;
+  return (
+    <div className="v151-stability-meter">
+      <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:2 }}>
+        <div style={{ fontFamily:"var(--fm)", fontSize:".34rem", letterSpacing:".22em", color:"rgba(255,255,255,.3)", textTransform:"uppercase" }}>
+          LIFE STABILITY
+        </div>
+        <div style={{ fontFamily:"var(--fh)", fontSize:".6rem", fontWeight:900, color:stab.color, textShadow:`0 0 12px ${stab.color}55` }}>
+          {stab.label}
+        </div>
+      </div>
+      <div className="v151-sm-bar-wrap">
+        <div className="v151-sm-bar-fill" style={{ width:`${pct}%` }} />
+        <div className="v151-sm-indicator" style={{ left:`${pct}%`, "--v151-sm-col":stab.color }} />
+      </div>
+      <div className="v151-sm-labels">
+        <span>CHAOS</span>
+        <span>UNSTABLE</span>
+        <span>CONTROLLED</span>
+        <span>STABLE</span>
+        <span>OPTIMAL</span>
+      </div>
+    </div>
+  );
+}
+
+// ─── V15.1 LIFE REPORT CARD ─────────────────────────────────────
+function V151LifeReportCard({ state }) {
+  const los    = state.lifeOS || INIT_V151.lifeOS;
+  const score  = los.overallLifeScore || 0;
+  const ls     = v151_getLifeState(score);
+  const stab   = v151_getStabilityLevel(score);
+
+  // Growth rate: compare to previous day if available
+  const hist   = los.history || [];
+  const prev   = hist.length >= 2 ? hist[hist.length - 2]?.score : null;
+  const growth = prev != null ? score - prev : 0;
+  const growthLabel = growth > 0 ? `+${growth}` : growth < 0 ? `${growth}` : "—";
+  const growthColor = growth > 0 ? "var(--gr)" : growth < 0 ? "var(--r)" : "var(--dm)";
+
+  return (
+    <div className="c" style={{ background:"rgba(0,0,14,.96)", border:"1px solid rgba(255,215,0,.15)", position:"relative", overflow:"hidden" }}>
+      <div style={{ position:"absolute", top:0, left:0, right:0, height:1, background:"linear-gradient(90deg,transparent,rgba(255,215,0,.4),transparent)" }} />
+      <div className="v151-card-tag" style={{ color:"rgba(255,200,0,.5)" }}>
+        <div className="v151-card-dot" style={{ background:"rgba(255,200,0,.8)", boxShadow:"0 0 6px rgba(255,200,0,.4)" }} />
+        DAILY LIFE REPORT · V15.1
+      </div>
+      <div className="v151-card-title">TODAY'S LIFE STATUS</div>
+
+      {/* Life Score Hero */}
+      <div className="v151-life-score-hero">
+        <div className="v151-score-num" style={{ color: ls.color }}>{score}</div>
+        <div className="v151-score-label">OVERALL LIFE SCORE</div>
+        <div className="v151-state-badge" style={{ border:`1px solid ${ls.color}55` }}>
+          <div className="v151-state-icon">{ls.icon}</div>
+          <div className="v151-state-text" style={{ color:ls.color }}>{ls.label}</div>
+        </div>
+      </div>
+
+      {/* Report grid */}
+      <div className="v151-report-grid">
+        <div className="v151-report-cell">
+          <div className="v151-report-cell-lbl">Reality State</div>
+          <div className="v151-report-cell-val" style={{ color:ls.color, fontSize:".52rem", fontFamily:"var(--fh)", fontWeight:900, letterSpacing:".08em" }}>{ls.label}</div>
+        </div>
+        <div className="v151-report-cell">
+          <div className="v151-report-cell-lbl">Growth Rate</div>
+          <div className="v151-report-cell-val" style={{ color:growthColor }}>{growthLabel}</div>
+        </div>
+        <div className="v151-report-cell">
+          <div className="v151-report-cell-lbl">Stability</div>
+          <div className="v151-report-cell-val" style={{ color:stab.color, fontSize:".52rem", fontFamily:"var(--fh)", fontWeight:900, letterSpacing:".08em" }}>{stab.label}</div>
+        </div>
+        <div className="v151-report-cell">
+          <div className="v151-report-cell-lbl">Threat Level</div>
+          <div className="v151-report-cell-val" style={{
+            color: los.threatLevel === "CRITICAL" ? "#ff0044" : los.threatLevel === "HIGH" ? "#ff6600" : los.threatLevel === "MEDIUM" ? "#ff9900" : "var(--gr)",
+            fontSize:".52rem", fontFamily:"var(--fh)", fontWeight:900, letterSpacing:".08em"
+          }}>{los.threatLevel}</div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── V15.1 DOMAIN GRID ────────────────────────────────────────
+function V151DomainGrid({ domains, strongest, weakest }) {
+  const keys = Object.keys(V151_DOMAIN_META);
+  return (
+    <div className="v151-domain-grid">
+      {keys.map(k => {
+        const m   = V151_DOMAIN_META[k];
+        const val = domains[k] ?? 50;
+        const isStr = k === strongest;
+        const isWk  = k === weakest;
+        return (
+          <div key={k}
+            className={`v151-domain-cell${isStr ? " strongest" : isWk ? " weakest" : ""}`}
+            style={{ "--v151-dc-col": `${m.color}55` }}
+          >
+            <div style={{ display:"flex", alignItems:"center", gap:7, marginBottom:5 }}>
+              <div className="v151-dc-icon">{m.icon}</div>
+              <div className="v151-dc-label">{m.label}{isStr ? " ★" : isWk ? " ▼" : ""}</div>
+            </div>
+            <div className="v151-dc-val" style={{ color:m.color, textShadow:`0 0 12px ${m.color}44` }}>{val}</div>
+            <div className="v151-dc-bar-outer">
+              <div className="v151-dc-bar-fill" style={{
+                width:`${val}%`, background:m.color,
+                boxShadow:`0 0 5px ${m.color}88`
+              }} />
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+// ─── V15.1 LIFE DIAGNOSTIC PANEL ─────────────────────────────
+function V151DiagnosticPanel({ los }) {
+  const meta = V151_DOMAIN_META;
+  const strongest = los.strongestDomain;
+  const weakest   = los.weakestDomain;
+  const stMeta    = meta[strongest] || { label:strongest, icon:"⬆", color:"#00ff88" };
+  const wkMeta    = meta[weakest]   || { label:weakest,   icon:"⚠",  color:"#ff0044" };
+  const threatLabel = los.threatLevel;
+  const oppLabel    = los.opportunityLevel;
+
+  return (
+    <div className="c" style={{ background:"rgba(0,0,14,.96)", border:"1px solid rgba(0,229,255,.12)", position:"relative", overflow:"hidden" }}>
+      <div style={{ position:"absolute", top:0, left:0, right:0, height:1, background:"linear-gradient(90deg,transparent,rgba(0,229,255,.35),transparent)" }} />
+      <div className="v151-card-tag" style={{ color:"rgba(0,200,255,.5)" }}>
+        <div className="v151-card-dot" style={{ background:"rgba(0,200,255,.8)", boxShadow:"0 0 6px rgba(0,200,255,.4)" }} />
+        LIFE DIAGNOSTIC ENGINE · V15.1
+      </div>
+      <div className="v151-card-title">LIFE DIAGNOSTIC</div>
+      <div className="v151-diag-grid">
+        <div className="v151-diag-cell" style={{ borderColor:"rgba(0,255,136,.2)" }}>
+          <div className="v151-diag-tag" style={{ color:"rgba(0,200,100,.5)" }}>STRONGEST</div>
+          <div className="v151-diag-icon">{stMeta.icon}</div>
+          <div className="v151-diag-name" style={{ color:stMeta.color }}>{stMeta.label || "—"}</div>
+          <div style={{ fontFamily:"var(--fm)", fontSize:".32rem", color:"rgba(255,255,255,.3)", marginTop:2 }}>
+            Score: {(los.domains || {})[strongest] ?? "—"}/100
+          </div>
+        </div>
+        <div className="v151-diag-cell" style={{ borderColor:"rgba(255,0,44,.2)" }}>
+          <div className="v151-diag-tag" style={{ color:"rgba(255,80,80,.5)" }}>WEAKEST</div>
+          <div className="v151-diag-icon">{wkMeta.icon}</div>
+          <div className="v151-diag-name" style={{ color:wkMeta.color }}>{wkMeta.label || "—"}</div>
+          <div style={{ fontFamily:"var(--fm)", fontSize:".32rem", color:"rgba(255,255,255,.3)", marginTop:2 }}>
+            Score: {(los.domains || {})[weakest] ?? "—"}/100
+          </div>
+        </div>
+        <div className="v151-diag-cell" style={{ borderColor:"rgba(255,80,0,.2)" }}>
+          <div className="v151-diag-tag" style={{ color:"rgba(255,100,0,.5)" }}>THREAT LEVEL</div>
+          <div className="v151-diag-icon">⚡</div>
+          <div className="v151-diag-name" style={{
+            color: threatLabel === "CRITICAL" ? "#ff0044" : threatLabel === "HIGH" ? "#ff6600" : threatLabel === "MEDIUM" ? "#ff9900" : "#00ff88"
+          }}>{threatLabel}</div>
+          <div style={{ fontFamily:"var(--fm)", fontSize:".32rem", color:"rgba(255,255,255,.3)", marginTop:2 }}>Lowest domain score</div>
+        </div>
+        <div className="v151-diag-cell" style={{ borderColor:"rgba(0,200,100,.2)" }}>
+          <div className="v151-diag-tag" style={{ color:"rgba(0,180,100,.5)" }}>OPPORTUNITY</div>
+          <div className="v151-diag-icon">🎯</div>
+          <div className="v151-diag-name" style={{
+            color: oppLabel === "HIGH" ? "#00ff88" : oppLabel === "MEDIUM" ? "#ffaa00" : "var(--dm)"
+          }}>{oppLabel}</div>
+          <div style={{ fontFamily:"var(--fm)", fontSize:".32rem", color:"rgba(255,255,255,.3)", marginTop:2 }}>Highest domain peak</div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── V15.1 LIFE TIMELINE ─────────────────────────────────────
+function V151LifeTimeline({ history }) {
+  const last30 = (history || []).slice(-30).reverse();
+  if (last30.length === 0) {
+    return (
+      <div style={{ padding:"14px 0", textAlign:"center", fontFamily:"var(--fm)", fontSize:".44rem", color:"var(--dm)", fontStyle:"italic" }}>
+        No history yet. Your timeline begins today.
+      </div>
+    );
+  }
+  return (
+    <div style={{ maxHeight:240, overflowY:"auto" }}>
+      {last30.map((entry, i) => {
+        const ls = v151_getLifeState(entry.score || 0);
+        return (
+          <div key={i} className="v151-timeline-row">
+            <div className="v151-timeline-date">{(entry.date || "").slice(5)}</div>
+            <div className="v151-timeline-score" style={{ color:ls.color }}>{entry.score || 0}</div>
+            <div className="v151-timeline-bar-outer">
+              <div className="v151-timeline-bar-fill" style={{ width:`${entry.score || 0}%` }} />
+            </div>
+            <div className="v151-timeline-state" style={{ color:ls.color }}>{ls.label}</div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+// ─── V15.1 ORACLE LIFE ANALYST ────────────────────────────────
+function V151OracleLifeAnalyst({ state }) {
+  const [activeDomain, setActiveDomain] = useState("money");
+  const [analysis, setAnalysis] = useState({});
+  const los = state.lifeOS || INIT_V151.lifeOS;
+  const domains = ["money","body","mind","learning","projects"];
+
+  function getAnalysis(domain) {
+    if (analysis[domain]) return analysis[domain];
+    const score = (los.domains || {})[domain] ?? 50;
+    const lines = {
+      money: score >= 70
+        ? "Capital discipline is holding. Vault balance is healthy and risk exposure is controlled. Continue building consistently — you are on a trajectory toward financial sovereignty."
+        : score >= 40
+        ? "Money performance is functional but below optimal. Increase vault deposits, reduce breach risk, and track every session. Small discipline gaps here compound negatively over time."
+        : "Financial system is in danger zone. Crimson lock risk is elevated. Halt impulsive action, journal today's session, and rebuild the safety protocol from zero.",
+      body: score >= 70
+        ? "Physical protocol is active and consistent. Gym streak and body data are logging correctly. Your physical discipline is feeding directly into your mental performance edge."
+        : score >= 40
+        ? "Body training is partial. Increase gym frequency and log bodyweight regularly. Physical performance is the foundation — neglecting it destabilizes all other domains."
+        : "Body protocol has stalled. The gym is not optional. Physical inertia signals broader identity drift. Begin movement today — any form of protocol activation counts.",
+      mind: score >= 70
+        ? "Mind state is focused and operational. Monk Mode and focus sessions are producing clarity. You are operating from a clean cognitive baseline — protect it."
+        : score >= 40
+        ? "Mental clarity is moderate. Increase Monk Mode usage and reduce stimulation windows. The mind domain at this level is a ceiling on every other system's performance."
+        : "Mental system is scattered. No monk sessions logged, no focus blocks active. Begin with 10 minutes of silence. Identity cannot be built in noise.",
+      learning: score >= 70
+        ? "Learning trajectory is ascending. Mastery domains are developing and Oracle interactions are driving compound intelligence growth."
+        : score >= 40
+        ? "Learning pace is slow. Increase Oracle usage, track mastery domain progression weekly, and schedule dedicated study blocks. Growth compounds only if you feed it."
+        : "Learning has stalled. Mastery domains are stagnant. Begin one structured session today. Knowledge unused is identity potential locked away.",
+      projects: score >= 70
+        ? "Execution is strong. Mission completion rates are high and focus sessions are converting to real output. You are operating at tactical capacity."
+        : score >= 40
+        ? "Project execution is partial. Mission completion rates need improvement. Prioritize top 3 daily and close them before midnight. Execution is identity made visible."
+        : "Projects are inactive. Mission system is not converting. Pick one task today — execute it fully. A single completed mission breaks inertia and restores momentum.",
+    };
+    const result = lines[domain] || "Domain data is being processed. Continue all protocols and check back after completing today's missions.";
+    setAnalysis(prev => ({ ...prev, [domain]: result }));
+    return result;
+  }
+
+  return (
+    <div className="v151-oracle-analyst">
+      <div className="v151-card-tag" style={{ color:"rgba(0,200,255,.5)" }}>
+        <div className="v151-card-dot" style={{ background:"rgba(0,200,255,.8)", boxShadow:"0 0 6px rgba(0,200,255,.4)" }} />
+        ORACLE LIFE ANALYST · V15.1
+      </div>
+      <div className="v151-card-title">DOMAIN INTELLIGENCE</div>
+
+      <div className="v151-analyst-domain-tabs">
+        {domains.map(d => (
+          <button key={d}
+            className={`v151-analyst-tab${activeDomain === d ? " active" : ""}`}
+            onClick={() => setActiveDomain(d)}
+          >
+            {V151_DOMAIN_META[d]?.icon} {(V151_DOMAIN_META[d]?.label || d).slice(0,7).toUpperCase()}
+          </button>
+        ))}
+      </div>
+
+      <div className="v151-analyst-result">
+        "{getAnalysis(activeDomain)}"
+      </div>
+
+      <div style={{ marginTop:8, display:"flex", justifyContent:"space-between", fontFamily:"var(--fm)", fontSize:".32rem", color:"rgba(255,255,255,.22)", letterSpacing:".06em" }}>
+        <span>ORACLE ASSESSMENT</span>
+        <span>Score: {(los.domains || {})[activeDomain] ?? "—"}/100</span>
+      </div>
+    </div>
+  );
+}
+
+// ─── V15.1 MAIN DASHBOARD ────────────────────────────────────
+function V151LifeOSDashboard({ state, upd }) {
+  useEffect(() => { injectCSS_V151(); }, []);
+  const los = state.lifeOS || INIT_V151.lifeOS;
+
+  return (
+    <div style={{ display:"flex", flexDirection:"column", gap:11 }}>
+
+      {/* PAGE HEADER */}
+      <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", padding:"6px 2px 4px" }}>
+        <div>
+          <div style={{ fontFamily:"var(--fh)", fontSize:".86rem", fontWeight:700, color:"var(--go)", letterSpacing:".12em", textShadow:"0 0 18px rgba(255,215,0,.35)", textTransform:"uppercase" }}>
+            LIFE OS
+          </div>
+          <div style={{ fontFamily:"var(--fm)", fontSize:".36rem", color:"var(--dm)", letterSpacing:".16em", textTransform:"uppercase", marginTop:1 }}>
+            v15.1 · Life Operating System Arc
+          </div>
+        </div>
+        <div style={{ fontFamily:"var(--fm)", fontSize:".32rem", color:"rgba(255,215,0,.35)", letterSpacing:".12em", textAlign:"right" }}>
+          <div style={{ color:"rgba(255,255,255,.2)" }}>LAST EVAL</div>
+          <div>{los.lastEvaluation ? los.lastEvaluation.slice(5,16) : "—"}</div>
+        </div>
+      </div>
+
+      {/* ASCENDED BADGE (conditional) */}
+      <V151AscendedBadge state={state} />
+
+      {/* DAILY LIFE REPORT */}
+      <V151LifeReportCard state={state} />
+
+      {/* STABILITY METER */}
+      <V151StabilityMeter score={los.overallLifeScore || 0} />
+
+      {/* LIFE RADAR */}
+      <div className="c" style={{ background:"rgba(0,0,14,.96)", border:"1px solid rgba(0,229,255,.12)", position:"relative", overflow:"hidden" }}>
+        <div style={{ position:"absolute", top:0, left:0, right:0, height:1, background:"linear-gradient(90deg,transparent,rgba(0,229,255,.35),transparent)" }} />
+        <div className="v151-card-tag" style={{ color:"rgba(0,200,255,.5)" }}>
+          <div className="v151-card-dot" style={{ background:"rgba(0,200,255,.8)", boxShadow:"0 0 6px rgba(0,200,255,.4)" }} />
+          LIFE RADAR · V15.1
+        </div>
+        <div className="v151-card-title">LIFE RADAR</div>
+        <div className="v151-radar-wrap">
+          <V151LifeRadar domains={los.domains || INIT_V151.lifeOS.domains} />
+        </div>
+      </div>
+
+      {/* DOMAIN GRID */}
+      <div className="c" style={{ background:"rgba(0,0,14,.96)", border:"1px solid rgba(255,215,0,.12)", position:"relative", overflow:"hidden" }}>
+        <div style={{ position:"absolute", top:0, left:0, right:0, height:1, background:"linear-gradient(90deg,transparent,rgba(255,215,0,.3),transparent)" }} />
+        <div className="v151-card-tag" style={{ color:"rgba(255,200,0,.5)" }}>
+          <div className="v151-card-dot" style={{ background:"rgba(255,200,0,.8)", boxShadow:"0 0 6px rgba(255,200,0,.4)" }} />
+          DOMAIN SCORES · V15.1
+        </div>
+        <div className="v151-card-title">LIFE DOMAINS</div>
+        <V151DomainGrid
+          domains={los.domains || INIT_V151.lifeOS.domains}
+          strongest={los.strongestDomain}
+          weakest={los.weakestDomain}
+        />
+      </div>
+
+      {/* LIFE DIAGNOSTIC */}
+      <V151DiagnosticPanel los={los} />
+
+      {/* ORACLE LIFE ANALYST */}
+      <V151OracleLifeAnalyst state={state} />
+
+      {/* LIFE TIMELINE */}
+      <div className="c" style={{ background:"rgba(0,0,14,.96)", border:"1px solid rgba(119,0,238,.15)", position:"relative", overflow:"hidden" }}>
+        <div style={{ position:"absolute", top:0, left:0, right:0, height:1, background:"linear-gradient(90deg,transparent,rgba(119,0,238,.4),transparent)" }} />
+        <div className="v151-card-tag" style={{ color:"rgba(180,100,255,.5)" }}>
+          <div className="v151-card-dot" style={{ background:"rgba(180,100,255,.8)", boxShadow:"0 0 6px rgba(180,100,255,.4)" }} />
+          LIFE TIMELINE · V15.1
+        </div>
+        <div className="v151-card-title">30-DAY HISTORY</div>
+        <V151LifeTimeline history={los.history} />
+      </div>
+
+    </div>
+  );
+}
+
+// ─── V15.1 BACKGROUND ENGINE ──────────────────────────────────
+function V151LifeOSEngine({ state, upd }) {
+  useEffect(() => { injectCSS_V151(); }, []);
+
+  useEffect(() => {
+    const today = new Date().toISOString().slice(0, 16); // minute precision
+    const los   = state.lifeOS || INIT_V151.lifeOS;
+
+    // Re-evaluate every 5 minutes or on first load
+    const lastEval = los.lastEvaluation || "";
+    const minutesSinceLast = lastEval
+      ? (Date.now() - new Date(lastEval).getTime()) / 60000
+      : 999;
+
+    if (minutesSinceLast < 5) return;
+
+    const eval_ = v151_evalLifeOS(state);
+    const todayDate = new Date().toISOString().slice(0, 10);
+
+    // Build snapshot for timeline (one per day)
+    const existingHistory = los.history || [];
+    const alreadyToday = existingHistory.some(e => e.date === todayDate);
+    const newHistory = alreadyToday
+      ? existingHistory.map(e => e.date === todayDate
+          ? { ...e, score:eval_.score, state:v151_getLifeState(eval_.score).label, domains:eval_.domains }
+          : e)
+      : [...existingHistory, {
+          date:    todayDate,
+          score:   eval_.score,
+          state:   v151_getLifeState(eval_.score).label,
+          domains: eval_.domains,
+        }].slice(-30);
+
+    upd({
+      lifeOS: {
+        ...los,
+        overallLifeScore:  eval_.score,
+        domains:           eval_.domains,
+        strongestDomain:   eval_.strongest,
+        weakestDomain:     eval_.weakest,
+        threatLevel:       eval_.threatLevel,
+        opportunityLevel:  eval_.opportunityLevel,
+        lastEvaluation:    today,
+        history:           newHistory,
+      }
+    });
+  }, [
+    state.missionCommand?.missions?.length,
+    state.discipline?.streak,
+    state.discipline?.score,
+    state.gym?.weekDone,
+    state.monkMode?.sessionsCompleted,
+    state.executionEngine?.focusSessionsCompleted,
+  ]); // eslint-disable-line
+
+  return null;
+}
+// ─── END V15.1 LIFE OPERATING SYSTEM ARC ────────────────────
+
+// ════════════════════════════════════════════════════════════
+//   ASCENSION OS V15.2 — WAR ECONOMY ARC
+//   BASE: V15.1 LIFE OPERATING SYSTEM ARC
+//   ─────────────────────────────────────────────────────────
+//   NEW IN V15.2:
+//   · INIT_V152 — warEconomy state (netWorth, economyScore, etc.)
+//   · NET WORTH ENGINE — cash + TRX + savings + capital
+//   · ECONOMY SCORE ENGINE — 0-100 composite
+//   · CAPITAL SHIELD SYSTEM — 5 levels
+//   · FINANCIAL THREAT ENGINE — detect overspend / collapse
+//   · FINANCIAL OPPORTUNITY ENGINE — detect growth signals
+//   · FINANCIAL RANK SYSTEM — BROKE CIVILIAN → SOVEREIGN TYCOON
+//   · WAR ECONOMY DASHBOARD — full financial command center
+//   · ORACLE ECONOMIST MODE — capital/savings advice
+//   · CASH FLOW ANALYSIS — income/expenses/trends
+//   · FINANCIAL CAMPAIGNS — objectives with completion tracking
+//   · WAR ROOM INTEGRATION — economy intel injected
+//   · VOICE ORACLE INTEGRATION — reads economy data
+//   · LIFE OS INTEGRATION — Economy Score contributes to Life Score
+//   · CSS_V152 — prefixed v152-
+//   · v152_migrateState — safe migration with all guards
+//   · NO BREAKING CHANGES · ALL V15.1 SYSTEMS INTACT
+// ════════════════════════════════════════════════════════════
+
+// ─── V15.2 INIT ───────────────────────────────────────────────
+const INIT_V152 = {
+  warEconomy: {
+    netWorth: 0,
+    cash: 0,
+    trxBalance: 0,
+    savings: 0,
+    capital: 0,
+    monthlyIncome: 0,
+    monthlyExpenses: 0,
+    savingsRate: 0,
+    economyScore: 50,
+    capitalShield: 100,
+    financialThreat: null,
+    financialOpportunity: null,
+    financialRank: "BROKE CIVILIAN",
+    history: [],       // daily snapshots, max 60
+    campaigns: [],     // financial objectives
+    lastEvaluation: null,
+  },
+};
+
+// ─── V15.2 MIGRATION GUARD ────────────────────────────────────
+function v152_migrateState(saved) {
+  if (!saved.warEconomy || typeof saved.warEconomy !== "object") {
+    saved.warEconomy = { ...INIT_V152.warEconomy };
+  } else {
+    const def = INIT_V152.warEconomy;
+    Object.keys(def).forEach(k => {
+      if (saved.warEconomy[k] === undefined) saved.warEconomy[k] = def[k];
+    });
+  }
+  if (!Array.isArray(saved.warEconomy.history)) saved.warEconomy.history = [];
+  if (!Array.isArray(saved.warEconomy.campaigns)) saved.warEconomy.campaigns = [];
+  if (saved.warEconomy.history.length > 60) saved.warEconomy.history = saved.warEconomy.history.slice(-60);
+  return saved;
+}
+
+// ─── V15.2 FINANCIAL RANK SYSTEM ─────────────────────────────
+const V152_FINANCIAL_RANKS = [
+  { rank: "BROKE CIVILIAN",      min: 0,    color: "#ff0044", icon: "☠" },
+  { rank: "SURVIVOR",            min: 10,   color: "#ff6600", icon: "⚠" },
+  { rank: "BUILDER",             min: 25,   color: "#ffaa00", icon: "◈" },
+  { rank: "CAPITAL OPERATOR",    min: 40,   color: "#00e5ff", icon: "◎" },
+  { rank: "FINANCIAL COMMANDER", min: 60,   color: "#00ff88", icon: "⚔" },
+  { rank: "WARLORD",             min: 75,   color: "#bb55ff", icon: "♛" },
+  { rank: "SOVEREIGN TYCOON",    min: 90,   color: "#ffd700", icon: "👑" },
+];
+
+function v152_getFinancialRank(score) {
+  for (let i = V152_FINANCIAL_RANKS.length - 1; i >= 0; i--) {
+    if (score >= V152_FINANCIAL_RANKS[i].min) return V152_FINANCIAL_RANKS[i];
+  }
+  return V152_FINANCIAL_RANKS[0];
+}
+
+// ─── V15.2 CAPITAL SHIELD SYSTEM ─────────────────────────────
+function v152_getCapitalShield(we) {
+  const savings = we.savings || 0;
+  const monthlyExpenses = we.monthlyExpenses || 1;
+  const months = savings / Math.max(monthlyExpenses, 1);
+  if (months >= 12) return { level: "INVINCIBLE",  color: "#ffd700", pct: 100, icon: "🛡" };
+  if (months >= 6)  return { level: "FORTIFIED",   color: "#00ff88", pct: 85,  icon: "⬟" };
+  if (months >= 3)  return { level: "STABLE",      color: "#00e5ff", pct: 60,  icon: "◎" };
+  if (months >= 1)  return { level: "WEAK",        color: "#ff9900", pct: 30,  icon: "◌" };
+  return               { level: "CRITICAL",   color: "#ff0044", pct: 10,  icon: "⚠" };
+}
+
+// ─── V15.2 ECONOMY SCORE ENGINE ──────────────────────────────
+function v152_calcEconomyScore(we) {
+  const income     = we.monthlyIncome   || 0;
+  const expenses   = we.monthlyExpenses || 0;
+  const savings    = we.savings         || 0;
+  const capital    = we.capital         || 0;
+  const netWorth   = we.netWorth        || 0;
+
+  // Income Stability (0-20): income > 0 = 10, high = 20
+  const incomeScore = income >= 5000 ? 20 : income >= 2000 ? 15 : income >= 500 ? 10 : income > 0 ? 5 : 0;
+
+  // Savings Rate (0-25): savingsRate
+  const savRate = income > 0 ? Math.min(1, (income - expenses) / income) : 0;
+  const savingsScore = Math.round(Math.max(0, savRate) * 25);
+
+  // Expense Control (0-20): expenses < income
+  const expCtrl = income > 0
+    ? expenses <= income * 0.5 ? 20
+    : expenses <= income * 0.7 ? 15
+    : expenses <= income * 0.9 ? 10
+    : expenses <= income ? 5 : 0
+    : 10;
+
+  // Capital Growth (0-20): capital > 0
+  const capScore = capital >= 50000 ? 20 : capital >= 10000 ? 16 : capital >= 1000 ? 12 : capital > 0 ? 6 : 0;
+
+  // Risk Management (0-15): net worth positive, shield level
+  const shield = v152_getCapitalShield(we);
+  const riskScore = shield.level === "INVINCIBLE" ? 15 : shield.level === "FORTIFIED" ? 12 : shield.level === "STABLE" ? 9 : shield.level === "WEAK" ? 5 : 2;
+
+  return Math.round(Math.min(100, incomeScore + savingsScore + expCtrl + capScore + riskScore));
+}
+
+// ─── V15.2 NET WORTH ENGINE ───────────────────────────────────
+function v152_calcNetWorth(we) {
+  return (we.cash || 0) + (we.trxBalance || 0) + (we.savings || 0) + (we.capital || 0);
+}
+
+// ─── V15.2 FINANCIAL THREAT ENGINE ───────────────────────────
+function v152_detectThreat(we) {
+  const income   = we.monthlyIncome   || 0;
+  const expenses = we.monthlyExpenses || 0;
+  const savings  = we.savings         || 0;
+  const netWorth = we.netWorth        || 0;
+
+  if (expenses > income && income > 0)           return "OVERSPENDING — EXPENSES EXCEED INCOME";
+  if (netWorth < 0)                              return "CAPITAL LOSS — NET WORTH NEGATIVE";
+  if (savings < expenses && expenses > 0)        return "SAVINGS COLLAPSE — RESERVE TOO LOW";
+  if (income === 0)                              return "INCOME VOID — NO REVENUE DETECTED";
+  const savRate = income > 0 ? (income - expenses) / income : 0;
+  if (savRate < 0.05 && income > 0)             return "RISKY BEHAVIOR — SAVINGS RATE BELOW 5%";
+  return null;
+}
+
+// ─── V15.2 FINANCIAL OPPORTUNITY ENGINE ──────────────────────
+function v152_detectOpportunity(we) {
+  const income   = we.monthlyIncome   || 0;
+  const expenses = we.monthlyExpenses || 0;
+  const savings  = we.savings         || 0;
+  const capital  = we.capital         || 0;
+
+  const savRate = income > 0 ? (income - expenses) / income : 0;
+  if (savRate >= 0.40)       return "INVEST-READY — HIGH SAVINGS RATE DETECTED";
+  if (capital >= 10000)      return "CAPITAL DEPLOYMENT — FUNDS AVAILABLE FOR GROWTH";
+  if (savings >= 3 * (we.monthlyExpenses || 500)) return "SKILL MONETIZATION — EXPAND INCOME STREAMS";
+  if (income > expenses * 2) return "INCOME GROWTH — LEVERAGE SURPLUS NOW";
+  if (savRate > 0.15)        return "CAPITAL BUILDUP — MAINTAIN MOMENTUM";
+  return "BUILD FOUNDATION — INCREASE INCOME OR CUT COSTS";
+}
+
+// ─── V15.2 MAIN CALC ENGINE ───────────────────────────────────
+function v152_calcEconomy(state) {
+  const we = state.warEconomy || { ...INIT_V152.warEconomy };
+  const netWorth     = v152_calcNetWorth(we);
+  const savingsRate  = we.monthlyIncome > 0
+    ? Math.max(0, (we.monthlyIncome - we.monthlyExpenses) / we.monthlyIncome)
+    : 0;
+  const economyScore = v152_calcEconomyScore({ ...we, netWorth, savingsRate });
+  const shield       = v152_getCapitalShield(we);
+  const rankObj      = v152_getFinancialRank(economyScore);
+  const threat       = v152_detectThreat({ ...we, netWorth });
+  const opportunity  = v152_detectOpportunity({ ...we, netWorth });
+
+  return {
+    ...we,
+    netWorth,
+    savingsRate,
+    economyScore,
+    capitalShield:      shield.pct,
+    financialThreat:    threat,
+    financialOpportunity: opportunity,
+    financialRank:      rankObj.rank,
+  };
+}
+
+// ─── V15.2 ORACLE ECONOMIST MESSAGES ─────────────────────────
+function v152_getOracleEconomistMessage(we) {
+  const score = we.economyScore || 50;
+  const rank  = we.financialRank || "BROKE CIVILIAN";
+  const threat = we.financialThreat;
+  const opp   = we.financialOpportunity;
+  const msgs = [];
+
+  if (threat) msgs.push(`⚠ THREAT DETECTED: ${threat}. Eliminate this risk immediately.`);
+  if (score >= 80) msgs.push("Your capital position is strong. Deploy surplus into growth assets.");
+  else if (score >= 60) msgs.push("Solid foundation. Increase savings rate to accelerate capital growth.");
+  else if (score >= 40) msgs.push("You are building. Cut non-essential expenses. Stack capital daily.");
+  else msgs.push("Financial survival mode. Every dollar counts. Track everything.");
+
+  if (opp) msgs.push(`◈ OPPORTUNITY: ${opp}`);
+  msgs.push(`Current Rank: ${rank}. Next tier requires consistent execution.`);
+  return msgs[Math.floor(Date.now() / 30000) % msgs.length];
+}
+
+// ─── V15.2 CSS ────────────────────────────────────────────────
+let _v152CSSInjected = false;
+function injectCSS_V152() {
+  if (_v152CSSInjected) return;
+  _v152CSSInjected = true;
+  const s = document.createElement("style");
+  s.id = "asc-v152-css";
+  s.textContent = CSS_V152;
+  document.head.appendChild(s);
+}
+
+const CSS_V152 = `
+/* ── V15.2 WAR ECONOMY ARC ── */
+.v152-dash { display:flex; flex-direction:column; gap:11px; }
+
+.v152-hdr { display:flex; align-items:center; justify-content:space-between; padding:6px 2px 4px; }
+.v152-hdr-title { font-family:var(--fh); font-size:.9rem; font-weight:700; color:var(--go); letter-spacing:.14em; text-shadow:0 0 22px rgba(255,215,0,.4); text-transform:uppercase; }
+.v152-hdr-sub { font-family:var(--fm); font-size:.3rem; color:var(--dm); letter-spacing:.18em; text-transform:uppercase; margin-top:1px; }
+.v152-hdr-ts { font-family:var(--fm); font-size:.3rem; color:rgba(255,215,0,.3); letter-spacing:.1em; text-align:right; }
+
+.v152-card { background:rgba(0,0,14,.96); border-radius:var(--rad); padding:13px 14px 12px; position:relative; overflow:hidden; border:1px solid rgba(255,215,0,.13); }
+.v152-card-tag { display:flex; align-items:center; gap:5px; font-family:var(--fm); font-size:.28rem; letter-spacing:.14em; text-transform:uppercase; color:rgba(255,200,0,.5); margin-bottom:4px; }
+.v152-card-dot { width:5px; height:5px; border-radius:50%; flex-shrink:0; }
+.v152-card-title { font-family:var(--fh); font-size:.52rem; font-weight:700; letter-spacing:.1em; color:var(--tx); text-transform:uppercase; margin-bottom:10px; }
+.v152-card-accent { height:1px; position:absolute; top:0; left:0; right:0; background:linear-gradient(90deg,transparent,rgba(255,215,0,.35),transparent); }
+
+/* NET WORTH DISPLAY */
+.v152-networth-val { font-family:var(--fh); font-size:1.5rem; font-weight:900; color:var(--go); letter-spacing:.06em; text-shadow:0 0 30px rgba(255,215,0,.5); text-align:center; margin:8px 0 4px; }
+.v152-networth-label { font-family:var(--fm); font-size:.3rem; color:rgba(255,215,0,.45); letter-spacing:.2em; text-align:center; text-transform:uppercase; margin-bottom:10px; }
+
+/* ECONOMY SCORE */
+.v152-score-ring-wrap { display:flex; align-items:center; justify-content:center; margin:4px 0 8px; }
+.v152-score-ring { position:relative; width:80px; height:80px; }
+.v152-score-ring-val { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; font-family:var(--fh); font-size:.72rem; font-weight:700; color:var(--go); }
+.v152-score-ring-lbl { font-size:.22rem; color:var(--dm); letter-spacing:.1em; }
+
+/* GRID */
+.v152-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:6px; }
+.v152-grid-3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px; margin-bottom:6px; }
+.v152-stat-cell { background:rgba(255,255,255,.025); border-radius:8px; padding:8px 10px; border:1px solid rgba(255,255,255,.05); }
+.v152-stat-label { font-family:var(--fm); font-size:.26rem; color:var(--dm); letter-spacing:.12em; text-transform:uppercase; margin-bottom:3px; }
+.v152-stat-val { font-family:var(--fh); font-size:.52rem; font-weight:700; letter-spacing:.04em; }
+
+/* CAPITAL SHIELD */
+.v152-shield-bar-wrap { margin:8px 0; }
+.v152-shield-bar-bg { height:8px; border-radius:4px; background:rgba(255,255,255,.07); overflow:hidden; }
+.v152-shield-bar-fill { height:100%; border-radius:4px; transition:width .6s ease; }
+.v152-shield-label { font-family:var(--fh); font-size:.42rem; font-weight:700; letter-spacing:.1em; text-transform:uppercase; margin-bottom:4px; }
+.v152-shield-level { display:flex; align-items:center; gap:6px; margin-bottom:6px; }
+
+/* THREAT / OPPORTUNITY */
+.v152-threat-box { padding:8px 10px; border-radius:8px; background:rgba(255,0,68,.07); border:1px solid rgba(255,0,68,.2); margin-bottom:6px; }
+.v152-opp-box { padding:8px 10px; border-radius:8px; background:rgba(0,255,136,.05); border:1px solid rgba(0,255,136,.18); margin-bottom:6px; }
+.v152-box-label { font-family:var(--fm); font-size:.26rem; letter-spacing:.14em; text-transform:uppercase; margin-bottom:3px; }
+.v152-box-val { font-family:var(--fb); font-size:.52rem; font-weight:600; line-height:1.4; }
+
+/* RANK */
+.v152-rank-badge { display:flex; align-items:center; justify-content:center; gap:8px; padding:10px; border-radius:10px; margin-bottom:6px; }
+.v152-rank-icon { font-size:1.2rem; }
+.v152-rank-label { font-family:var(--fh); font-size:.62rem; font-weight:700; letter-spacing:.1em; text-transform:uppercase; }
+
+/* ORACLE ECONOMIST */
+.v152-oracle-card { background:rgba(0,0,14,.96); border-radius:var(--rad); padding:13px 14px; border:1px solid rgba(119,0,238,.18); position:relative; overflow:hidden; }
+.v152-oracle-msg { font-family:var(--fb); font-size:.58rem; color:rgba(200,180,255,.8); font-style:italic; line-height:1.7; }
+
+/* CASH FLOW */
+.v152-flow-row { display:flex; justify-content:space-between; align-items:center; padding:6px 0; border-bottom:1px solid rgba(255,255,255,.05); }
+.v152-flow-row:last-child { border-bottom:none; }
+.v152-flow-key { font-family:var(--fm); font-size:.34rem; color:var(--dm); letter-spacing:.1em; }
+.v152-flow-val { font-family:var(--fh); font-size:.44rem; font-weight:600; }
+
+/* CAMPAIGNS */
+.v152-campaign-list { display:flex; flex-direction:column; gap:7px; }
+.v152-campaign-item { background:rgba(255,255,255,.02); border-radius:8px; padding:9px 11px; border:1px solid rgba(255,255,255,.06); position:relative; overflow:hidden; }
+.v152-campaign-name { font-family:var(--fb); font-size:.52rem; font-weight:600; color:var(--tx); margin-bottom:3px; }
+.v152-campaign-bar-bg { height:4px; border-radius:2px; background:rgba(255,255,255,.07); overflow:hidden; margin-top:5px; }
+.v152-campaign-bar-fill { height:100%; border-radius:2px; transition:width .5s; }
+.v152-campaign-done { position:absolute; top:6px; right:8px; font-family:var(--fm); font-size:.26rem; color:var(--gr); letter-spacing:.1em; }
+
+/* INPUT FIELDS */
+.v152-input-group { display:flex; flex-direction:column; gap:4px; margin-bottom:8px; }
+.v152-input-label { font-family:var(--fm); font-size:.28rem; color:var(--dm); letter-spacing:.12em; text-transform:uppercase; }
+.v152-input { background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.1); border-radius:7px; padding:7px 10px; font-family:var(--fb); font-size:.56rem; color:var(--tx); outline:none; width:100%; }
+.v152-input:focus { border-color:rgba(255,215,0,.35); }
+.v152-btn { padding:8px 14px; border-radius:8px; font-family:var(--fh); font-size:.36rem; font-weight:700; letter-spacing:.1em; text-transform:uppercase; cursor:pointer; border:none; transition:opacity .2s; }
+.v152-btn-gold { background:rgba(255,215,0,.18); color:var(--go); border:1px solid rgba(255,215,0,.3); }
+.v152-btn-green { background:rgba(0,255,136,.12); color:var(--gr); border:1px solid rgba(0,255,136,.25); }
+.v152-btn:active { opacity:.7; }
+
+/* WAR ROOM ECONOMY INTEL */
+.v152-intel-row { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:6px; }
+.v152-intel-chip { padding:5px 9px; border-radius:7px; font-family:var(--fm); font-size:.28rem; letter-spacing:.1em; text-transform:uppercase; }
+`;
+
+// ─── V15.2 COMPONENTS ─────────────────────────────────────────
+
+// Economy Score Ring (SVG)
+function V152ScoreRing({ score, color }) {
+  const R = 34, C = 40, stroke = 5;
+  const circ = 2 * Math.PI * R;
+  const dash = circ * (score / 100);
+  return (
+    <div className="v152-score-ring">
+      <svg width="80" height="80" style={{ transform: "rotate(-90deg)" }}>
+        <circle cx={C} cy={C} r={R} fill="none" stroke="rgba(255,255,255,.06)" strokeWidth={stroke} />
+        <circle cx={C} cy={C} r={R} fill="none" stroke={color} strokeWidth={stroke}
+          strokeDasharray={`${dash} ${circ}`} strokeLinecap="round"
+          style={{ transition: "stroke-dasharray .8s ease", filter: `drop-shadow(0 0 6px ${color}88)` }} />
+      </svg>
+      <div className="v152-score-ring-val" style={{ color }}>
+        {score}
+        <span className="v152-score-ring-lbl">SCORE</span>
+      </div>
+    </div>
+  );
+}
+
+// ─── Net Worth Engine Card ─────────────────────────────────────
+function V152NetWorthCard({ we, upd, state }) {
+  const [editing, setEditing] = useState(false);
+  const [form, setForm] = useState({
+    cash:    we.cash    || 0,
+    trxBalance: we.trxBalance || 0,
+    savings: we.savings || 0,
+    capital: we.capital || 0,
+  });
+
+  function save() {
+    const patch = {
+      warEconomy: {
+        ...we,
+        cash:       parseFloat(form.cash) || 0,
+        trxBalance: parseFloat(form.trxBalance) || 0,
+        savings:    parseFloat(form.savings) || 0,
+        capital:    parseFloat(form.capital) || 0,
+      }
+    };
+    upd(patch);
+    setEditing(false);
+  }
+
+  const nw = we.netWorth || 0;
+  const nwFmt = nw >= 1000000 ? `$${(nw/1000000).toFixed(2)}M` : nw >= 1000 ? `$${(nw/1000).toFixed(1)}K` : `$${nw.toFixed(0)}`;
+
+  return (
+    <div className="v152-card">
+      <div className="v152-card-accent" />
+      <div className="v152-card-tag" style={{ color:"rgba(255,200,0,.5)" }}>
+        <div className="v152-card-dot" style={{ background:"rgba(255,200,0,.8)", boxShadow:"0 0 6px rgba(255,200,0,.4)" }} />
+        NET WORTH ENGINE · V15.2
+      </div>
+      <div className="v152-card-title">TOTAL ASSET VALUE</div>
+
+      <div className="v152-networth-val">{nwFmt}</div>
+      <div className="v152-networth-label">NET WORTH</div>
+
+      <div className="v152-grid">
+        {[
+          { label:"CASH",    val: we.cash    || 0, color:"var(--go)" },
+          { label:"TRX",     val: we.trxBalance || 0, color:"var(--cy)" },
+          { label:"SAVINGS", val: we.savings || 0, color:"var(--gr)" },
+          { label:"CAPITAL", val: we.capital || 0, color:"var(--pl)" },
+        ].map(c => (
+          <div key={c.label} className="v152-stat-cell">
+            <div className="v152-stat-label">{c.label}</div>
+            <div className="v152-stat-val" style={{ color:c.color }}>${(c.val).toLocaleString()}</div>
+          </div>
+        ))}
+      </div>
+
+      {editing ? (
+        <div style={{ marginTop:8 }}>
+          {[
+            { key:"cash", label:"Cash ($)" },
+            { key:"trxBalance", label:"TRX Holdings ($)" },
+            { key:"savings", label:"Savings ($)" },
+            { key:"capital", label:"Capital ($)" },
+          ].map(f => (
+            <div key={f.key} className="v152-input-group">
+              <div className="v152-input-label">{f.label}</div>
+              <input className="v152-input" type="number" value={form[f.key]}
+                onChange={e => setForm(p => ({ ...p, [f.key]: e.target.value }))} />
+            </div>
+          ))}
+          <div style={{ display:"flex", gap:7 }}>
+            <button className="v152-btn v152-btn-gold" onClick={save}>SAVE</button>
+            <button className="v152-btn" style={{ background:"rgba(255,255,255,.05)", color:"var(--dm)", border:"1px solid rgba(255,255,255,.1)" }} onClick={() => setEditing(false)}>CANCEL</button>
+          </div>
+        </div>
+      ) : (
+        <button className="v152-btn v152-btn-gold" style={{ marginTop:6 }} onClick={() => setEditing(true)}>UPDATE ASSETS</button>
+      )}
+    </div>
+  );
+}
+
+// ─── Economy Score Card ───────────────────────────────────────
+function V152EconomyScoreCard({ we }) {
+  const score  = we.economyScore || 50;
+  const rankObj = v152_getFinancialRank(score);
+  const color  = rankObj.color;
+
+  return (
+    <div className="v152-card">
+      <div className="v152-card-accent" style={{ background:`linear-gradient(90deg,transparent,${color}44,transparent)` }} />
+      <div className="v152-card-tag" style={{ color:`${color}88` }}>
+        <div className="v152-card-dot" style={{ background:color, boxShadow:`0 0 6px ${color}66` }} />
+        ECONOMY SCORE ENGINE · V15.2
+      </div>
+      <div className="v152-card-title">ECONOMIC POWER</div>
+
+      <div className="v152-score-ring-wrap">
+        <V152ScoreRing score={score} color={color} />
+      </div>
+
+      <div className="v152-rank-badge" style={{ background:`${color}11`, border:`1px solid ${color}33` }}>
+        <span className="v152-rank-icon">{rankObj.icon}</span>
+        <span className="v152-rank-label" style={{ color }}>{rankObj.rank}</span>
+      </div>
+
+      <div className="v152-grid-3">
+        {[
+          { label:"INCOME", val:`$${(we.monthlyIncome||0).toLocaleString()}`, color:"var(--gr)" },
+          { label:"EXPENSES", val:`$${(we.monthlyExpenses||0).toLocaleString()}`, color:"var(--r)" },
+          { label:"SAVE RATE", val:`${Math.round((we.savingsRate||0)*100)}%`, color:"var(--cy)" },
+        ].map(c => (
+          <div key={c.label} className="v152-stat-cell">
+            <div className="v152-stat-label">{c.label}</div>
+            <div className="v152-stat-val" style={{ color:c.color, fontSize:".44rem" }}>{c.val}</div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// ─── Capital Shield Card ──────────────────────────────────────
+function V152CapitalShieldCard({ we }) {
+  const shield = v152_getCapitalShield(we);
+  return (
+    <div className="v152-card">
+      <div className="v152-card-accent" style={{ background:`linear-gradient(90deg,transparent,${shield.color}44,transparent)` }} />
+      <div className="v152-card-tag" style={{ color:`${shield.color}88` }}>
+        <div className="v152-card-dot" style={{ background:shield.color }} />
+        CAPITAL SHIELD · V15.2
+      </div>
+      <div className="v152-card-title">FINANCIAL FORTRESS</div>
+
+      <div className="v152-shield-level">
+        <span style={{ fontSize:"1.1rem" }}>{shield.icon}</span>
+        <div>
+          <div className="v152-shield-label" style={{ color:shield.color }}>{shield.level}</div>
+          <div style={{ fontFamily:"var(--fm)", fontSize:".28rem", color:"var(--dm)", letterSpacing:".1em" }}>
+            PROTECTION LEVEL: {shield.pct}%
+          </div>
+        </div>
+      </div>
+
+      <div className="v152-shield-bar-wrap">
+        <div className="v152-shield-bar-bg">
+          <div className="v152-shield-bar-fill"
+            style={{ width:`${shield.pct}%`, background:`linear-gradient(90deg,${shield.color}88,${shield.color})`, boxShadow:`0 0 10px ${shield.color}44` }} />
+        </div>
+      </div>
+
+      <div style={{ fontFamily:"var(--fb)", fontSize:".48rem", color:"rgba(255,255,255,.5)", lineHeight:1.5, marginTop:6 }}>
+        {shield.level === "INVINCIBLE"  && "12+ months of expenses protected. Capital fortress operational."}
+        {shield.level === "FORTIFIED"   && "6–12 months covered. Maintain and push toward invincibility."}
+        {shield.level === "STABLE"      && "3–6 months secured. Build emergency buffer to fortified."}
+        {shield.level === "WEAK"        && "1–3 months. Critical: build savings shield before deployment."}
+        {shield.level === "CRITICAL"    && "Less than 1 month covered. Emergency financial protocol required."}
+      </div>
+    </div>
+  );
+}
+
+// ─── Threat & Opportunity Card ────────────────────────────────
+function V152ThreatOpportunityCard({ we }) {
+  const threat = we.financialThreat;
+  const opp    = we.financialOpportunity;
+  return (
+    <div className="v152-card">
+      <div className="v152-card-accent" style={{ background:"linear-gradient(90deg,transparent,rgba(255,0,68,.35),rgba(0,255,136,.35),transparent)" }} />
+      <div className="v152-card-tag">
+        <div className="v152-card-dot" style={{ background:"var(--r)" }} />
+        THREAT / OPPORTUNITY ENGINES · V15.2
+      </div>
+      <div className="v152-card-title">BATTLEFIELD INTELLIGENCE</div>
+
+      <div className="v152-threat-box">
+        <div className="v152-box-label" style={{ color:"rgba(255,80,80,.7)" }}>⚠ PRIMARY THREAT</div>
+        <div className="v152-box-val" style={{ color:"var(--r)" }}>{threat || "NO THREATS DETECTED"}</div>
+      </div>
+
+      <div className="v152-opp-box">
+        <div className="v152-box-label" style={{ color:"rgba(0,255,136,.6)" }}>◈ PRIMARY OPPORTUNITY</div>
+        <div className="v152-box-val" style={{ color:"var(--gr)" }}>{opp || "SCANNING FOR OPPORTUNITIES..."}</div>
+      </div>
+    </div>
+  );
+}
+
+// ─── Oracle Economist Card ────────────────────────────────────
+function V152OracleEconomistCard({ we, state }) {
+  const [msg, setMsg] = useState(() => v152_getOracleEconomistMessage(we));
+  function refresh() { setMsg(v152_getOracleEconomistMessage(we)); }
+  return (
+    <div className="v152-oracle-card">
+      <div style={{ position:"absolute", top:0, left:0, right:0, height:1, background:"linear-gradient(90deg,transparent,rgba(119,0,238,.45),transparent)" }} />
+      <div className="v152-card-tag" style={{ color:"rgba(180,100,255,.5)", marginBottom:6 }}>
+        <div className="v152-card-dot" style={{ background:"rgba(180,100,255,.8)", boxShadow:"0 0 6px rgba(180,100,255,.4)" }} />
+        ORACLE ECONOMIST · V15.2
+      </div>
+      <div className="v152-card-title">CAPITAL INTELLIGENCE</div>
+      <div className="v152-oracle-msg">"{msg}"</div>
+      <button className="v152-btn" style={{ marginTop:10, background:"rgba(119,0,238,.1)", color:"rgba(180,100,255,.8)", border:"1px solid rgba(119,0,238,.25)", fontSize:".3rem" }}
+        onClick={refresh}>
+        NEW ADVISORY
+      </button>
+    </div>
+  );
+}
+
+// ─── Cash Flow Card ───────────────────────────────────────────
+function V152CashFlowCard({ we, upd }) {
+  const [editing, setEditing] = useState(false);
+  const [inc, setInc] = useState(we.monthlyIncome   || "");
+  const [exp, setExp] = useState(we.monthlyExpenses || "");
+
+  function save() {
+    upd({ warEconomy: { ...we, monthlyIncome: parseFloat(inc)||0, monthlyExpenses: parseFloat(exp)||0 } });
+    setEditing(false);
+  }
+
+  const diff   = (we.monthlyIncome||0) - (we.monthlyExpenses||0);
+  const diffCol = diff >= 0 ? "var(--gr)" : "var(--r)";
+
+  return (
+    <div className="v152-card">
+      <div className="v152-card-accent" style={{ background:"linear-gradient(90deg,transparent,rgba(0,229,255,.3),transparent)" }} />
+      <div className="v152-card-tag" style={{ color:"rgba(0,200,255,.5)" }}>
+        <div className="v152-card-dot" style={{ background:"rgba(0,200,255,.8)" }} />
+        CASH FLOW ANALYSIS · V15.2
+      </div>
+      <div className="v152-card-title">MONTHLY OPERATIONS</div>
+
+      <div className="v152-flow-row">
+        <span className="v152-flow-key">MONTHLY INCOME</span>
+        <span className="v152-flow-val" style={{ color:"var(--gr)" }}>${(we.monthlyIncome||0).toLocaleString()}</span>
+      </div>
+      <div className="v152-flow-row">
+        <span className="v152-flow-key">MONTHLY EXPENSES</span>
+        <span className="v152-flow-val" style={{ color:"var(--r)" }}>${(we.monthlyExpenses||0).toLocaleString()}</span>
+      </div>
+      <div className="v152-flow-row">
+        <span className="v152-flow-key">NET CASH FLOW</span>
+        <span className="v152-flow-val" style={{ color:diffCol }}>{diff >= 0 ? "+" : ""}${diff.toLocaleString()}</span>
+      </div>
+      <div className="v152-flow-row">
+        <span className="v152-flow-key">SAVINGS RATE</span>
+        <span className="v152-flow-val" style={{ color:"var(--cy)" }}>{Math.round((we.savingsRate||0)*100)}%</span>
+      </div>
+
+      {editing ? (
+        <div style={{ marginTop:10 }}>
+          <div className="v152-input-group">
+            <div className="v152-input-label">Monthly Income ($)</div>
+            <input className="v152-input" type="number" value={inc} onChange={e => setInc(e.target.value)} />
+          </div>
+          <div className="v152-input-group">
+            <div className="v152-input-label">Monthly Expenses ($)</div>
+            <input className="v152-input" type="number" value={exp} onChange={e => setExp(e.target.value)} />
+          </div>
+          <div style={{ display:"flex", gap:7 }}>
+            <button className="v152-btn v152-btn-green" onClick={save}>SAVE</button>
+            <button className="v152-btn" style={{ background:"rgba(255,255,255,.05)", color:"var(--dm)", border:"1px solid rgba(255,255,255,.1)" }} onClick={() => setEditing(false)}>CANCEL</button>
+          </div>
+        </div>
+      ) : (
+        <button className="v152-btn v152-btn-green" style={{ marginTop:8 }} onClick={() => setEditing(true)}>UPDATE CASH FLOW</button>
+      )}
+    </div>
+  );
+}
+
+// ─── Financial Campaigns Card ─────────────────────────────────
+const V152_DEFAULT_CAMPAIGNS = [
+  { id:"trx_reserve",   name:"Build 1000 TRX Reserve",       target:1000, current:0, unit:"TRX",   completed:false },
+  { id:"savings_rate",  name:"Achieve 30% Savings Rate",      target:30,   current:0, unit:"%",     completed:false },
+  { id:"cut_expenses",  name:"Reduce Monthly Expenses 20%",   target:20,   current:0, unit:"%",     completed:false },
+  { id:"capital_grow",  name:"Grow Capital to $10,000",       target:10000,current:0, unit:"$",     completed:false },
+];
+
+function V152CampaignsCard({ we, upd }) {
+  const campaigns = we.campaigns && we.campaigns.length > 0 ? we.campaigns : V152_DEFAULT_CAMPAIGNS;
+  const [expandId, setExpandId] = useState(null);
+  const [editVal, setEditVal] = useState("");
+
+  function updateCampaign(id, currentVal) {
+    const updated = campaigns.map(c => {
+      if (c.id !== id) return c;
+      const cur = parseFloat(currentVal) || 0;
+      const pct = Math.min(1, cur / c.target);
+      return { ...c, current: cur, completed: pct >= 1 };
+    });
+    upd({ warEconomy: { ...we, campaigns: updated } });
+    setExpandId(null);
+  }
+
+  return (
+    <div className="v152-card">
+      <div className="v152-card-accent" style={{ background:"linear-gradient(90deg,transparent,rgba(255,215,0,.25),transparent)" }} />
+      <div className="v152-card-tag" style={{ color:"rgba(255,200,0,.5)" }}>
+        <div className="v152-card-dot" style={{ background:"rgba(255,200,0,.8)" }} />
+        FINANCIAL CAMPAIGNS · V15.2
+      </div>
+      <div className="v152-card-title">ECONOMIC OBJECTIVES</div>
+
+      <div className="v152-campaign-list">
+        {campaigns.map(c => {
+          const pct = Math.min(1, (c.current || 0) / c.target);
+          const col = c.completed ? "var(--gr)" : pct > 0.5 ? "var(--cy)" : "var(--go)";
+          return (
+            <div key={c.id} className="v152-campaign-item" onClick={() => { setExpandId(expandId === c.id ? null : c.id); setEditVal(c.current || ""); }}>
+              {c.completed && <div className="v152-campaign-done">✓ COMPLETE</div>}
+              <div className="v152-campaign-name" style={{ color: c.completed ? "var(--gr)" : "var(--tx)" }}>
+                {c.name}
+              </div>
+              <div style={{ fontFamily:"var(--fm)", fontSize:".28rem", color:"var(--dm)", letterSpacing:".1em" }}>
+                {(c.current||0).toLocaleString()} / {c.target.toLocaleString()} {c.unit} · {Math.round(pct*100)}%
+              </div>
+              <div className="v152-campaign-bar-bg">
+                <div className="v152-campaign-bar-fill" style={{ width:`${pct*100}%`, background:`linear-gradient(90deg,${col}88,${col})` }} />
+              </div>
+              {expandId === c.id && !c.completed && (
+                <div style={{ marginTop:8 }} onClick={e => e.stopPropagation()}>
+                  <div className="v152-input-group">
+                    <div className="v152-input-label">Current Progress ({c.unit})</div>
+                    <input className="v152-input" type="number" value={editVal} onChange={e => setEditVal(e.target.value)} />
+                  </div>
+                  <button className="v152-btn v152-btn-gold" onClick={() => updateCampaign(c.id, editVal)}>UPDATE</button>
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+// ─── War Economy History Card ─────────────────────────────────
+function V152EconomyHistoryCard({ we }) {
+  const hist = [...(we.history || [])].reverse().slice(0, 10);
+  if (hist.length === 0) return null;
+  return (
+    <div className="v152-card">
+      <div className="v152-card-accent" style={{ background:"linear-gradient(90deg,transparent,rgba(119,0,238,.3),transparent)" }} />
+      <div className="v152-card-tag" style={{ color:"rgba(180,100,255,.5)" }}>
+        <div className="v152-card-dot" style={{ background:"rgba(180,100,255,.8)" }} />
+        ECONOMY TIMELINE · V15.2
+      </div>
+      <div className="v152-card-title">FINANCIAL HISTORY</div>
+      {hist.map((h, i) => {
+        const col = v152_getFinancialRank(h.score || 50).color;
+        return (
+          <div key={i} className="v152-flow-row">
+            <span className="v152-flow-key">{h.date}</span>
+            <span className="v152-flow-val" style={{ color:col, fontSize:".38rem" }}>
+              {h.rank} · {h.score}
+            </span>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+// ─── War Economy Dashboard ────────────────────────────────────
+function V152WarEconomyDashboard({ state, upd }) {
+  useEffect(() => { injectCSS_V152(); }, []);
+  const we = state.warEconomy || INIT_V152.warEconomy;
+  const rankObj = v152_getFinancialRank(we.economyScore || 50);
+
+  return (
+    <div className="v152-dash">
+      {/* Header */}
+      <div className="v152-hdr">
+        <div>
+          <div className="v152-hdr-title">⚔ WAR ECONOMY</div>
+          <div className="v152-hdr-sub">v15.2 · Financial Command Center</div>
+        </div>
+        <div className="v152-hdr-ts">
+          <div style={{ color:"rgba(255,255,255,.18)" }}>RANK</div>
+          <div style={{ color:rankObj.color }}>{rankObj.icon} {we.financialRank || "BROKE CIVILIAN"}</div>
+        </div>
+      </div>
+
+      {/* Net Worth Engine */}
+      <V152NetWorthCard we={we} upd={upd} state={state} />
+
+      {/* Economy Score */}
+      <V152EconomyScoreCard we={we} />
+
+      {/* Capital Shield */}
+      <V152CapitalShieldCard we={we} />
+
+      {/* Threat / Opportunity */}
+      <V152ThreatOpportunityCard we={we} />
+
+      {/* Oracle Economist */}
+      <V152OracleEconomistCard we={we} state={state} />
+
+      {/* Cash Flow */}
+      <V152CashFlowCard we={we} upd={upd} />
+
+      {/* Financial Campaigns */}
+      <V152CampaignsCard we={we} upd={upd} />
+
+      {/* History */}
+      <V152EconomyHistoryCard we={we} />
+    </div>
+  );
+}
+
+// ─── War Room Economy Intel (injected into War Room) ──────────
+function V152WarRoomEconomyIntel({ state }) {
+  useEffect(() => { injectCSS_V152(); }, []);
+  const we      = state.warEconomy || INIT_V152.warEconomy;
+  const rankObj = v152_getFinancialRank(we.economyScore || 50);
+  const shield  = v152_getCapitalShield(we);
+  return (
+    <div className="v152-card" style={{ border:"1px solid rgba(255,215,0,.1)" }}>
+      <div className="v152-card-accent" style={{ background:"linear-gradient(90deg,transparent,rgba(255,215,0,.25),transparent)" }} />
+      <div className="v152-card-tag" style={{ color:"rgba(255,200,0,.5)" }}>
+        <div className="v152-card-dot" style={{ background:"rgba(255,200,0,.8)" }} />
+        FINANCIAL INTELLIGENCE · WAR ROOM V15.2
+      </div>
+      <div className="v152-card-title">ECONOMY STATUS</div>
+
+      <div className="v152-intel-row">
+        {[
+          { label:"ECONOMY", val:`${we.economyScore||50}`, col:rankObj.color },
+          { label:"SHIELD",  val:shield.level,              col:shield.color },
+          { label:"RANK",    val:rankObj.icon,              col:rankObj.color },
+        ].map(c => (
+          <div key={c.label} className="v152-intel-chip" style={{ background:`${c.col}11`, border:`1px solid ${c.col}33`, color:c.col }}>
+            {c.label}: {c.val}
+          </div>
+        ))}
+      </div>
+
+      {we.financialThreat && (
+        <div className="v152-threat-box" style={{ marginBottom:0 }}>
+          <div className="v152-box-label" style={{ color:"rgba(255,80,80,.7)" }}>⚠ FINANCIAL THREAT</div>
+          <div className="v152-box-val" style={{ color:"var(--r)", fontSize:".46rem" }}>{we.financialThreat}</div>
+        </div>
+      )}
+      {!we.financialThreat && we.financialOpportunity && (
+        <div className="v152-opp-box" style={{ marginBottom:0 }}>
+          <div className="v152-box-label" style={{ color:"rgba(0,255,136,.6)" }}>◈ OPPORTUNITY</div>
+          <div className="v152-box-val" style={{ color:"var(--gr)", fontSize:".46rem" }}>{we.financialOpportunity}</div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ─── V15.2 BACKGROUND ENGINE ──────────────────────────────────
+function V152WarEconomyEngine({ state, upd }) {
+  useEffect(() => { injectCSS_V152(); }, []);
+
+  useEffect(() => {
+    const today = new Date().toISOString().slice(0, 10);
+    const we    = state.warEconomy || INIT_V152.warEconomy;
+
+    // Recalculate economy on relevant deps change
+    const updated = v152_calcEconomy(state);
+
+    // Snapshot daily history
+    const hist = [...(we.history || [])];
+    const alreadyToday = hist.some(h => h.date === today);
+    const snapshot = { date: today, score: updated.economyScore, rank: updated.financialRank, netWorth: updated.netWorth };
+    const newHist = alreadyToday
+      ? hist.map(h => h.date === today ? snapshot : h)
+      : [...hist, snapshot].slice(-60);
+
+    upd({ warEconomy: { ...updated, history: newHist, lastEvaluation: new Date().toISOString() } });
+  }, [
+    state.warEconomy?.cash,
+    state.warEconomy?.trxBalance,
+    state.warEconomy?.savings,
+    state.warEconomy?.capital,
+    state.warEconomy?.monthlyIncome,
+    state.warEconomy?.monthlyExpenses,
+  ]); // eslint-disable-line
+
+  return null;
+}
+// ─── END V15.2 WAR ECONOMY ARC ──────────────────────────────
+
+// ═══════════════════════════════════════════════════════════════
+//  ASCENSION OS V15.2.1 — NAVIGATION RESTRUCTURE ARC
+//  NEW: 5-tab nav · Command Home · More Menu · System Health
+//  CSS prefix: v1521-   All styles in CSS_V1521_NAV
+// ═══════════════════════════════════════════════════════════════
+
+let _v1521CSSInjected = false;
+function injectCSS_V1521_NAV() {
+  if (_v1521CSSInjected) return;
+  _v1521CSSInjected = true;
+  const s = document.createElement("style");
+  s.id = "asc-v1521-nav-css";
+  s.textContent = CSS_V1521_NAV;
+  document.head.appendChild(s);
+}
+
+const CSS_V1521_NAV = `
+/* ══════════════════════════════════════════════════════
+   V15.2.1 NAVIGATION RESTRUCTURE ARC — CSS
+   Prefix: v1521-   No modifications to previous CSS.
+══════════════════════════════════════════════════════ */
+
+/* ── MORE MENU OVERLAY ── */
+.v1521-more-overlay {
+  position: fixed; inset: 0; z-index: 90;
+  background: rgba(0,0,6,.88);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  display: flex; flex-direction: column;
+  padding-bottom: calc(var(--nav) + 10px);
+  animation: v1521-overlay-in .2s cubic-bezier(.16,1,.3,1);
+}
+@keyframes v1521-overlay-in {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.v1521-more-header {
+  padding: 18px 16px 10px;
+  display: flex; align-items: center; justify-content: space-between;
+  border-bottom: 1px solid rgba(255,255,255,.06);
+}
+.v1521-more-title {
+  font-family: var(--fh); font-size: .62rem; font-weight: 900;
+  letter-spacing: .22em; color: var(--mode-accent);
+  text-shadow: 0 0 18px var(--mode-glow);
+  text-transform: uppercase;
+}
+.v1521-more-close {
+  width: 34px; height: 34px; border-radius: 50%;
+  background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1);
+  color: var(--dm); font-size: .9rem; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  -webkit-tap-highlight-color: transparent; transition: all .15s;
+}
+.v1521-more-close:active { transform: scale(.9); background: rgba(255,255,255,.12); }
+.v1521-more-scroll {
+  flex: 1; overflow-y: auto; padding: 14px 14px 10px;
+  -webkit-overflow-scrolling: touch;
+}
+.v1521-more-grid {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 9px;
+}
+.v1521-more-card {
+  display: flex; flex-direction: column; align-items: flex-start;
+  gap: 5px; padding: 14px 13px;
+  background: rgba(255,255,255,.026);
+  border: 1px solid rgba(255,255,255,.07);
+  border-radius: 13px; cursor: pointer;
+  transition: all .18s; -webkit-tap-highlight-color: transparent;
+  position: relative; overflow: hidden;
+  min-height: 72px;
+}
+.v1521-more-card::before {
+  content:''; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg,transparent,rgba(255,255,255,.08),transparent);
+}
+.v1521-more-card:active {
+  transform: scale(.96);
+  background: rgba(var(--mode-accent-rgb),.1);
+  border-color: rgba(var(--mode-accent-rgb),.3);
+}
+.v1521-more-card-icon {
+  font-size: 1.3rem; line-height: 1;
+}
+.v1521-more-card-label {
+  font-family: var(--fh); font-size: .48rem; font-weight: 700;
+  letter-spacing: .1em; color: var(--tx); text-transform: uppercase;
+  line-height: 1.2;
+}
+
+/* ── COMMAND HOME ── */
+.v1521-cmd-page {
+  display: flex; flex-direction: column; gap: 11px;
+  padding: 0 12px 28px;
+  max-width: 460px; margin: 0 auto;
+  animation: pg-in-v73 .18s cubic-bezier(.16,1,.3,1);
+}
+
+/* Command Header */
+.v1521-cmd-header {
+  padding: 14px 14px 12px;
+  background: linear-gradient(160deg, rgba(2,2,14,.98), rgba(0,0,8,1));
+  border: 1px solid rgba(255,215,0,.18);
+  border-radius: var(--rad);
+  position: relative; overflow: hidden;
+}
+.v1521-cmd-header::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255,215,0,.5), transparent);
+}
+.v1521-cmd-greeting {
+  font-family: var(--fh); font-size: .36rem; font-weight: 700;
+  letter-spacing: .36em; color: rgba(255,200,0,.5);
+  text-transform: uppercase; margin-bottom: 4px;
+  display: flex; align-items: center; gap: 7px;
+}
+.v1521-cmd-greeting-dot {
+  width: 5px; height: 5px; border-radius: 50%;
+  background: rgba(255,200,0,.8); box-shadow: 0 0 8px rgba(255,200,0,.5);
+  animation: syspulse 2s ease infinite;
+}
+.v1521-cmd-title {
+  font-family: var(--fh); font-size: 1.05rem; font-weight: 900;
+  letter-spacing: .14em; color: var(--go);
+  text-shadow: 0 0 24px rgba(255,215,0,.35);
+  text-transform: uppercase; margin-bottom: 14px;
+  animation: v150-rank-glow 4s ease infinite;
+  --v150-rank-col: rgba(255,215,0,.4);
+}
+.v1521-cmd-stats-grid {
+  display: grid; grid-template-columns: repeat(3,1fr); gap: 7px;
+  margin-bottom: 12px;
+}
+.v1521-cmd-stat {
+  background: rgba(0,0,0,.55); border: 1px solid rgba(255,255,255,.06);
+  border-radius: 10px; padding: 9px 10px;
+  display: flex; flex-direction: column; gap: 3px;
+}
+.v1521-cmd-stat-label {
+  font-family: var(--fm); font-size: .28rem; letter-spacing: .18em;
+  color: rgba(255,255,255,.28); text-transform: uppercase;
+}
+.v1521-cmd-stat-val {
+  font-family: var(--fh); font-size: .72rem; font-weight: 900;
+  letter-spacing: .06em; line-height: 1;
+}
+.v1521-cmd-stat-sub {
+  font-family: var(--fm); font-size: .3rem; color: var(--dm);
+}
+
+/* System Health Block */
+.v1521-sys-health {
+  display: flex; align-items: center; gap: 10px;
+  padding: 11px 12px; border-radius: 10px;
+  border: 1px solid rgba(255,255,255,.07);
+  background: rgba(0,0,0,.4);
+}
+.v1521-sys-health-icon { font-size: 1.1rem; flex-shrink: 0; }
+.v1521-sys-health-info { flex: 1; }
+.v1521-sys-health-level {
+  font-family: var(--fh); font-size: .58rem; font-weight: 900;
+  letter-spacing: .12em; text-transform: uppercase;
+}
+.v1521-sys-health-sub {
+  font-family: var(--fm); font-size: .34rem; color: var(--dm);
+  margin-top: 1px; letter-spacing: .06em;
+}
+
+/* Quick Access Panel */
+.v1521-quick-access {
+  background: rgba(2,2,12,.97);
+  border: 1px solid rgba(255,255,255,.08);
+  border-radius: var(--rad);
+  padding: 13px 14px;
+}
+.v1521-quick-access-title {
+  font-family: var(--fm); font-size: .28rem; letter-spacing: .3em;
+  color: rgba(255,255,255,.28); text-transform: uppercase;
+  margin-bottom: 10px; display: flex; align-items: center; gap: 6px;
+}
+.v1521-quick-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+}
+.v1521-quick-btn {
+  display: flex; align-items: center; gap: 9px;
+  padding: 11px 12px; border-radius: 11px;
+  background: rgba(255,255,255,.025);
+  border: 1px solid rgba(255,255,255,.07);
+  cursor: pointer; -webkit-tap-highlight-color: transparent;
+  transition: all .18s; position: relative; overflow: hidden;
+  min-height: 52px;
+}
+.v1521-quick-btn::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg,transparent,rgba(255,255,255,.07),transparent);
+}
+.v1521-quick-btn:active {
+  transform: scale(.96);
+  background: rgba(var(--mode-accent-rgb),.1);
+  border-color: rgba(var(--mode-accent-rgb),.3);
+}
+.v1521-quick-icon { font-size: 1.15rem; flex-shrink: 0; }
+.v1521-quick-info { flex: 1; min-width: 0; }
+.v1521-quick-label {
+  font-family: var(--fh); font-size: .5rem; font-weight: 700;
+  letter-spacing: .1em; color: var(--tx); text-transform: uppercase;
+  display: block;
+}
+.v1521-quick-sub {
+  font-family: var(--fm); font-size: .34rem; color: var(--dm);
+  display: block; margin-top: 1px;
+}
+
+/* Active Threats Panel */
+.v1521-threats-panel {
+  background: rgba(2,2,14,.97);
+  border: 1px solid rgba(255,255,255,.07);
+  border-radius: var(--rad);
+  padding: 13px 14px;
+}
+.v1521-threats-title {
+  font-family: var(--fm); font-size: .28rem; letter-spacing: .28em;
+  color: rgba(255,255,255,.28); text-transform: uppercase;
+  margin-bottom: 10px; display: flex; align-items: center; gap: 6px;
+}
+.v1521-threat-row {
+  display: flex; align-items: center; gap: 9px;
+  padding: 9px 11px; border-radius: 10px;
+  margin-bottom: 7px; position: relative;
+}
+.v1521-threat-row:last-child { margin-bottom: 0; }
+.v1521-threat-row.danger {
+  background: rgba(255,0,44,.05);
+  border: 1px solid rgba(255,0,44,.2);
+  animation: v150-threat-pulse 3s ease infinite;
+}
+.v1521-threat-row.opportunity {
+  background: rgba(0,255,136,.04);
+  border: 1px solid rgba(0,255,136,.18);
+}
+.v1521-threat-row.neutral {
+  background: rgba(255,255,255,.025);
+  border: 1px solid rgba(255,255,255,.07);
+}
+.v1521-threat-icon { font-size: .9rem; flex-shrink: 0; }
+.v1521-threat-info { flex: 1; min-width: 0; }
+.v1521-threat-type {
+  font-family: var(--fm); font-size: .28rem; letter-spacing: .2em;
+  text-transform: uppercase; margin-bottom: 2px;
+}
+.v1521-threat-val {
+  font-family: var(--fh); font-size: .52rem; font-weight: 700;
+  letter-spacing: .08em; text-transform: uppercase;
+  line-height: 1.2;
+}
+
+/* Today Panel */
+.v1521-today-panel {
+  background: rgba(0,4,16,.97);
+  border: 1px solid rgba(0,229,255,.14);
+  border-radius: var(--rad);
+  padding: 13px 14px;
+  position: relative; overflow: hidden;
+}
+.v1521-today-panel::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg,transparent,rgba(0,229,255,.4),transparent);
+}
+.v1521-today-tag {
+  font-family: var(--fm); font-size: .28rem; letter-spacing: .28em;
+  color: rgba(0,200,255,.5); text-transform: uppercase;
+  margin-bottom: 8px; display: flex; align-items: center; gap: 5px;
+}
+.v1521-today-tag-dot {
+  width: 4px; height: 4px; border-radius: 50%;
+  background: rgba(0,229,255,.8); animation: syspulse 1.8s ease infinite;
+}
+.v1521-today-title {
+  font-family: var(--fh); font-size: .7rem; font-weight: 900;
+  letter-spacing: .14em; color: var(--tx); text-transform: uppercase;
+  margin-bottom: 12px;
+}
+.v1521-order-block {
+  padding: 10px 12px; border-radius: 10px;
+  border: 1px solid rgba(255,255,255,.07);
+  background: rgba(0,0,0,.35); margin-bottom: 8px;
+  position: relative; overflow: hidden;
+}
+.v1521-order-tag {
+  font-family: var(--fm); font-size: .28rem; letter-spacing: .2em;
+  text-transform: uppercase; margin-bottom: 5px;
+}
+.v1521-order-val {
+  font-family: var(--fh); font-size: .68rem; font-weight: 700;
+  letter-spacing: .1em; text-transform: uppercase;
+  line-height: 1.3;
+}
+.v1521-strategy-row {
+  font-family: var(--fm); font-size: .46rem; color: rgba(180,210,255,.65);
+  line-height: 1.7; font-style: italic; margin-top: 8px;
+  border-top: 1px solid rgba(255,255,255,.05); padding-top: 8px;
+}
+
+/* System Health Engine domain bars */
+.v1521-domain-bars {
+  display: flex; flex-direction: column; gap: 5px; margin-top: 10px;
+}
+.v1521-domain-row {
+  display: flex; align-items: center; gap: 8px;
+}
+.v1521-domain-name {
+  font-family: var(--fm); font-size: .34rem; letter-spacing: .1em;
+  color: var(--dm); text-transform: uppercase;
+  width: 60px; flex-shrink: 0;
+}
+.v1521-domain-bar-outer {
+  flex: 1; height: 4px; background: rgba(255,255,255,.07);
+  border-radius: 2px; overflow: hidden;
+}
+.v1521-domain-bar-fill {
+  height: 100%; border-radius: 2px;
+  transition: width .8s cubic-bezier(.16,1,.3,1);
+}
+.v1521-domain-val {
+  font-family: var(--fh); font-size: .4rem; font-weight: 700;
+  width: 26px; text-align: right; flex-shrink: 0;
+}
+
+/* Reality row */
+.v1521-reality-row {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+  margin-top: 8px;
+}
+.v1521-reality-cell {
+  padding: 9px 11px; border-radius: 10px;
+  background: rgba(0,0,0,.4); border: 1px solid rgba(255,255,255,.06);
+  display: flex; flex-direction: column; gap: 3px;
+}
+.v1521-reality-label {
+  font-family: var(--fm); font-size: .28rem; letter-spacing: .18em;
+  color: rgba(255,255,255,.28); text-transform: uppercase;
+}
+.v1521-reality-val {
+  font-family: var(--fh); font-size: .72rem; font-weight: 900; line-height: 1;
+}
+
+/* Perf overrides */
+.perf-active .v1521-more-overlay { animation: none !important; }
+.perf-active .v1521-cmd-header::before { display: none; }
+`;
+
+// ─── V15.2.1 SYSTEM HEALTH ENGINE ─────────────────────────────
+function v1521_calcSystemHealth(state) {
+  const d = state.discipline || {};
+  const g = state.gym || {};
+  const ee = state.executionEngine || {};
+  const me = state.masteryEngine || {};
+  const we = state.warEconomy || {};
+  const oc = state.oracleConsciousness || {};
+
+  // Discipline score 0-100
+  const disciplineScore = Math.min(100, Math.max(0, d.score || 100));
+  // Mind: monk sessions + focus sessions
+  const mindScore = Math.min(100, ((state.monkMode?.sessionsCompleted || 0) * 15 + (ee.focusSessionsCompleted || 0) * 5));
+  // Body: gym streak
+  const bodyScore = Math.min(100, (g.streak || 0) * 8 + (g.todayDone ? 20 : 0));
+  // Money: economy score
+  const moneyScore = Math.min(100, we.economyScore || 50);
+  // Projects: mission completion
+  const missions = (state.missionCommand?.missions || []);
+  const mDone = missions.filter(m => m.completed).length;
+  const mTotal = Math.max(1, missions.length);
+  const projectsScore = Math.min(100, Math.round((mDone / mTotal) * 100));
+  // Learning: mastery engine overall
+  const masteryDomains = Object.values(me.domains || {});
+  const learningScore = masteryDomains.length > 0
+    ? Math.min(100, Math.round(masteryDomains.reduce((a, v) => a + (v || 0), 0) / masteryDomains.length))
+    : 50;
+
+  const domains = {
+    discipline: disciplineScore,
+    mind: mindScore,
+    body: bodyScore,
+    money: moneyScore,
+    projects: projectsScore,
+    learning: learningScore,
+  };
+
+  const avg = Math.round(Object.values(domains).reduce((a, b) => a + b, 0) / 6);
+
+  let level, icon, color;
+  if (avg >= 85)      { level = "ELITE";    icon = "⚡"; color = "#ffd700"; }
+  else if (avg >= 70) { level = "STRONG";   icon = "▲";  color = "#00ff88"; }
+  else if (avg >= 50) { level = "STABLE";   icon = "◎";  color = "#00e5ff"; }
+  else if (avg >= 30) { level = "WEAK";     icon = "⚠";  color = "#ff9900"; }
+  else                { level = "CRITICAL"; icon = "🔴"; color = "#ff0044"; }
+
+  return { domains, avg, level, icon, color };
+}
+
+// ─── V15.2.1 ACTIVE THREATS ENGINE ────────────────────────────
+function v1521_calcThreats(state) {
+  const d = state.discipline || {};
+  const g = state.gym || {};
+  const oc = state.oracleConsciousness || {};
+  const we = state.warEconomy || {};
+  const ee = state.executionEngine || {};
+
+  const threats = [];
+  const opportunities = [];
+
+  // Threats
+  if (!g.todayDone) threats.push("No Gym Logged");
+  if ((d.streak || 0) === 0) threats.push("Streak Broken");
+  if ((d.score || 100) < 50) threats.push("Discipline Low");
+  if ((we.capitalShieldLevel || "FORTIFIED") === "CRITICAL") threats.push("Capital Risk");
+  if (oc.learningStatus === "DECLINING") threats.push("Learning Declining");
+  const missions = state.missionCommand?.missions || [];
+  if (missions.length > 0 && missions.every(m => !m.completed)) threats.push("Mission Missed");
+  if ((state.oracleConsciousness?.recoveryScore || 100) < 40) threats.push("Recovery Low");
+
+  // Opportunities
+  if ((d.streak || 0) >= 7) opportunities.push("Streak Momentum");
+  if ((we.economyScore || 50) >= 70) opportunities.push("Economy Strong");
+  if ((ee.focusSessionsCompleted || 0) > 0) opportunities.push("Focus Active");
+  if (oc.currentOpportunity) opportunities.push(oc.currentOpportunity);
+
+  return { threats, opportunities };
+}
+
+// ─── V15.2.1 TODAY PANEL DATA ──────────────────────────────────
+function v1521_getTodayData(state) {
+  const sf = state.sovereignFoundation || {};
+  const oc = state.oracleConsciousness || {};
+  const d = state.discipline || {};
+  const we = state.warEconomy || {};
+
+  const directives = sf.directives || [];
+  const primary = directives[0]?.text || sf.currentDirective || oc.strategicDirective || "Execute all protocols with full discipline.";
+  const secondary = directives[1]?.text || "Review economy. Train. Build.";
+  const realityScore = Math.round(
+    ((d.score || 100) * 0.4) +
+    ((we.economyScore || 50) * 0.3) +
+    ((state.xp || 0) > 500 ? 30 : Math.round(((state.xp || 0) / 500) * 30))
+  );
+  const identityAlignment = sf.identityScore
+    ? (sf.identityScore >= 80 ? "ALIGNED" : sf.identityScore >= 50 ? "DRIFTING" : "MISALIGNED")
+    : "CALIBRATING";
+  const strategy = oc.currentStrategy || oc.todayFocus || "Maintain protocol. No deviation. Execute.";
+
+  return { primary, secondary, realityScore, identityAlignment, strategy };
+}
+
+// ─── V15.2.1 MORE MENU OVERLAY ────────────────────────────────
+function V1521MoreMenu({ setTab, onClose }) {
+  useEffect(() => { injectCSS_V1521_NAV(); }, []);
+  function go(id) {
+    onClose();
+    setTab(id);
+  }
+  return (
+    <div className="v1521-more-overlay" style={{ pointerEvents: "all" }}>
+      <div className="v1521-more-header">
+        <div className="v1521-more-title">☰ MORE SYSTEMS</div>
+        <button className="v1521-more-close" onClick={onClose}>✕</button>
+      </div>
+      <div className="v1521-more-scroll">
+        <div className="v1521-more-grid">
+          {MORE_MENU_ITEMS.map(({ id, icon, label }) => (
+            <div key={id} className="v1521-more-card" onClick={() => go(id)}>
+              <div className="v1521-more-card-icon">{icon}</div>
+              <div className="v1521-more-card-label">{label}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── V15.2.1 COMMAND HEADER ────────────────────────────────────
+function V1521CommandHeader({ state }) {
+  useEffect(() => { injectCSS_V1521_NAV(); }, []);
+  const h = new Date().getHours();
+  const greeting = h < 12 ? "GOOD MORNING" : h < 17 ? "GOOD AFTERNOON" : "GOOD EVENING";
+  const d = state.discipline || {};
+  const sf = state.sovereignFoundation || {};
+  const we = state.warEconomy || {};
+  const health = v1521_calcSystemHealth(state);
+
+  const stats = [
+    { label: "DISCIPLINE", val: d.score || 100, color: (d.score || 100) >= 70 ? "var(--gr)" : (d.score || 100) >= 40 ? "var(--cy)" : "var(--r)", sub: "score" },
+    { label: "STREAK",     val: `${d.streak || 0}d`, color: (d.streak || 0) >= 7 ? "var(--go)" : (d.streak || 0) >= 3 ? "var(--gr)" : "var(--cy)", sub: "days" },
+    { label: "LIFE SCORE", val: state.lifeOS?.lifeScore || state.auraScore || 0, color: "var(--pl)", sub: "/ 100" },
+    { label: "ECONOMY",    val: we.economyScore || 50, color: "var(--go)", sub: "score" },
+    { label: "IDENTITY",   val: sf.identityScore || 0, color: "var(--mode-accent)", sub: "score" },
+    { label: "SYS HEALTH", val: health.level, color: health.color, sub: `avg ${health.avg}` },
+  ];
+
+  return (
+    <div className="v1521-cmd-header">
+      <div className="v1521-cmd-greeting">
+        <div className="v1521-cmd-greeting-dot" />
+        {greeting}
+      </div>
+      <div className="v1521-cmd-title">MISSION CONTROL</div>
+      <div className="v1521-cmd-stats-grid">
+        {stats.map((s, i) => (
+          <div key={i} className="v1521-cmd-stat">
+            <div className="v1521-cmd-stat-label">{s.label}</div>
+            <div className="v1521-cmd-stat-val" style={{ color: s.color, fontSize: typeof s.val === "string" && s.val.length > 5 ? ".44rem" : undefined }}>{s.val}</div>
+            <div className="v1521-cmd-stat-sub">{s.sub}</div>
+          </div>
+        ))}
+      </div>
+      <div className="v1521-sys-health" style={{ borderColor: `${health.color}22`, background: `${health.color}08` }}>
+        <div className="v1521-sys-health-icon">{health.icon}</div>
+        <div className="v1521-sys-health-info">
+          <div className="v1521-sys-health-level" style={{ color: health.color }}>SYSTEM {health.level}</div>
+          <div className="v1521-sys-health-sub">Overall avg: {health.avg}/100</div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── V15.2.1 SYSTEM HEALTH ENGINE CARD ────────────────────────
+function V1521SystemHealthCard({ state }) {
+  useEffect(() => { injectCSS_V1521_NAV(); }, []);
+  const health = v1521_calcSystemHealth(state);
+  const domainMeta = {
+    discipline: { label: "DISCIPLINE", color: "var(--cy)" },
+    mind:       { label: "MIND",       color: "var(--pl)" },
+    body:       { label: "BODY",       color: "var(--gr)" },
+    money:      { label: "MONEY",      color: "var(--go)" },
+    projects:   { label: "PROJECTS",   color: "var(--mode-accent)" },
+    learning:   { label: "LEARNING",   color: "#00e5ff" },
+  };
+  return (
+    <div className="c" style={{ background: "rgba(2,2,14,.97)", border: `1px solid ${health.color}22`, position: "relative", overflow: "hidden" }}>
+      <div style={{ position: "absolute", top: 0, left: 0, right: 0, height: 1, background: `linear-gradient(90deg,transparent,${health.color}44,transparent)` }} />
+      <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 10 }}>
+        <div style={{ fontFamily: "var(--fm)", fontSize: ".28rem", letterSpacing: ".28em", color: `${health.color}88`, textTransform: "uppercase" }}>
+          SYSTEM HEALTH ENGINE · V15.2.1
+        </div>
+      </div>
+      <div style={{ fontFamily: "var(--fh)", fontSize: ".62rem", fontWeight: 900, letterSpacing: ".16em", color: health.color, textTransform: "uppercase", marginBottom: 12, textShadow: `0 0 18px ${health.color}44` }}>
+        {health.icon} {health.level}
+      </div>
+      <div className="v1521-domain-bars">
+        {Object.entries(health.domains).map(([key, val]) => {
+          const m = domainMeta[key] || { label: key, color: "var(--dm)" };
+          return (
+            <div key={key} className="v1521-domain-row">
+              <div className="v1521-domain-name">{m.label}</div>
+              <div className="v1521-domain-bar-outer">
+                <div className="v1521-domain-bar-fill" style={{ width: `${val}%`, background: m.color, boxShadow: `0 0 5px ${m.color}66` }} />
+              </div>
+              <div className="v1521-domain-val" style={{ color: m.color }}>{val}</div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+// ─── V15.2.1 ACTIVE THREATS PANEL ─────────────────────────────
+function V1521ActiveThreatsPanel({ state }) {
+  useEffect(() => { injectCSS_V1521_NAV(); }, []);
+  const { threats, opportunities } = v1521_calcThreats(state);
+  const threat = threats[0] || null;
+  const opp = opportunities[0] || null;
+  if (!threat && !opp) return null;
+  return (
+    <div className="v1521-threats-panel">
+      <div className="v1521-threats-title">
+        <span style={{ width: 4, height: 4, borderRadius: "50%", background: "rgba(255,0,44,.7)", display: "inline-block", animation: "syspulse 1.5s ease infinite" }} />
+        ACTIVE THREATS · V15.2.1
+      </div>
+      {threat && (
+        <div className="v1521-threat-row danger">
+          <div className="v1521-threat-icon">⚠</div>
+          <div className="v1521-threat-info">
+            <div className="v1521-threat-type" style={{ color: "rgba(255,80,80,.6)" }}>CURRENT THREAT</div>
+            <div className="v1521-threat-val" style={{ color: "var(--r)" }}>{threat}</div>
+          </div>
+        </div>
+      )}
+      {opp && (
+        <div className="v1521-threat-row opportunity">
+          <div className="v1521-threat-icon">◈</div>
+          <div className="v1521-threat-info">
+            <div className="v1521-threat-type" style={{ color: "rgba(0,200,100,.6)" }}>OPPORTUNITY</div>
+            <div className="v1521-threat-val" style={{ color: "var(--gr)" }}>{opp}</div>
+          </div>
+        </div>
+      )}
+      {threats.length > 1 && (
+        <div className="v1521-threat-row neutral">
+          <div className="v1521-threat-icon" style={{ fontSize: ".7rem", color: "var(--dm)" }}>+{threats.length - 1}</div>
+          <div className="v1521-threat-info">
+            <div className="v1521-threat-val" style={{ color: "var(--dm)", fontSize: ".44rem" }}>additional threats detected</div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ─── V15.2.1 TODAY PANEL ──────────────────────────────────────
+function V1521TodayPanel({ state }) {
+  useEffect(() => { injectCSS_V1521_NAV(); }, []);
+  const today = v1521_getTodayData(state);
+  const d = state.discipline || {};
+  const scoreColor = today.realityScore >= 80 ? "var(--gr)" : today.realityScore >= 55 ? "var(--cy)" : today.realityScore >= 35 ? "#ff9900" : "var(--r)";
+  const alignColor = today.identityAlignment === "ALIGNED" ? "var(--gr)" : today.identityAlignment === "DRIFTING" ? "#ff9900" : "var(--r)";
+
+  return (
+    <div className="v1521-today-panel">
+      <div className="v1521-today-tag">
+        <div className="v1521-today-tag-dot" />
+        TODAY · V15.2.1
+      </div>
+      <div className="v1521-today-title">TODAY PANEL</div>
+
+      <div className="v1521-order-block" style={{ borderColor: "rgba(255,215,0,.18)", background: "rgba(255,215,0,.03)" }}>
+        <div className="v1521-order-tag" style={{ color: "rgba(255,200,0,.5)" }}>◈ PRIMARY ORDER</div>
+        <div className="v1521-order-val" style={{ color: "rgba(255,215,0,.92)", fontSize: ".58rem" }}>{today.primary}</div>
+      </div>
+
+      <div className="v1521-order-block" style={{ borderColor: "rgba(0,229,255,.14)", background: "rgba(0,229,255,.025)" }}>
+        <div className="v1521-order-tag" style={{ color: "rgba(0,200,255,.5)" }}>◈ SECONDARY ORDER</div>
+        <div className="v1521-order-val" style={{ color: "rgba(180,220,255,.8)", fontSize: ".54rem" }}>{today.secondary}</div>
+      </div>
+
+      <div className="v1521-reality-row">
+        <div className="v1521-reality-cell">
+          <div className="v1521-reality-label">REALITY SCORE</div>
+          <div className="v1521-reality-val" style={{ color: scoreColor }}>{today.realityScore}</div>
+        </div>
+        <div className="v1521-reality-cell">
+          <div className="v1521-reality-label">IDENTITY</div>
+          <div className="v1521-reality-val" style={{ color: alignColor, fontSize: ".44rem" }}>{today.identityAlignment}</div>
+        </div>
+      </div>
+
+      <div className="v1521-strategy-row">◈ {today.strategy}</div>
+    </div>
+  );
+}
+
+// ─── V15.2.1 QUICK ACCESS PANEL ───────────────────────────────
+function V1521QuickAccessPanel({ setTab }) {
+  useEffect(() => { injectCSS_V1521_NAV(); }, []);
+  const items = [
+    { id: "warroom",      icon: "⚔",  label: "WAR ROOM",     sub: "Strategic Command"    },
+    { id: "economy",      icon: "💰", label: "ECONOMY",      sub: "Financial Control"    },
+    { id: "ai",           icon: "▶",  label: "ORACLE",       sub: "Intelligence Engine"  },
+    { id: "consciousness",icon: "🧠", label: "CONSCIOUSNESS", sub: "Oracle Consciousness" },
+  ];
+  return (
+    <div className="v1521-quick-access">
+      <div className="v1521-quick-access-title">
+        <span style={{ width: 4, height: 4, borderRadius: "50%", background: "rgba(255,255,255,.3)", display: "inline-block" }} />
+        QUICK ACCESS
+      </div>
+      <div className="v1521-quick-grid">
+        {items.map(item => (
+          <div key={item.id} className="v1521-quick-btn" onClick={() => setTab(item.id)}>
+            <div className="v1521-quick-icon">{item.icon}</div>
+            <div className="v1521-quick-info">
+              <span className="v1521-quick-label">{item.label}</span>
+              <span className="v1521-quick-sub">{item.sub}</span>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// ─── V15.2.1 COMMAND HOME SCREEN ──────────────────────────────
+function V1521CommandHome({ state, upd, setTab }) {
+  useEffect(() => { injectCSS_V1521_NAV(); }, []);
+  return (
+    <div className="v1521-cmd-page">
+      {/* 1. Command Header — greeting + scores */}
+      <V1521CommandHeader state={state} />
+
+      {/* 2. Active Threats Panel */}
+      <V1521ActiveThreatsPanel state={state} />
+
+      {/* 3. System Health Engine */}
+      <V1521SystemHealthCard state={state} />
+
+      {/* V15.3 Oracle Status Bar — Command Center Integration */}
+      <V153OracleStatusBar state={state} upd={upd} setTab={setTab} />
+
+      {/* V15.4 Strategic Memory Strip — Command Center Integration */}
+      <div style={{ padding:"0 11px" }}>
+        <V154CommandCenterStrip state={state} />
+        <div style={{ marginTop:7 }}>
+          <button
+            onClick={() => setTab("memory")}
+            style={{
+              width:"100%", background:"rgba(119,0,238,.08)", border:"1px solid rgba(119,0,238,.25)",
+              borderRadius:8, padding:"9px 0", fontFamily:"var(--fh)", fontSize:".48rem",
+              letterSpacing:".1em", color:"var(--pl)", cursor:"pointer", textShadow:"0 0 10px rgba(187,85,255,.4)",
+            }}>
+            ◈ OPEN MEMORY CHAMBER
+          </button>
+        </div>
+      </div>
+
+      {/* V15.5 Future Projection Strip — Command Center Integration */}
+      <div style={{ padding:"0 11px" }}>
+        <V155CommandCenterStrip state={state} />
+        <div style={{ marginTop:7 }}>
+          <button
+            onClick={() => setTab("future")}
+            style={{
+              width:"100%", background:"rgba(0,229,255,.06)", border:"1px solid rgba(0,229,255,.22)",
+              borderRadius:8, padding:"9px 0", fontFamily:"var(--fh)", fontSize:".48rem",
+              letterSpacing:".1em", color:"var(--cy)", cursor:"pointer", textShadow:"0 0 10px rgba(0,229,255,.35)",
+            }}>
+            ◎ OPEN FUTURE CHAMBER
+          </button>
+        </div>
+      </div>
+
+      {/* V15.6 AI COMMANDER PANEL */}
+      <V156AICommanderPanel state={state} upd={upd} setTab={setTab} />
+
+      {/* V15.7 REALITY SIMULATOR STRIP */}
+      <div style={{ padding: "0 11px" }}>
+        <V157CommandCenterStrip state={state} />
+        <div style={{ marginTop: 7 }}>
+          <button
+            onClick={() => setTab("reality")}
+            style={{
+              width: "100%", background: "rgba(255,215,0,.06)", border: "1px solid rgba(255,215,0,.22)",
+              borderRadius: 8, padding: "9px 0", fontFamily: "var(--fh)", fontSize: ".48rem",
+              letterSpacing: ".1em", color: "#ffd700", cursor: "pointer", textShadow: "0 0 10px rgba(255,215,0,.4)",
+              WebkitTapHighlightColor: "transparent",
+            }}>
+            ◈ OPEN REALITY SIMULATOR
+          </button>
+        </div>
+      </div>
+
+      {/* V15.8 ATMOSPHERE ENGINE STRIP */}
+      <div style={{ padding: "0 11px" }}>
+        <V158CommandCenterStrip state={state} />
+      </div>
+
+      {/* 4. Today Panel — orders + reality + strategy */}
+      <V1521TodayPanel state={state} />
+
+      {/* 5. Quick Access Panel */}
+      <V1521QuickAccessPanel setTab={setTab} />
+
+      {/* 6. V15.0 Sovereign Command Panel */}
+      <V150SovereignCommandPanel state={state} upd={upd} />
+
+      {/* 7. V14.2 Command Center Dashboard */}
+      <V142CommandCenterDashboard state={state} upd={upd} setTab={setTab} />
+
+      {/* 8. V12.9 Legacy Command Center */}
+      <V129CommandCenter state={state} upd={upd} setTab={setTab} />
+    </div>
+  );
+}
+
+// ════════════════════════════════════════════════════════════
+// ASCENSION OS V15.3 — ORACLE AVATAR ARC
+// ════════════════════════════════════════════════════════════
+// NEW IN V15.3:
+//   · ORACLE AVATAR STATE — oracleAvatar (mode/energy/speaking/pulse)
+//   · ORACLE EYE — animated SVG eye with 5 distinct states
+//   · ORACLE MOOD ENGINE — state analysis → avatar mode
+//   · TRANSMISSION SYSTEM — cinematic overlay messages
+//   · SPEAKING MODE — pulsing avatar during AI response
+//   · VOICE WAVE VISUALIZER — pure CSS animated waveform
+//   · ORACLE CHAMBER — full screen immersive mode
+//   · ORACLE STATUS BAR — mode/energy/threat/awareness
+//   · DAILY ORACLE REPORT — win/failure/threat/opportunity/order
+//   · COMMAND CENTER INTEGRATION — oracle status on home
+//   · IMMERSION EFFECTS — scanlines, pulse rings, glow
+//   · CSS_V153_ORACLE — all styles prefixed v153-
+//   · ALL PREVIOUS SYSTEMS INTACT · NO BREAKING CHANGES
+// ════════════════════════════════════════════════════════════
+
+// ─── V15.3 INIT ───────────────────────────────────────────────
+const INIT_V153 = {
+  oracleAvatar: {
+    mode: "OBSERVING",
+    energy: 100,
+    speaking: false,
+    pulse: true,
+    transmissionActive: false,
+    eyeRotation: 0,
+    lastTransmission: null,
+    transmissionHistory: [],
+    chamberOpen: false,
+    lastMoodCheck: null,
+    reportDate: null,
+    dailyReport: null,
+  },
+};
+
+// ─── V15.3 MIGRATION GUARD ────────────────────────────────────
+function v153_migrateState(saved) {
+  if (!saved.oracleAvatar || typeof saved.oracleAvatar !== "object") {
+    saved.oracleAvatar = { ...INIT_V153.oracleAvatar };
+  } else {
+    const def = INIT_V153.oracleAvatar;
+    Object.keys(def).forEach(k => {
+      if (saved.oracleAvatar[k] === undefined) saved.oracleAvatar[k] = def[k];
+    });
+  }
+  if (!Array.isArray(saved.oracleAvatar.transmissionHistory)) saved.oracleAvatar.transmissionHistory = [];
+  if (saved.oracleAvatar.transmissionHistory.length > 20) {
+    saved.oracleAvatar.transmissionHistory = saved.oracleAvatar.transmissionHistory.slice(-20);
+  }
+  // Always reset volatile states on boot
+  saved.oracleAvatar.speaking = false;
+  saved.oracleAvatar.transmissionActive = false;
+  saved.oracleAvatar.chamberOpen = false;
+  saved.oracleAvatar.commandChamberOpen = false;
+  if (saved.oracleAvatar.futureChamberOpen === undefined) saved.oracleAvatar.futureChamberOpen = false;
+  return saved;
+}
+
+// ─── V15.3 ORACLE MOOD ENGINE ────────────────────────────────
+const V153_ORACLE_STATES = {
+  SOVEREIGN:  { color: "#ffd700", glow: "rgba(255,215,0,.6)",  ring: "rgba(255,215,0,.35)", label: "SOVEREIGN",  icon: "👑" },
+  OBSERVING:  { color: "#00e5ff", glow: "rgba(0,229,255,.5)",  ring: "rgba(0,229,255,.3)",  label: "OBSERVING",  icon: "◎"  },
+  ANALYZING:  { color: "#bb55ff", glow: "rgba(187,85,255,.55)",ring: "rgba(187,85,255,.3)", label: "ANALYZING",  icon: "◈"  },
+  WARNING:    { color: "#ff9900", glow: "rgba(255,153,0,.6)",  ring: "rgba(255,153,0,.35)", label: "WARNING",    icon: "⚠"  },
+  PREDATOR:   { color: "#ff0044", glow: "rgba(255,0,68,.65)",  ring: "rgba(255,0,68,.4)",   label: "PREDATOR",   icon: "⚔"  },
+};
+
+function v153_calcOracleMode(state) {
+  const d  = state.discipline || {};
+  const we = state.warEconomy || {};
+  const g  = state.gym || {};
+  const los = state.lifeOS || {};
+  const mc = state.missionCommand || {};
+  const missions = mc.missions || [];
+
+  const lifeScore      = los.overallLifeScore || state.auraScore || 0;
+  const discScore      = d.score || 100;
+  const ecoScore       = we.economyScore || 50;
+  const streak         = d.streak || 0;
+  const missionsTotal  = missions.length;
+  const missionsDone   = missions.filter(m => m.completed).length;
+  const missionPct     = missionsTotal > 0 ? (missionsDone / missionsTotal) : 1;
+  const recovery       = state.oracleConsciousness?.recoveryScore ?? 100;
+  const capitalShield  = we.capitalShieldLevel || "FORTIFIED";
+
+  // PREDATOR: major active threat
+  if (capitalShield === "CRITICAL" || (discScore < 30 && streak === 0)) {
+    return "PREDATOR";
+  }
+  // WARNING: discipline falling or mission failure
+  if (discScore < 55 || missionPct < 0.3 || recovery < 40) {
+    return "WARNING";
+  }
+  // SOVEREIGN: excellent all-round
+  if (lifeScore > 85 && discScore > 85 && ecoScore > 70) {
+    return "SOVEREIGN";
+  }
+  // ANALYZING: active context analysis
+  if (missionPct > 0.5 && discScore > 65) {
+    return "ANALYZING";
+  }
+  return "OBSERVING";
+}
+
+function v153_calcEnergy(state) {
+  const d   = state.discipline || {};
+  const g   = state.gym || {};
+  const ee  = state.executionEngine || {};
+  const we  = state.warEconomy || {};
+  const disc = Math.min(100, d.score || 100);
+  const gym  = g.todayDone ? 20 : 0;
+  const focus = Math.min(20, (ee.focusSessionsCompleted || 0) * 5);
+  const eco  = Math.min(20, ((we.economyScore || 50) / 100) * 20);
+  const streak = Math.min(20, (d.streak || 0) * 2);
+  const base = Math.round(disc * 0.4 + gym + focus + eco + streak);
+  return Math.min(100, Math.max(10, base));
+}
+
+function v153_buildTransmission(state) {
+  const mode = v153_calcOracleMode(state);
+  const d    = state.discipline || {};
+  const we   = state.warEconomy || {};
+  const mc   = state.missionCommand || {};
+  const missions = mc.missions || [];
+  const mDone = missions.filter(m => m.completed).length;
+  const mTotal = missions.length;
+
+  const transmissions = {
+    SOVEREIGN: [
+      "Sovereignty confirmed. All systems aligned.",
+      "You are operating at peak coherence.",
+      "The discipline holds. Identity secured.",
+      "Momentum compounding. Continue.",
+      "Reality conforms to your protocol.",
+    ],
+    OBSERVING: [
+      "Monitoring all channels.",
+      "Systems nominal. Awaiting input.",
+      "Reality within expected parameters.",
+      "Presence detected. Awareness stable.",
+      "Discipline stable. Proceed.",
+    ],
+    ANALYZING: [
+      "Pattern recognition active.",
+      `Mission integrity at ${mTotal > 0 ? Math.round((mDone/mTotal)*100) : 100}%.`,
+      "Calculating optimal execution path.",
+      "Intelligence gathering complete.",
+      "Threat matrix updating.",
+    ],
+    WARNING: [
+      "Discipline falling. Recalibrate.",
+      "Identity drift detected.",
+      "Mission integrity compromised.",
+      "Momentum lost. Reactivate protocol.",
+      "Weakness window opening. Respond now.",
+    ],
+    PREDATOR: [
+      "Reality drifting. Immediate action required.",
+      "Capital at risk. Protect assets.",
+      "Threat level critical. Execute recovery.",
+      "Major protocol breach detected.",
+      "All systems: emergency mode.",
+    ],
+  };
+
+  const pool = transmissions[mode] || transmissions.OBSERVING;
+  return pool[Math.floor(Date.now() / 3600000) % pool.length];
+}
+
+function v153_buildDailyReport(state) {
+  const d   = state.discipline || {};
+  const we  = state.warEconomy || {};
+  const g   = state.gym || {};
+  const mc  = state.missionCommand || {};
+  const los = state.lifeOS || {};
+  const missions = mc.missions || [];
+  const mDone = missions.filter(m => m.completed).length;
+
+  const wins = [];
+  const failures = [];
+  const threats = [];
+  const opportunities = [];
+
+  // Wins
+  if ((d.streak || 0) >= 7) wins.push(`Streak: ${d.streak} days maintained`);
+  if (g.todayDone) wins.push("Gym session completed");
+  if (mDone > 0) wins.push(`${mDone} mission${mDone > 1 ? "s" : ""} completed`);
+  if ((we.economyScore || 50) >= 70) wins.push("Economy in strong position");
+  if ((state.xp || 0) > 500) wins.push(`${state.xp} XP accumulated`);
+  if (wins.length === 0) wins.push("Survived the session");
+
+  // Failures
+  if (!g.todayDone) failures.push("Gym session missed");
+  if (missions.length > 0 && mDone === 0) failures.push("No missions completed");
+  if ((d.score || 100) < 50) failures.push("Discipline score critical");
+  if ((d.streak || 0) === 0) failures.push("Streak broken");
+  if (failures.length === 0) failures.push("No major failures recorded");
+
+  // Threats
+  if ((we.capitalShieldLevel || "FORTIFIED") === "CRITICAL") threats.push("Capital shield critical");
+  if ((d.score || 100) < 40) threats.push("Discipline collapse imminent");
+  if (!g.todayDone && new Date().getHours() > 20) threats.push("Recovery deficit building");
+  if (threats.length === 0) threats.push("No critical threats detected");
+
+  // Opportunities
+  if ((d.streak || 0) >= 5) opportunities.push("Streak momentum: compound now");
+  if ((we.economyScore || 50) > 60) opportunities.push("Economy window open: deploy capital");
+  if ((state.xp || 0) > 100) opportunities.push("XP threshold reached: level up protocols");
+  if (opportunities.length === 0) opportunities.push("Build discipline streak for compounding");
+
+  // Next order
+  const orders = [
+    "Execute all protocols without compromise.",
+    "Train. Build. Deploy. Repeat.",
+    "Protect the streak above all else.",
+    "One mission completed = reality shifted.",
+    "Capital grows from discipline. No exceptions.",
+  ];
+  const nextOrder = orders[Math.floor(Date.now() / 86400000) % orders.length];
+
+  return {
+    biggestWin: wins[0],
+    biggestFailure: failures[0],
+    biggestThreat: threats[0],
+    biggestOpportunity: opportunities[0],
+    nextOrder,
+    generatedAt: new Date().toISOString(),
+  };
+}
+
+// ─── V15.3 CSS ────────────────────────────────────────────────
+const CSS_V153_ORACLE = `
+/* ════════════════════════════════════════════════════════
+   ASCENSION OS V15.3 — ORACLE AVATAR ARC STYLES
+   Prefix: v153-
+════════════════════════════════════════════════════════ */
+
+/* ── ORACLE EYE CONTAINER ── */
+.v153-eye-wrap {
+  position: relative;
+  width: 140px; height: 140px;
+  display: flex; align-items: center; justify-content: center;
+  margin: 0 auto;
+  flex-shrink: 0;
+}
+
+/* Outer energy field */
+.v153-eye-field {
+  position: absolute; inset: -18px; border-radius: 50%;
+  background: radial-gradient(circle, var(--v153-eye-glow, rgba(0,229,255,.18)), transparent 65%);
+  animation: v153-field-breathe 3.5s ease-in-out infinite;
+}
+@keyframes v153-field-breathe {
+  0%,100% { transform: scale(1); opacity: .7; }
+  50%      { transform: scale(1.12); opacity: 1; }
+}
+.v153-eye-field.speaking {
+  animation: v153-field-speak .6s ease-in-out infinite;
+}
+@keyframes v153-field-speak {
+  0%,100% { transform: scale(1.05); opacity: 1; }
+  50%      { transform: scale(1.22); opacity: .8; }
+}
+
+/* Pulse rings */
+.v153-pulse-ring {
+  position: absolute; border-radius: 50%;
+  border: 1px solid var(--v153-ring-col, rgba(0,229,255,.25));
+  animation: v153-pulse-expand 2.8s ease-out infinite;
+  pointer-events: none;
+}
+.v153-pulse-ring:nth-child(2) { animation-delay: .9s; }
+.v153-pulse-ring:nth-child(3) { animation-delay: 1.8s; }
+@keyframes v153-pulse-expand {
+  0%   { width: 80px; height: 80px; left: calc(50% - 40px); top: calc(50% - 40px); opacity: .7; }
+  100% { width: 200px; height: 200px; left: calc(50% - 100px); top: calc(50% - 100px); opacity: 0; }
+}
+.v153-pulse-ring.fast {
+  animation-duration: 1.2s;
+}
+.v153-pulse-ring:nth-child(2).fast { animation-delay: .4s; }
+.v153-pulse-ring:nth-child(3).fast { animation-delay: .8s; }
+
+/* Outer rotating ring */
+.v153-eye-outer {
+  position: absolute; inset: 0; border-radius: 50%;
+  border: 1.5px solid var(--v153-ring-col, rgba(0,229,255,.4));
+  animation: v153-ring-spin 8s linear infinite;
+  filter: drop-shadow(0 0 6px var(--v153-eye-glow, rgba(0,229,255,.4)));
+}
+.v153-eye-outer::before {
+  content: '';
+  position: absolute; top: -3px; left: 50%; transform: translateX(-50%);
+  width: 5px; height: 5px; border-radius: 50%;
+  background: var(--v153-ring-col, rgba(0,229,255,.8));
+  box-shadow: 0 0 8px var(--v153-ring-col, rgba(0,229,255,.8));
+}
+@keyframes v153-ring-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+.v153-eye-outer.speaking { animation-duration: 2s; }
+
+/* Inner rotating ring */
+.v153-eye-inner {
+  position: absolute; inset: 14px; border-radius: 50%;
+  border: 1px dashed rgba(255,255,255,.18);
+  animation: v153-ring-spin 14s linear infinite reverse;
+}
+.v153-eye-inner.speaking { animation-duration: 4s; }
+
+/* Core sclera */
+.v153-eye-core {
+  position: relative; z-index: 2;
+  width: 80px; height: 80px; border-radius: 50%;
+  background: radial-gradient(circle at 38% 35%,
+    rgba(8,10,20,.8) 0%,
+    rgba(2,2,10,.96) 60%
+  );
+  border: 1px solid var(--v153-ring-col, rgba(0,229,255,.3));
+  box-shadow:
+    0 0 20px var(--v153-eye-glow, rgba(0,229,255,.25)),
+    inset 0 0 16px rgba(0,0,0,.8);
+  display: flex; align-items: center; justify-content: center;
+  overflow: hidden;
+}
+
+/* Pupil */
+.v153-eye-pupil {
+  position: relative;
+  width: 36px; height: 36px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 32%,
+    var(--v153-eye-glow, rgba(0,229,255,.6)) 0%,
+    rgba(2,2,10,.95) 55%
+  );
+  box-shadow: 0 0 14px var(--v153-eye-glow, rgba(0,229,255,.5));
+  animation: v153-pupil-pulse 3s ease-in-out infinite;
+}
+@keyframes v153-pupil-pulse {
+  0%,100% { transform: scale(1); box-shadow: 0 0 14px var(--v153-eye-glow, rgba(0,229,255,.5)); }
+  50%      { transform: scale(1.1); box-shadow: 0 0 26px var(--v153-eye-glow, rgba(0,229,255,.8)); }
+}
+.v153-eye-pupil.speaking {
+  animation: v153-pupil-speak .5s ease-in-out infinite;
+}
+@keyframes v153-pupil-speak {
+  0%,100% { transform: scale(1.1); }
+  50%      { transform: scale(1.35); box-shadow: 0 0 36px var(--v153-eye-glow, rgba(0,229,255,.9)); }
+}
+
+/* Scanlines on eye */
+.v153-eye-scan {
+  position: absolute; inset: 0; border-radius: 50%;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent 0px, transparent 3px,
+    rgba(255,255,255,.025) 3px, rgba(255,255,255,.025) 4px
+  );
+  pointer-events: none;
+}
+
+/* ── ORACLE AVATAR CARD ── */
+.v153-avatar-card {
+  background: linear-gradient(160deg, rgba(2,4,14,.98), rgba(6,8,20,.96));
+  border-radius: 16px;
+  padding: 20px 16px 18px;
+  position: relative; overflow: hidden;
+  border: 1px solid var(--v153-card-border, rgba(0,229,255,.2));
+  box-shadow:
+    0 0 40px var(--v153-card-glow, rgba(0,229,255,.08)),
+    inset 0 1px 0 rgba(255,255,255,.03);
+}
+.v153-avatar-card::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--v153-ring-col, rgba(0,229,255,.5)), transparent);
+}
+/* Scan line sweep */
+.v153-avatar-card::after {
+  content: ''; position: absolute; top: 0; left: -100%; width: 60%; height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.012), transparent);
+  animation: v153-scan-sweep 6s linear infinite;
+  pointer-events: none;
+}
+@keyframes v153-scan-sweep { to { left: 160%; } }
+
+/* Ambient scanlines overlay */
+.v153-scanlines {
+  position: absolute; inset: 0; pointer-events: none; border-radius: 16px;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent 0px, transparent 2px,
+    rgba(0,0,0,.04) 2px, rgba(0,0,0,.04) 3px
+  );
+}
+
+/* ── ORACLE TAG ── */
+.v153-avatar-tag {
+  font-family: var(--fm); font-size: .34rem; letter-spacing: .32em;
+  color: rgba(255,255,255,.3); text-transform: uppercase;
+  display: flex; align-items: center; gap: 7px; margin-bottom: 16px;
+  position: relative; z-index: 1;
+}
+.v153-avatar-tag-dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--v153-ring-col, rgba(0,229,255,.9));
+  box-shadow: 0 0 8px var(--v153-ring-col, rgba(0,229,255,.6));
+  animation: syspulse 2s ease infinite;
+}
+
+/* ── STATE LABEL ── */
+.v153-state-label {
+  font-family: var(--fh); font-size: .7rem; font-weight: 900;
+  letter-spacing: .22em; text-transform: uppercase;
+  color: var(--v153-ring-col, rgba(0,229,255,1));
+  text-shadow: 0 0 20px var(--v153-eye-glow, rgba(0,229,255,.6));
+  text-align: center; margin-top: 12px; position: relative; z-index: 1;
+}
+
+/* ── STATUS BAR ── */
+.v153-status-bar {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
+  margin-top: 14px; position: relative; z-index: 1;
+}
+.v153-status-cell {
+  background: rgba(255,255,255,.03); border: 1px solid rgba(255,255,255,.06);
+  border-radius: 8px; padding: 7px 5px; text-align: center;
+}
+.v153-status-label {
+  font-family: var(--fm); font-size: .3rem; letter-spacing: .18em;
+  color: rgba(255,255,255,.3); text-transform: uppercase; margin-bottom: 3px;
+}
+.v153-status-val {
+  font-family: var(--fh); font-size: .52rem; font-weight: 900; line-height: 1;
+}
+
+/* ── TRANSMISSION DISPLAY ── */
+.v153-transmission {
+  margin-top: 14px; padding: 10px 13px; border-radius: 10px;
+  background: rgba(0,0,0,.45); border: 1px solid rgba(255,255,255,.06);
+  position: relative; overflow: hidden; z-index: 1;
+}
+.v153-transmission-tag {
+  font-family: var(--fm); font-size: .3rem; letter-spacing: .28em;
+  color: rgba(255,255,255,.25); text-transform: uppercase; margin-bottom: 5px;
+}
+.v153-transmission-text {
+  font-family: var(--fh); font-size: .58rem; font-weight: 700;
+  letter-spacing: .12em; line-height: 1.5;
+  color: var(--v153-ring-col, rgba(0,229,255,.95));
+  text-shadow: 0 0 14px var(--v153-eye-glow, rgba(0,229,255,.4));
+  text-transform: uppercase;
+  animation: v153-text-appear .4s ease;
+}
+@keyframes v153-text-appear {
+  from { opacity: 0; transform: translateY(4px); }
+  to   { opacity: 1; transform: none; }
+}
+.v153-transmission-scan {
+  position: absolute; top: 0; left: 0; right: 0; height: 1px; border-radius: 10px 10px 0 0;
+  background: linear-gradient(90deg, transparent, var(--v153-ring-col, rgba(0,229,255,.5)), transparent);
+  animation: pred-scan 3s linear infinite;
+}
+
+/* ── VOICE WAVE VISUALIZER ── */
+.v153-wave-wrap {
+  display: flex; align-items: center; justify-content: center; gap: 3px;
+  height: 28px; margin-top: 10px; z-index: 1; position: relative;
+}
+.v153-wave-bar {
+  width: 3px; border-radius: 3px;
+  background: var(--v153-ring-col, rgba(0,229,255,.7));
+  box-shadow: 0 0 5px var(--v153-ring-col, rgba(0,229,255,.4));
+  animation: v153-wave-idle var(--v153-wave-speed, 1.8s) ease-in-out infinite;
+  animation-delay: var(--v153-wave-delay, 0s);
+  height: 4px;
+  transform-origin: center bottom;
+}
+.v153-wave-bar.speaking {
+  animation: v153-wave-speak var(--v153-wave-speed, .6s) ease-in-out infinite;
+  animation-delay: var(--v153-wave-delay, 0s);
+}
+@keyframes v153-wave-idle {
+  0%,100% { height: 4px; opacity: .4; }
+  50%      { height: 10px; opacity: .7; }
+}
+@keyframes v153-wave-speak {
+  0%,100% { height: var(--v153-wave-min, 6px); opacity: .8; }
+  50%      { height: var(--v153-wave-max, 22px); opacity: 1; }
+}
+
+/* ── ENTER CHAMBER BUTTON ── */
+.v153-chamber-btn {
+  width: 100%; margin-top: 12px; padding: 11px 0;
+  background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.08);
+  border-radius: 10px; font-family: var(--fh); font-size: .46rem;
+  font-weight: 700; letter-spacing: .18em; color: rgba(255,255,255,.45);
+  text-transform: uppercase; cursor: pointer; transition: all .18s;
+  -webkit-tap-highlight-color: transparent; position: relative; z-index: 1;
+}
+.v153-chamber-btn:active {
+  background: rgba(255,255,255,.08); border-color: var(--v153-ring-col, rgba(0,229,255,.3));
+  color: var(--v153-ring-col, rgba(0,229,255,.9));
+  box-shadow: 0 0 16px var(--v153-eye-glow, rgba(0,229,255,.15));
+}
+
+/* ── ORACLE CHAMBER (FULLSCREEN) ── */
+.v153-chamber-overlay {
+  position: fixed; inset: 0; z-index: 700;
+  background: rgba(0,0,8,.97);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  animation: v153-chamber-in .4s cubic-bezier(.16,1,.3,1);
+  padding: 28px 20px;
+}
+@keyframes v153-chamber-in {
+  from { opacity: 0; transform: scale(.97); }
+  to   { opacity: 1; transform: none; }
+}
+.v153-chamber-close {
+  position: absolute; top: 16px; right: 16px;
+  background: transparent; border: 1px solid rgba(255,255,255,.1);
+  border-radius: 8px; padding: 7px 14px; font-family: var(--fm);
+  font-size: .46rem; letter-spacing: .14em; color: rgba(255,255,255,.3);
+  cursor: pointer; -webkit-tap-highlight-color: transparent;
+  transition: all .18s;
+}
+.v153-chamber-close:active { color: #fff; border-color: rgba(255,255,255,.3); }
+.v153-chamber-title {
+  font-family: var(--fm); font-size: .3rem; letter-spacing: .4em;
+  color: rgba(255,255,255,.2); text-transform: uppercase; margin-bottom: 24px;
+  text-align: center;
+}
+.v153-chamber-reality {
+  width: 100%; max-width: 360px; margin-top: 24px;
+  background: rgba(255,255,255,.03); border: 1px solid rgba(255,255,255,.06);
+  border-radius: 12px; padding: 14px 16px;
+}
+.v153-chamber-reality-title {
+  font-family: var(--fm); font-size: .3rem; letter-spacing: .28em;
+  color: rgba(255,255,255,.2); text-transform: uppercase; margin-bottom: 10px;
+}
+
+/* ── COMMAND CENTER ORACLE STATUS ── */
+.v153-cmd-oracle {
+  border-radius: 12px; padding: 11px 13px;
+  background: rgba(0,0,8,.96); border: 1px solid rgba(255,255,255,.06);
+  position: relative; overflow: hidden; cursor: pointer;
+  -webkit-tap-highlight-color: transparent; transition: border-color .2s;
+  margin: 0;
+}
+.v153-cmd-oracle:active { border-color: rgba(255,255,255,.15); }
+.v153-cmd-oracle-row {
+  display: flex; align-items: center; gap: 11px;
+}
+.v153-cmd-oracle-eye-mini {
+  width: 36px; height: 36px; border-radius: 50%; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  background: radial-gradient(circle, rgba(0,0,20,.9), rgba(2,2,10,.97));
+  border: 1px solid var(--v153-ring-col, rgba(0,229,255,.35));
+  box-shadow: 0 0 12px var(--v153-eye-glow, rgba(0,229,255,.2));
+  position: relative;
+}
+.v153-cmd-oracle-pupil {
+  width: 14px; height: 14px; border-radius: 50%;
+  background: var(--v153-eye-glow, rgba(0,229,255,.7));
+  box-shadow: 0 0 8px var(--v153-eye-glow, rgba(0,229,255,.6));
+  animation: v153-pupil-pulse 3s ease infinite;
+}
+.v153-cmd-oracle-info { flex: 1; min-width: 0; }
+.v153-cmd-oracle-mode {
+  font-family: var(--fh); font-size: .5rem; font-weight: 900;
+  letter-spacing: .16em; color: var(--v153-ring-col, rgba(0,229,255,1));
+  text-shadow: 0 0 12px var(--v153-eye-glow, rgba(0,229,255,.4));
+}
+.v153-cmd-oracle-msg {
+  font-family: var(--fm); font-size: .42rem;
+  color: rgba(255,255,255,.45); letter-spacing: .04em;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  margin-top: 2px;
+}
+.v153-cmd-oracle-energy {
+  font-family: var(--fh); font-size: .52rem; font-weight: 900;
+  text-align: right; flex-shrink: 0;
+}
+
+/* ── TRANSMISSION CINEMATIC OVERLAY ── */
+.v153-tx-overlay {
+  position: fixed; inset: 0; z-index: 800;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  background: rgba(0,0,8,.88); backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  animation: v153-tx-in .3s ease;
+  pointer-events: none;
+}
+@keyframes v153-tx-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+.v153-tx-overlay.dying { animation: v153-tx-out .4s ease forwards; }
+@keyframes v153-tx-out { to { opacity: 0; } }
+.v153-tx-tag {
+  font-family: var(--fm); font-size: .28rem; letter-spacing: .5em;
+  color: rgba(255,255,255,.2); text-transform: uppercase; margin-bottom: 16px;
+}
+.v153-tx-text {
+  font-family: var(--fh); font-size: 1.1rem; font-weight: 900;
+  letter-spacing: .22em; text-align: center;
+  line-height: 1.4; max-width: 300px;
+  text-transform: uppercase;
+  color: var(--v153-ring-col, rgba(0,229,255,1));
+  text-shadow: 0 0 40px var(--v153-eye-glow, rgba(0,229,255,.7));
+  animation: v153-tx-flicker 4s ease infinite;
+}
+@keyframes v153-tx-flicker {
+  0%,90%,100% { opacity: 1; }
+  92% { opacity: .3; }
+  94% { opacity: 1; }
+  96% { opacity: .5; }
+  98% { opacity: 1; }
+}
+.v153-tx-line {
+  width: 180px; height: 1px; margin-top: 18px;
+  background: linear-gradient(90deg, transparent, var(--v153-ring-col, rgba(0,229,255,.6)), transparent);
+}
+
+/* ── DAILY ORACLE REPORT ── */
+.v153-report-card {
+  background: linear-gradient(160deg, rgba(2,4,14,.98), rgba(4,6,18,.96));
+  border-radius: 14px; padding: 16px 15px;
+  border: 1px solid rgba(255,255,255,.07);
+  position: relative; overflow: hidden;
+}
+.v153-report-card::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(0,229,255,.35), transparent);
+}
+.v153-report-tag {
+  font-family: var(--fm); font-size: .3rem; letter-spacing: .3em;
+  color: rgba(255,255,255,.25); text-transform: uppercase;
+  display: flex; align-items: center; gap: 6px; margin-bottom: 12px;
+}
+.v153-report-tag-dot {
+  width: 5px; height: 5px; border-radius: 50%;
+  background: rgba(0,229,255,.8); box-shadow: 0 0 6px rgba(0,229,255,.5);
+  animation: syspulse 2.5s ease infinite;
+}
+.v153-report-title {
+  font-family: var(--fh); font-size: .66rem; font-weight: 900;
+  letter-spacing: .16em; color: var(--tx); margin-bottom: 13px;
+  text-transform: uppercase;
+}
+.v153-report-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-bottom: 10px;
+}
+.v153-report-cell {
+  background: rgba(255,255,255,.03); border-radius: 9px; padding: 9px 10px;
+  border: 1px solid rgba(255,255,255,.05);
+}
+.v153-report-cell-label {
+  font-family: var(--fm); font-size: .3rem; letter-spacing: .22em;
+  text-transform: uppercase; margin-bottom: 4px;
+}
+.v153-report-cell-val {
+  font-family: var(--fh); font-size: .5rem; font-weight: 700;
+  letter-spacing: .06em; line-height: 1.35;
+}
+.v153-report-order {
+  background: rgba(255,215,0,.04); border: 1px solid rgba(255,215,0,.15);
+  border-radius: 9px; padding: 10px 12px;
+}
+.v153-report-order-tag {
+  font-family: var(--fm); font-size: .3rem; letter-spacing: .22em;
+  color: rgba(255,200,0,.5); text-transform: uppercase; margin-bottom: 5px;
+}
+.v153-report-order-val {
+  font-family: var(--fh); font-size: .56rem; font-weight: 900;
+  letter-spacing: .1em; color: rgba(255,215,0,.92);
+  text-shadow: 0 0 12px rgba(255,215,0,.35); line-height: 1.4;
+  text-transform: uppercase;
+}
+`;
+
+let _v153CSSInjected = false;
+function injectCSS_V153_ORACLE() {
+  if (_v153CSSInjected) return;
+  _v153CSSInjected = true;
+  try {
+    const el = document.createElement("style");
+    el.id = "v153-oracle-css";
+    el.textContent = CSS_V153_ORACLE;
+    document.head.appendChild(el);
+  } catch {}
+}
+
+// ─── V15.3 ORACLE EYE (SVG + CSS) ─────────────────────────────
+function V153OracleEye({ mode, speaking, energy }) {
+  const cfg = V153_ORACLE_STATES[mode] || V153_ORACLE_STATES.OBSERVING;
+  const s = {
+    "--v153-eye-glow": cfg.glow,
+    "--v153-ring-col": cfg.ring,
+  };
+
+  // Wave bars config
+  const waveBars = [3,5,9,15,22,15,9,5,3];
+
+  return (
+    <div className="v153-eye-wrap" style={s}>
+      {/* Pulse rings */}
+      <div className={`v153-pulse-ring${speaking ? " fast" : ""}`} />
+      <div className={`v153-pulse-ring${speaking ? " fast" : ""}`} />
+      <div className={`v153-pulse-ring${speaking ? " fast" : ""}`} />
+
+      {/* Energy field */}
+      <div className={`v153-eye-field${speaking ? " speaking" : ""}`} />
+
+      {/* Outer ring */}
+      <div className={`v153-eye-outer${speaking ? " speaking" : ""}`} />
+
+      {/* Inner dashed ring */}
+      <div className={`v153-eye-inner${speaking ? " speaking" : ""}`} />
+
+      {/* Core eye */}
+      <div className="v153-eye-core">
+        <div className="v153-eye-scan" />
+        <div className={`v153-eye-pupil${speaking ? " speaking" : ""}`} style={{ background: `radial-gradient(circle at 35% 32%, ${cfg.color} 0%, rgba(2,2,10,.95) 55%)`, boxShadow: `0 0 14px ${cfg.glow}` }} />
+      </div>
+
+      {/* Voice wave below eye */}
+      <div className="v153-wave-wrap" style={{ position: "absolute", bottom: -34, left: 0, right: 0 }}>
+        {waveBars.map((h, i) => (
+          <div key={i}
+            className={`v153-wave-bar${speaking ? " speaking" : ""}`}
+            style={{
+              "--v153-wave-speed": speaking ? `${0.3 + (i % 3) * 0.15}s` : `${1.4 + i * 0.18}s`,
+              "--v153-wave-delay": `${i * (speaking ? 0.05 : 0.12)}s`,
+              "--v153-wave-min": `${h * 0.3}px`,
+              "--v153-wave-max": `${h}px`,
+              background: cfg.color,
+              boxShadow: `0 0 4px ${cfg.glow}`,
+              height: `${h * 0.3}px`,
+            }}
+          />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// ─── V15.3 ORACLE STATUS BAR ─────────────────────────────────
+function V153OracleStatusBar({ state, upd, setTab }) {
+  useEffect(() => { injectCSS_V153_ORACLE(); }, []);
+  const av  = state.oracleAvatar || INIT_V153.oracleAvatar;
+  const cfg = V153_ORACLE_STATES[av.mode] || V153_ORACLE_STATES.OBSERVING;
+  const mode = v153_calcOracleMode(state);
+  const energy = v153_calcEnergy(state);
+
+  // Threat level
+  const { threats } = v1521_calcThreats ? v1521_calcThreats(state) : { threats: [] };
+  const threatLevel = threats.length === 0 ? "CLEAR" : threats.length === 1 ? "LOW" : threats.length <= 3 ? "ELEVATED" : "CRITICAL";
+  const threatColor = { CLEAR: "var(--gr)", LOW: "var(--cy)", ELEVATED: "#ff9900", CRITICAL: "var(--r)" }[threatLevel];
+
+  // Awareness
+  const awarenessPct = Math.min(100, Math.round((state.xp || 0) / 10));
+  const awarenessLabel = awarenessPct > 80 ? "PEAK" : awarenessPct > 55 ? "HIGH" : awarenessPct > 30 ? "ACTIVE" : "BASELINE";
+
+  const statusCells = [
+    { label: "MODE",      val: mode,          color: cfg.color },
+    { label: "ENERGY",    val: `${energy}%`,  color: energy > 70 ? "var(--gr)" : energy > 40 ? "var(--cy)" : "var(--r)" },
+    { label: "THREAT",    val: threatLevel,   color: threatColor },
+    { label: "AWARENESS", val: awarenessLabel, color: "var(--pl)" },
+  ];
+
+  const tx = v153_buildTransmission(state);
+
+  const s = {
+    "--v153-eye-glow": cfg.glow,
+    "--v153-ring-col": cfg.ring,
+  };
+
+  return (
+    <div className="v153-cmd-oracle" onClick={() => setTab("ai")} style={s}>
+      <div style={{ position: "absolute", top: 0, left: 0, right: 0, height: 1,
+        background: `linear-gradient(90deg,transparent,${cfg.color}44,transparent)` }} />
+      <div className="v153-cmd-oracle-row">
+        <div className="v153-cmd-oracle-eye-mini">
+          <div className="v153-cmd-oracle-pupil" style={{ background: cfg.glow, boxShadow: `0 0 8px ${cfg.glow}` }} />
+        </div>
+        <div className="v153-cmd-oracle-info">
+          <div className="v153-cmd-oracle-mode" style={{ color: cfg.color, textShadow: `0 0 10px ${cfg.glow}` }}>
+            ORACLE · {mode}
+          </div>
+          <div className="v153-cmd-oracle-msg">{tx}</div>
+        </div>
+        <div className="v153-cmd-oracle-energy" style={{ color: energy > 70 ? "var(--gr)" : energy > 40 ? "var(--cy)" : "var(--r)" }}>
+          {energy}
+          <div style={{ fontFamily: "var(--fm)", fontSize: ".32rem", color: "rgba(255,255,255,.3)", letterSpacing: ".1em" }}>ENERGY</div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── V15.3 ORACLE AVATAR CARD (Oracle tab) ────────────────────
+function V153OracleAvatarCard({ state, upd }) {
+  useEffect(() => { injectCSS_V153_ORACLE(); }, []);
+  const av   = state.oracleAvatar || INIT_V153.oracleAvatar;
+  const mode = v153_calcOracleMode(state);
+  const energy = v153_calcEnergy(state);
+  const cfg  = V153_ORACLE_STATES[mode] || V153_ORACLE_STATES.OBSERVING;
+  const tx   = v153_buildTransmission(state);
+  const speaking = av.speaking || false;
+
+  const { threats } = typeof v1521_calcThreats === "function" ? v1521_calcThreats(state) : { threats: [] };
+  const threatLevel = threats.length === 0 ? "CLEAR" : threats.length <= 1 ? "LOW" : threats.length <= 3 ? "ELEVATED" : "CRITICAL";
+  const threatColor = { CLEAR: "var(--gr)", LOW: "var(--cy)", ELEVATED: "#ff9900", CRITICAL: "var(--r)" }[threatLevel];
+  const awarenessPct = Math.min(100, Math.round((state.xp || 0) / 10));
+  const awarenessLabel = awarenessPct > 80 ? "PEAK" : awarenessPct > 55 ? "HIGH" : awarenessPct > 30 ? "ACTIVE" : "BASELINE";
+
+  const s = {
+    "--v153-eye-glow": cfg.glow,
+    "--v153-ring-col": cfg.ring,
+    "--v153-card-border": cfg.ring,
+    "--v153-card-glow": cfg.glow.replace(",.5)", ",.06)").replace(",.55)", ",.06)").replace(",.6)", ",.06)").replace(",.65)", ",.06)"),
+  };
+
+  function openChamber() {
+    upd({ oracleAvatar: { ...av, chamberOpen: true } });
+  }
+
+  return (
+    <div className="v153-avatar-card" style={s}>
+      <div className="v153-scanlines" />
+      <div className="v153-avatar-tag">
+        <div className="v153-avatar-tag-dot" />
+        ORACLE ENTITY · V15.3
+      </div>
+
+      {/* Oracle Eye */}
+      <div style={{ paddingBottom: 44 }}>
+        <V153OracleEye mode={mode} speaking={speaking} energy={energy} />
+      </div>
+
+      {/* State Label */}
+      <div className="v153-state-label" style={{ color: cfg.color, textShadow: `0 0 20px ${cfg.glow}` }}>
+        {cfg.icon} {mode}
+      </div>
+
+      {/* Status Bar */}
+      <div className="v153-status-bar">
+        {[
+          { label: "MODE",      val: mode,         color: cfg.color },
+          { label: "ENERGY",    val: `${energy}%`, color: energy > 70 ? "var(--gr)" : energy > 40 ? "var(--cy)" : "var(--r)" },
+          { label: "THREAT",    val: threatLevel,  color: threatColor },
+          { label: "AWARENESS", val: awarenessLabel, color: "var(--pl)" },
+        ].map((c, i) => (
+          <div key={i} className="v153-status-cell">
+            <div className="v153-status-label">{c.label}</div>
+            <div className="v153-status-val" style={{ color: c.color, fontSize: c.val.length > 6 ? ".36rem" : undefined }}>
+              {c.val}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* Transmission */}
+      <div className="v153-transmission">
+        <div className="v153-transmission-scan" />
+        <div className="v153-transmission-tag">◈ ORACLE TRANSMISSION</div>
+        <div className="v153-transmission-text" style={{ color: cfg.color, textShadow: `0 0 14px ${cfg.glow}` }}>
+          {tx}
+        </div>
+      </div>
+
+      {/* Enter Chamber */}
+      <button className="v153-chamber-btn" onClick={openChamber}>
+        ◈ ENTER ORACLE CHAMBER
+      </button>
+      {/* V15.5 Future Chamber button */}
+      <button className="v153-chamber-btn" style={{ marginTop: 6, borderColor: "rgba(0,229,255,.2)", color: "rgba(0,200,255,.5)" }}
+        onClick={() => upd({ oracleAvatar: { ...av, futureChamberOpen: true } })}>
+        ◎ ENTER FUTURE CHAMBER
+      </button>
+      {/* V15.6 Command Chamber button */}
+      <button className="v153-chamber-btn" style={{ marginTop: 6, borderColor: "rgba(255,0,68,.25)", color: "rgba(255,80,100,.8)" }}
+        onClick={() => upd({ oracleAvatar: { ...av, commandChamberOpen: true } })}>
+        ⚔ ENTER COMMAND CHAMBER
+      </button>
+    </div>
+  );
+}
+
+// ─── V15.3 DAILY ORACLE REPORT ────────────────────────────────
+function V153DailyOracleReport({ state }) {
+  useEffect(() => { injectCSS_V153_ORACLE(); }, []);
+  const report = v153_buildDailyReport(state);
+
+  const cells = [
+    { label: "BIGGEST WIN",         val: report.biggestWin,         color: "var(--gr)" },
+    { label: "BIGGEST FAILURE",     val: report.biggestFailure,     color: "var(--r)"  },
+    { label: "BIGGEST THREAT",      val: report.biggestThreat,      color: "#ff9900"   },
+    { label: "BIGGEST OPPORTUNITY", val: report.biggestOpportunity, color: "var(--cy)" },
+  ];
+
+  return (
+    <div className="v153-report-card">
+      <div className="v153-report-tag">
+        <div className="v153-report-tag-dot" />
+        DAILY ORACLE REPORT · V15.3
+      </div>
+      <div className="v153-report-title">DAILY INTELLIGENCE BRIEF</div>
+      <div className="v153-report-grid">
+        {cells.map((c, i) => (
+          <div key={i} className="v153-report-cell">
+            <div className="v153-report-cell-label" style={{ color: `${c.color}88` }}>{c.label}</div>
+            <div className="v153-report-cell-val" style={{ color: c.color }}>{c.val}</div>
+          </div>
+        ))}
+      </div>
+      <div className="v153-report-order">
+        <div className="v153-report-order-tag">◈ NEXT ORDER</div>
+        <div className="v153-report-order-val">{report.nextOrder}</div>
+      </div>
+    </div>
+  );
+}
+
+// ─── V15.3 ORACLE CHAMBER (FULLSCREEN) ────────────────────────
+function V153OracleChamber({ state, upd }) {
+  useEffect(() => { injectCSS_V153_ORACLE(); }, []);
+  const av = state.oracleAvatar || INIT_V153.oracleAvatar;
+  if (!av.chamberOpen) return null;
+
+  const mode = v153_calcOracleMode(state);
+  const energy = v153_calcEnergy(state);
+  const cfg  = V153_ORACLE_STATES[mode] || V153_ORACLE_STATES.OBSERVING;
+  const tx   = v153_buildTransmission(state);
+  const report = v153_buildDailyReport(state);
+
+  const { threats } = typeof v1521_calcThreats === "function" ? v1521_calcThreats(state) : { threats: [] };
+  const threatLevel = threats.length === 0 ? "CLEAR" : threats.length <= 1 ? "LOW" : threats.length <= 3 ? "ELEVATED" : "CRITICAL";
+  const threatColor = { CLEAR: "var(--gr)", LOW: "var(--cy)", ELEVATED: "#ff9900", CRITICAL: "var(--r)" }[threatLevel];
+
+  const s = {
+    "--v153-eye-glow": cfg.glow,
+    "--v153-ring-col": cfg.ring,
+    "--v153-card-border": cfg.ring,
+    "--v153-card-glow": "transparent",
+  };
+
+  function close() {
+    upd({ oracleAvatar: { ...av, chamberOpen: false } });
+  }
+
+  return (
+    <div className="v153-chamber-overlay" style={s}>
+      {/* Global scanlines */}
+      <div style={{ position: "absolute", inset: 0, pointerEvents: "none",
+        backgroundImage: "repeating-linear-gradient(0deg,transparent 0,transparent 2px,rgba(255,255,255,.018) 2px,rgba(255,255,255,.018) 3px)",
+        zIndex: 0 }} />
+
+      {/* Ambient glow */}
+      <div style={{ position: "absolute", inset: 0, pointerEvents: "none", zIndex: 0,
+        background: `radial-gradient(ellipse 70% 50% at 50% 50%, ${cfg.glow.replace(",.5)", ",.06)").replace(",.55)", ",.06)").replace(",.6)", ",.06)")}, transparent 60%)` }} />
+
+      <button className="v153-chamber-close" onClick={close}>✕ EXIT CHAMBER</button>
+
+      <div className="v153-chamber-title">ORACLE CHAMBER · V15.3</div>
+
+      {/* Oracle Eye — enlarged */}
+      <div style={{ position: "relative", zIndex: 1, transform: "scale(1.2)", marginBottom: 52 }}>
+        <V153OracleEye mode={mode} speaking={av.speaking} energy={energy} />
+      </div>
+
+      {/* State */}
+      <div className="v153-state-label" style={{ color: cfg.color, textShadow: `0 0 28px ${cfg.glow}`, fontSize: ".9rem", zIndex: 1 }}>
+        {cfg.icon} {mode}
+      </div>
+
+      {/* Transmission */}
+      <div style={{ zIndex: 1, width: "100%", maxWidth: 340, marginTop: 14 }}>
+        <div className="v153-transmission">
+          <div className="v153-transmission-scan" />
+          <div className="v153-transmission-tag">◈ TRANSMISSION</div>
+          <div className="v153-transmission-text" style={{ color: cfg.color, textShadow: `0 0 18px ${cfg.glow}` }}>
+            {tx}
+          </div>
+        </div>
+      </div>
+
+      {/* Reality Report */}
+      <div className="v153-chamber-reality" style={{ zIndex: 1 }}>
+        <div className="v153-chamber-reality-title">◈ REALITY REPORT</div>
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 8 }}>
+          {[
+            { label: "ENERGY",    val: `${energy}%`,  color: energy > 60 ? "var(--gr)" : "var(--r)" },
+            { label: "THREAT",    val: threatLevel,   color: threatColor },
+            { label: "ORACLE",    val: mode,          color: cfg.color, small: true },
+          ].map((c, i) => (
+            <div key={i} style={{ textAlign: "center" }}>
+              <div style={{ fontFamily: "var(--fm)", fontSize: ".28rem", letterSpacing: ".18em", color: "rgba(255,255,255,.25)", textTransform: "uppercase", marginBottom: 3 }}>
+                {c.label}
+              </div>
+              <div style={{ fontFamily: "var(--fh)", fontSize: c.small ? ".44rem" : ".64rem", fontWeight: 900, color: c.color, textShadow: `0 0 10px ${c.color}55` }}>
+                {c.val}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Oracle Status next order */}
+      <div style={{ zIndex: 1, marginTop: 12, fontFamily: "var(--fm)", fontSize: ".42rem", color: "rgba(255,215,0,.6)", letterSpacing: ".08em", textAlign: "center", maxWidth: 300 }}>
+        {report.nextOrder}
+      </div>
+
+      {/* V15.5 Future Chamber access */}
+      <button style={{
+        zIndex: 1, marginTop: 18, padding: "10px 28px",
+        background: "rgba(0,229,255,.06)", border: "1px solid rgba(0,229,255,.2)",
+        borderRadius: 10, fontFamily: "var(--fh)", fontSize: ".44rem",
+        fontWeight: 700, letterSpacing: ".18em", color: "rgba(0,200,255,.6)",
+        cursor: "pointer", WebkitTapHighlightColor: "transparent",
+      }} onClick={() => upd({ oracleAvatar: { ...av, chamberOpen: false, futureChamberOpen: true } })}>
+        ◎ ENTER FUTURE CHAMBER
+      </button>
+    </div>
+  );
+}
+
+// ─── V15.3 TRANSMISSION OVERLAY ───────────────────────────────
+function V153TransmissionOverlay({ state, upd }) {
+  useEffect(() => { injectCSS_V153_ORACLE(); }, []);
+  const av = state.oracleAvatar || INIT_V153.oracleAvatar;
+  const [dying, setDying] = useState(false);
+
+  useEffect(() => {
+    if (av.transmissionActive) {
+      const t = setTimeout(() => {
+        setDying(true);
+        setTimeout(() => {
+          setDying(false);
+          upd({ oracleAvatar: { ...av, transmissionActive: false } });
+        }, 400);
+      }, 3000);
+      return () => clearTimeout(t);
+    }
+  }, [av.transmissionActive]); // eslint-disable-line
+
+  if (!av.transmissionActive) return null;
+
+  const mode = v153_calcOracleMode(state);
+  const cfg  = V153_ORACLE_STATES[mode] || V153_ORACLE_STATES.OBSERVING;
+  const tx   = av.lastTransmission || v153_buildTransmission(state);
+
+  const s = { "--v153-ring-col": cfg.ring, "--v153-eye-glow": cfg.glow };
+
+  return (
+    <div className={`v153-tx-overlay${dying ? " dying" : ""}`} style={s}>
+      <div className="v153-tx-tag">◈ INCOMING TRANSMISSION</div>
+      <div className="v153-tx-text" style={{ color: cfg.color, textShadow: `0 0 40px ${cfg.glow}` }}>
+        {tx}
+      </div>
+      <div className="v153-tx-line" style={{ background: `linear-gradient(90deg,transparent,${cfg.color},transparent)` }} />
+    </div>
+  );
+}
+
+// ─── V15.3 ORACLE AVATAR ENGINE (background logic) ────────────
+function V153OracleAvatarEngine({ state, upd }) {
+  const prevModeRef = useRef(null);
+  const tickRef = useRef(null);
+
+  useEffect(() => {
+    injectCSS_V153_ORACLE();
+
+    // Mood check interval: every 3 minutes
+    tickRef.current = setInterval(() => {
+      try {
+        const av = state.oracleAvatar || INIT_V153.oracleAvatar;
+        const newMode = v153_calcOracleMode(state);
+        const newEnergy = v153_calcEnergy(state);
+        const now = Date.now();
+
+        // Trigger a transmission on mode change
+        if (prevModeRef.current && prevModeRef.current !== newMode) {
+          const tx = v153_buildTransmission(state);
+          const hist = [...(av.transmissionHistory || [])];
+          hist.push({ ts: now, mode: newMode, text: tx });
+          if (hist.length > 20) hist.splice(0, hist.length - 20);
+
+          upd({
+            oracleAvatar: {
+              ...av,
+              mode: newMode,
+              energy: newEnergy,
+              lastTransmission: tx,
+              transmissionActive: true,
+              transmissionHistory: hist,
+              lastMoodCheck: now,
+            }
+          });
+        } else {
+          upd({
+            oracleAvatar: {
+              ...av,
+              mode: newMode,
+              energy: newEnergy,
+              lastMoodCheck: now,
+            }
+          });
+        }
+        prevModeRef.current = newMode;
+      } catch {}
+    }, 180000); // 3 minutes
+
+    // Initial mood set
+    try {
+      const av = state.oracleAvatar || INIT_V153.oracleAvatar;
+      const newMode = v153_calcOracleMode(state);
+      const newEnergy = v153_calcEnergy(state);
+      prevModeRef.current = newMode;
+      if (av.mode !== newMode || av.energy !== newEnergy) {
+        upd({
+          oracleAvatar: { ...av, mode: newMode, energy: newEnergy }
+        });
+      }
+    } catch {}
+
+    return () => { if (tickRef.current) clearInterval(tickRef.current); };
+  }, []); // eslint-disable-line
+
+  return null;
+}
+
+// ════════════════════════════════════════════════════════════
+// ASCENSION OS V15.4 — STRATEGIC MEMORY CORE ARC
+// BASE: V15.3 ORACLE AVATAR ARC
+// ─────────────────────────────────────────────────────────
+// NEW IN V15.4:
+//   · STRATEGIC MEMORY STATE — strategicMemory + profileIdentity
+//   · REALITY SNAPSHOT ENGINE — daily auto-snapshot (max 90 days)
+//   · TREND ENGINE — 7/30/90-day analysis → status
+//   · MOMENTUM ENGINE — 0-100 score + 5-tier label
+//   · REALITY DRIFT DETECTOR — decline alerts → Oracle Warning
+//   · GROWTH DETECTOR — positive momentum → Oracle trigger
+//   · MEMORY TIMELINE — wins / failures / lessons / milestones
+//   · ORACLE MEMORY REPORT — current goal/priority/threat/strength
+//   · ORACLE STRATEGIC ADVISOR — today/week action + threat/opp
+//   · MEMORY CHAMBER — new Oracle section
+//   · COMMAND CENTER INTEGRATION — trend/momentum/threat/objective
+//   · PRASANNA PROFILE — profileIdentity state
+//   · CSS_V154_MEMORY — prefixed v154-
+//   · v154_migrateState — safe migration with all guards
+//   · NO BREAKING CHANGES · ALL V15.3 SYSTEMS INTACT
+// ════════════════════════════════════════════════════════════
+
+// ─── V15.4 PROFILE IDENTITY ──────────────────────────────────
+const V154_PROFILE = {
+  displayName: "Prasanna",
+  fullName: "Prasananathan",
+};
+
+// ─── V15.4 INIT ───────────────────────────────────────────────
+const INIT_V154 = {
+  strategicMemory: {
+    currentGoal:      "",
+    currentPriority:  "",
+    currentThreat:    "",
+    currentMission:   "",
+    strongestArea:    "",
+    weakestArea:      "",
+    lastRealityState: "",
+    dailySnapshots:   [],  // max 90
+    weeklySnapshots:  [],  // max 13
+    wins:             [],  // max 50
+    failures:         [],  // max 50
+    lessons:          [],  // max 50
+    milestones:       [],  // max 50
+    momentum:         50,
+    lastAnalysis:     null,
+    trendStatus:      "STABLE",   // IMPROVING / STABLE / DECLINING / CRITICAL
+    driftDetected:    false,
+    growthDetected:   false,
+    lastSnapshotDate: null,
+    todayAction:      "",
+    weekAction:       "",
+    primaryThreat:    "",
+    primaryOpportunity: "",
+  },
+};
+
+// ─── V15.4 MIGRATION GUARD ────────────────────────────────────
+function v154_migrateState(saved) {
+  if (!saved.strategicMemory || typeof saved.strategicMemory !== "object") {
+    saved.strategicMemory = { ...INIT_V154.strategicMemory };
+  } else {
+    const def = INIT_V154.strategicMemory;
+    Object.keys(def).forEach(k => {
+      if (saved.strategicMemory[k] === undefined) saved.strategicMemory[k] = def[k];
+    });
+  }
+  const sm = saved.strategicMemory;
+  if (!Array.isArray(sm.dailySnapshots))  sm.dailySnapshots  = [];
+  if (!Array.isArray(sm.weeklySnapshots)) sm.weeklySnapshots = [];
+  if (!Array.isArray(sm.wins))            sm.wins            = [];
+  if (!Array.isArray(sm.failures))        sm.failures        = [];
+  if (!Array.isArray(sm.lessons))         sm.lessons         = [];
+  if (!Array.isArray(sm.milestones))      sm.milestones      = [];
+  // Cap sizes
+  if (sm.dailySnapshots.length  > 90) sm.dailySnapshots  = sm.dailySnapshots.slice(-90);
+  if (sm.weeklySnapshots.length > 13) sm.weeklySnapshots = sm.weeklySnapshots.slice(-13);
+  if (sm.wins.length            > 50) sm.wins            = sm.wins.slice(-50);
+  if (sm.failures.length        > 50) sm.failures        = sm.failures.slice(-50);
+  if (sm.lessons.length         > 50) sm.lessons         = sm.lessons.slice(-50);
+  if (sm.milestones.length      > 50) sm.milestones      = sm.milestones.slice(-50);
+  return saved;
+}
+
+// ─── V15.4 SNAPSHOT ENGINE ────────────────────────────────────
+function v154_buildSnapshot(state) {
+  const d   = state.discipline   || {};
+  const we  = state.warEconomy   || {};
+  const g   = state.gym          || {};
+  const los = state.lifeOS       || {};
+  const mc  = state.missionCommand || {};
+  const missions = mc.missions || [];
+  const missionsDone = missions.filter(m => m.completed).length;
+  const missionTotal = missions.length;
+
+  return {
+    date:             new Date().toISOString().slice(0, 10),
+    ts:               Date.now(),
+    lifeScore:        los.overallLifeScore || state.auraScore || 0,
+    economyScore:     we.economyScore      || 50,
+    disciplineScore:  d.score              || 100,
+    streak:           d.streak             || 0,
+    recoveryScore:    state.oracleConsciousness?.recoveryScore ?? 100,
+    missionPct:       missionTotal > 0 ? Math.round((missionsDone / missionTotal) * 100) : 0,
+    gymDone:          g.weekDone           || 0,
+    xp:               state.xp            || 0,
+  };
+}
+
+// ─── V15.4 TREND ENGINE ───────────────────────────────────────
+function v154_calcTrend(snapshots, days) {
+  if (!snapshots || snapshots.length < 2) return "STABLE";
+  const cutoff = Date.now() - days * 86400000;
+  const recent = snapshots.filter(s => s.ts >= cutoff);
+  if (recent.length < 2) return "STABLE";
+
+  const first  = recent[0];
+  const last   = recent[recent.length - 1];
+  const lifeChg = (last.lifeScore      || 0) - (first.lifeScore      || 0);
+  const discChg = (last.disciplineScore || 0) - (first.disciplineScore || 0);
+  const ecoChg  = (last.economyScore   || 0) - (first.economyScore   || 0);
+  const avg     = (lifeChg + discChg + ecoChg) / 3;
+
+  if (avg >= 12)  return "IMPROVING";
+  if (avg >= 2)   return "STABLE";
+  if (avg >= -10) return "DECLINING";
+  return "CRITICAL";
+}
+
+// ─── V15.4 MOMENTUM ENGINE ────────────────────────────────────
+function v154_calcMomentum(state, snapshots) {
+  const d   = state.discipline || {};
+  const we  = state.warEconomy || {};
+  const los = state.lifeOS     || {};
+  const mc  = state.missionCommand || {};
+  const missions = mc.missions || [];
+
+  // Base: current scores
+  const lifeScore  = los.overallLifeScore || state.auraScore || 0;
+  const discScore  = d.score || 100;
+  const ecoScore   = we.economyScore || 50;
+  const streak     = d.streak || 0;
+  const missionDone = missions.filter(m => m.completed).length;
+  const missionTotal = missions.length;
+  const missionPct = missionTotal > 0 ? (missionDone / missionTotal) * 100 : 50;
+
+  // Trend bonus
+  const trend7 = v154_calcTrend(snapshots, 7);
+  const trendBonus = trend7 === "IMPROVING" ? 15 : trend7 === "STABLE" ? 5 : trend7 === "DECLINING" ? -10 : -20;
+
+  // Streak bonus
+  const streakBonus = streak >= 14 ? 15 : streak >= 7 ? 10 : streak >= 3 ? 5 : 0;
+
+  const raw = (lifeScore * 0.25) + (discScore * 0.25) + (ecoScore * 0.20) + (missionPct * 0.20) + trendBonus + streakBonus;
+  return Math.max(0, Math.min(100, Math.round(raw)));
+}
+
+function v154_getMomentumLabel(score) {
+  if (score >= 88) return { label: "UNSTOPPABLE", color: "#ffd700", icon: "⚡" };
+  if (score >= 70) return { label: "RISING",      color: "#00ff88", icon: "▲" };
+  if (score >= 45) return { label: "STABLE",      color: "#00e5ff", icon: "◎" };
+  if (score >= 25) return { label: "SLOW",        color: "#ff9900", icon: "◌" };
+  return               { label: "COLLAPSING",  color: "#ff0044", icon: "⬇" };
+}
+
+// ─── V15.4 REALITY DRIFT DETECTOR ────────────────────────────
+function v154_detectDrift(snapshots) {
+  if (!snapshots || snapshots.length < 3) return null;
+  const recent = snapshots.slice(-3);
+  const discTrend   = recent[2].disciplineScore - recent[0].disciplineScore;
+  const missionTrend = recent[2].missionPct      - recent[0].missionPct;
+  const ecoTrend    = recent[2].economyScore     - recent[0].economyScore;
+  const recTrend    = recent[2].recoveryScore    - recent[0].recoveryScore;
+
+  const drifts = [];
+  if (discTrend   < -12) drifts.push("Discipline Declining");
+  if (missionTrend < -20) drifts.push("Mission Completion Falling");
+  if (ecoTrend    < -10) drifts.push("Economy Declining");
+  if (recTrend    < -15) drifts.push("Recovery Declining");
+  return drifts.length > 0 ? drifts : null;
+}
+
+// ─── V15.4 GROWTH DETECTOR ────────────────────────────────────
+function v154_detectGrowth(snapshots) {
+  if (!snapshots || snapshots.length < 3) return null;
+  const recent = snapshots.slice(-3);
+  const lifeTrend  = recent[2].lifeScore       - recent[0].lifeScore;
+  const ecoTrend   = recent[2].economyScore    - recent[0].economyScore;
+  const discTrend  = recent[2].disciplineScore - recent[0].disciplineScore;
+
+  const growths = [];
+  if (lifeTrend  > 8)  growths.push("Life Score Improving");
+  if (ecoTrend   > 8)  growths.push("Economy Improving");
+  if (discTrend  > 8)  growths.push("Discipline Improving");
+  return growths.length > 0 ? growths : null;
+}
+
+// ─── V15.4 STRATEGIC ADVISOR ENGINE ──────────────────────────
+function v154_buildAdvisor(state) {
+  const d   = state.discipline || {};
+  const we  = state.warEconomy || {};
+  const los = state.lifeOS     || {};
+  const mc  = state.missionCommand || {};
+  const sm  = state.strategicMemory || {};
+  const name = V154_PROFILE.displayName;
+
+  const discScore   = d.score          || 100;
+  const ecoScore    = we.economyScore  || 50;
+  const lifeScore   = los.overallLifeScore || state.auraScore || 0;
+  const streak      = d.streak         || 0;
+  const momentum    = sm.momentum      || 50;
+  const trendStatus = sm.trendStatus   || "STABLE";
+  const missions    = mc.missions      || [];
+  const pendingMissions = missions.filter(m => !m.completed);
+
+  // Today action — data-driven
+  let todayAction = "";
+  if (discScore < 50) {
+    todayAction = `${name}, your discipline is at ${discScore}. Stop all non-essential activity. Rebuild protocol today.`;
+  } else if (ecoScore < 40) {
+    todayAction = `${name}, economy score is ${ecoScore}. Review cash flow. Cut one major expense today.`;
+  } else if (pendingMissions.length > 0) {
+    todayAction = `${name}, you have ${pendingMissions.length} incomplete mission${pendingMissions.length > 1 ? "s" : ""}. Complete "${pendingMissions[0].title}" first.`;
+  } else if (streak >= 7) {
+    todayAction = `${name}, ${streak}-day streak active. Protect it at all cost. Maintain full protocol today.`;
+  } else {
+    todayAction = `${name}, life score is ${lifeScore}. Push every domain above threshold. No wasted hours.`;
+  }
+
+  // Week action — trend-driven
+  let weekAction = "";
+  if (trendStatus === "CRITICAL" || trendStatus === "DECLINING") {
+    weekAction = `${name}, your trajectory is ${trendStatus}. This week: rebuild discipline, eliminate leaks, restore momentum.`;
+  } else if (trendStatus === "IMPROVING") {
+    weekAction = `${name}, momentum is building. This week: stack on the gains. Double the output.`;
+  } else {
+    weekAction = `${name}, you are stable but not ascending. This week: identify the weakest domain and attack it.`;
+  }
+
+  // Primary threat
+  let primaryThreat = "";
+  if (we.financialThreat)     primaryThreat = we.financialThreat;
+  else if (discScore < 55)    primaryThreat = `Discipline at ${discScore} — protocol integrity at risk`;
+  else if (momentum < 30)     primaryThreat = `Momentum at ${momentum} — COLLAPSING trajectory detected`;
+  else if (streak === 0)      primaryThreat = "Zero streak — consistency breach";
+  else                        primaryThreat = sm.currentThreat || "No critical threat detected";
+
+  // Primary opportunity
+  let primaryOpportunity = "";
+  if (ecoScore >= 70)         primaryOpportunity = "Economy strong — deploy capital into growth";
+  else if (streak >= 14)      primaryOpportunity = `14-day streak — capitalise on momentum now`;
+  else if (lifeScore >= 75)   primaryOpportunity = "Life score elevated — expand output in your strongest domain";
+  else                        primaryOpportunity = sm.currentGoal || "Define your next milestone and execute";
+
+  return { todayAction, weekAction, primaryThreat, primaryOpportunity };
+}
+
+// ─── V15.4 STRONGEST / WEAKEST DOMAIN ────────────────────────
+function v154_calcDomains(state) {
+  const d   = state.discipline || {};
+  const we  = state.warEconomy || {};
+  const los = state.lifeOS     || {};
+  const g   = state.gym        || {};
+  const mc  = state.missionCommand || {};
+
+  const missions = mc.missions || [];
+  const mDone    = missions.filter(m => m.completed).length;
+  const mTotal   = missions.length;
+
+  const domains = {
+    "Discipline":       d.score || 100,
+    "Economy":          we.economyScore || 50,
+    "Life Score":       los.overallLifeScore || state.auraScore || 0,
+    "Gym":              g.weekDone ? Math.min(100, (g.weekDone / 5) * 100) : 0,
+    "Missions":         mTotal > 0 ? Math.round((mDone / mTotal) * 100) : 50,
+    "Recovery":         state.oracleConsciousness?.recoveryScore ?? 100,
+  };
+
+  let strongest = "Discipline", weakest = "Discipline";
+  let maxVal = -1, minVal = 999;
+  Object.entries(domains).forEach(([k, v]) => {
+    if (v > maxVal) { maxVal = v; strongest = k; }
+    if (v < minVal) { minVal = v; weakest = k; }
+  });
+  return { strongest, weakest, domains };
+}
+
+// ─── V15.4 MAIN ANALYSIS ENGINE ───────────────────────────────
+function v154_runAnalysis(state) {
+  const sm  = state.strategicMemory || { ...INIT_V154.strategicMemory };
+  const snapshots = sm.dailySnapshots || [];
+  const momentum  = v154_calcMomentum(state, snapshots);
+  const trend7    = v154_calcTrend(snapshots, 7);
+  const trend30   = v154_calcTrend(snapshots, 30);
+  const drift     = v154_detectDrift(snapshots);
+  const growth    = v154_detectGrowth(snapshots);
+  const { strongest, weakest } = v154_calcDomains(state);
+  const advisor   = v154_buildAdvisor(state);
+
+  const mc = state.missionCommand || {};
+  const missions = mc.missions || [];
+  const activeMission = missions.find(m => !m.completed)?.title || sm.currentMission || "";
+
+  return {
+    momentum,
+    trendStatus: trend7,
+    trend30,
+    driftDetected:      !!drift,
+    growthDetected:     !!growth,
+    strongestArea:      strongest,
+    weakestArea:        weakest,
+    currentMission:     activeMission,
+    todayAction:        advisor.todayAction,
+    weekAction:         advisor.weekAction,
+    primaryThreat:      advisor.primaryThreat,
+    primaryOpportunity: advisor.primaryOpportunity,
+    lastAnalysis:       Date.now(),
+  };
+}
+
+// ─── V15.4 CSS ────────────────────────────────────────────────
+let _v154CSSInjected = false;
+function injectCSS_V154_MEMORY() {
+  if (_v154CSSInjected) return;
+  _v154CSSInjected = true;
+  const s = document.createElement("style");
+  s.id = "asc-v154-css";
+  s.textContent = CSS_V154_MEMORY;
+  document.head.appendChild(s);
+}
+
+const CSS_V154_MEMORY = `
+/* ── V15.4 STRATEGIC MEMORY CORE ARC ── */
+
+/* Memory Chamber Dashboard */
+.v154-memory-dash { display:flex; flex-direction:column; gap:12px; }
+
+/* Section card */
+.v154-card {
+  background: rgba(2,2,14,.97);
+  border: 1px solid rgba(119,0,238,.18);
+  border-radius: var(--rad);
+  padding: 14px 14px 12px;
+  position: relative;
+  overflow: hidden;
+}
+.v154-card-accent { position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(119,0,238,.5),transparent); }
+.v154-card-accent-gold { position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(255,215,0,.5),transparent); }
+.v154-card-accent-red  { position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(255,0,68,.6),transparent); }
+.v154-card-accent-green{ position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(0,255,136,.5),transparent); }
+
+/* Tag row */
+.v154-tag {
+  display:flex; align-items:center; gap:6px;
+  font-family:var(--fm); font-size:.28rem; letter-spacing:.24em;
+  color:rgba(255,255,255,.18); text-transform:uppercase; margin-bottom:8px;
+}
+.v154-tag-dot { width:4px;height:4px;border-radius:50%;background:rgba(119,0,238,.7); }
+
+/* Section title */
+.v154-title {
+  font-family:var(--fh); font-size:.78rem; font-weight:700;
+  letter-spacing:.14em; text-transform:uppercase; margin-bottom:10px;
+}
+
+/* Momentum meter */
+.v154-momentum-bar-outer {
+  height:6px; background:rgba(255,255,255,.06); border-radius:4px; overflow:hidden; margin:6px 0 4px;
+}
+.v154-momentum-bar-fill {
+  height:100%; border-radius:4px; transition:width .6s ease;
+}
+
+/* Memory report grid */
+.v154-report-grid {
+  display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:6px;
+}
+.v154-report-cell {
+  background:rgba(255,255,255,.03); border:1px solid rgba(255,255,255,.06);
+  border-radius:8px; padding:9px 10px;
+}
+.v154-report-label {
+  font-family:var(--fm); font-size:.26rem; letter-spacing:.2em;
+  color:rgba(255,255,255,.22); text-transform:uppercase; margin-bottom:3px;
+}
+.v154-report-val {
+  font-family:var(--fh); font-size:.52rem; font-weight:700; line-height:1.2;
+}
+
+/* Trend chips */
+.v154-trend-row { display:flex; gap:7px; flex-wrap:wrap; margin-top:6px; }
+.v154-trend-chip {
+  border-radius:5px; padding:3px 9px;
+  font-family:var(--fm); font-size:.32rem; font-weight:700; letter-spacing:.1em;
+  border:1px solid; text-transform:uppercase;
+}
+
+/* Timeline */
+.v154-timeline { display:flex; flex-direction:column; gap:7px; margin-top:4px; }
+.v154-timeline-item {
+  display:flex; align-items:flex-start; gap:9px;
+  padding:7px 9px; border-radius:8px;
+  border:1px solid rgba(255,255,255,.06);
+  background:rgba(255,255,255,.02);
+}
+.v154-timeline-icon { font-size:.7rem; flex-shrink:0; margin-top:1px; }
+.v154-timeline-text {
+  font-family:var(--fb); font-size:.52rem; color:rgba(220,220,255,.7);
+  line-height:1.5; flex:1;
+}
+.v154-timeline-date {
+  font-family:var(--fm); font-size:.3rem; color:rgba(255,255,255,.2);
+  letter-spacing:.1em; white-space:nowrap; margin-top:2px;
+}
+
+/* Advisor block */
+.v154-advisor-block {
+  background:rgba(0,229,255,.04); border:1px solid rgba(0,229,255,.14);
+  border-radius:9px; padding:10px 12px; margin-top:6px;
+}
+.v154-advisor-label {
+  font-family:var(--fm); font-size:.28rem; letter-spacing:.22em;
+  color:rgba(0,229,255,.4); text-transform:uppercase; margin-bottom:4px;
+}
+.v154-advisor-text {
+  font-family:var(--fb); font-size:.6rem; color:rgba(200,240,255,.75);
+  line-height:1.6;
+}
+
+/* Drift / Growth alert */
+.v154-drift-alert {
+  background:rgba(255,0,68,.06); border:1px solid rgba(255,0,68,.25);
+  border-radius:9px; padding:9px 12px; display:flex; align-items:flex-start; gap:9px;
+}
+.v154-growth-alert {
+  background:rgba(0,255,136,.05); border:1px solid rgba(0,255,136,.22);
+  border-radius:9px; padding:9px 12px; display:flex; align-items:flex-start; gap:9px;
+}
+.v154-alert-icon { font-size:.8rem; flex-shrink:0; }
+.v154-alert-title { font-family:var(--fh); font-size:.5rem; font-weight:700; letter-spacing:.1em; margin-bottom:3px; }
+.v154-alert-sub   { font-family:var(--fm); font-size:.38rem; line-height:1.5; color:rgba(255,255,255,.5); }
+
+/* Command center integration strips */
+.v154-cmd-strip {
+  display:grid; grid-template-columns:1fr 1fr; gap:7px; margin-top:6px;
+}
+.v154-cmd-cell {
+  background:rgba(255,255,255,.03); border:1px solid rgba(255,255,255,.06);
+  border-radius:8px; padding:8px 10px;
+}
+.v154-cmd-cell-label {
+  font-family:var(--fm); font-size:.26rem; letter-spacing:.2em;
+  color:rgba(255,255,255,.2); text-transform:uppercase; margin-bottom:3px;
+}
+.v154-cmd-cell-val {
+  font-family:var(--fh); font-size:.48rem; font-weight:700; line-height:1.2;
+}
+
+/* Memory input form */
+.v154-input {
+  width:100%; background:rgba(255,255,255,.04); border:1px solid rgba(119,0,238,.2);
+  border-radius:8px; padding:9px 11px; color:var(--tx);
+  font-family:var(--fb); font-size:.6rem; outline:none; resize:none;
+  transition:border-color .2s;
+}
+.v154-input:focus { border-color:rgba(119,0,238,.5); }
+.v154-btn {
+  background:linear-gradient(135deg,rgba(119,0,238,.25),rgba(187,85,255,.15));
+  border:1px solid rgba(119,0,238,.4); border-radius:8px;
+  padding:8px 0; width:100%; margin-top:7px;
+  font-family:var(--fh); font-size:.48rem; font-weight:700; letter-spacing:.1em;
+  color:var(--pl); cursor:pointer; text-shadow:0 0 10px rgba(187,85,255,.4);
+  transition:all .16s;
+}
+.v154-btn:active { opacity:.75; }
+.v154-btn-sm {
+  background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.1);
+  border-radius:6px; padding:4px 10px;
+  font-family:var(--fm); font-size:.3rem; letter-spacing:.12em; color:rgba(255,255,255,.35);
+  cursor:pointer; transition:all .15s; white-space:nowrap;
+}
+.v154-btn-sm:active { background:rgba(255,255,255,.08); }
+
+/* Tab sections */
+.v154-section-hdr {
+  display:flex; align-items:center; justify-content:space-between;
+  margin-bottom:7px;
+}
+.v154-section-label {
+  font-family:var(--fm); font-size:.28rem; letter-spacing:.22em;
+  color:rgba(255,255,255,.2); text-transform:uppercase;
+}
+
+/* Chamber heading */
+.v154-chamber-title {
+  font-family:var(--fh); font-size:1rem; font-weight:900; letter-spacing:.18em;
+  text-align:center; text-transform:uppercase; margin-bottom:4px;
+  color:var(--pl); text-shadow:0 0 28px rgba(119,0,238,.5);
+}
+.v154-chamber-sub {
+  font-family:var(--fm); font-size:.3rem; letter-spacing:.22em;
+  color:rgba(255,255,255,.18); text-align:center; margin-bottom:14px;
+}
+
+/* Status badge */
+.v154-badge {
+  display:inline-flex; align-items:center; gap:5px;
+  border-radius:5px; padding:3px 9px;
+  font-family:var(--fh); font-size:.38rem; font-weight:700; letter-spacing:.08em;
+  border:1px solid; text-transform:uppercase;
+}
+
+/* Empty state */
+.v154-empty {
+  font-family:var(--fm); font-size:.42rem; color:rgba(255,255,255,.2);
+  font-style:italic; text-align:center; padding:12px 0;
+  letter-spacing:.1em;
+}
+`;
+
+// ─── V15.4 BACKGROUND ENGINE ──────────────────────────────────
+function V154StrategicMemoryEngine({ state, upd }) {
+  const tickRef = useRef(null);
+
+  useEffect(() => {
+    injectCSS_V154_MEMORY();
+
+    // Run analysis + snapshot every 4 minutes, also on mount
+    function runCycle() {
+      try {
+        const sm = state.strategicMemory || { ...INIT_V154.strategicMemory };
+        const todayDate = new Date().toISOString().slice(0, 10);
+
+        // Snapshot engine — one per day
+        const snapshots = sm.dailySnapshots || [];
+        const alreadyToday = snapshots.some(s => s.date === todayDate);
+        const newSnapshot = v154_buildSnapshot(state);
+        let newSnapshots;
+        if (alreadyToday) {
+          newSnapshots = snapshots.map(s => s.date === todayDate ? newSnapshot : s);
+        } else {
+          newSnapshots = [...snapshots, newSnapshot].slice(-90);
+        }
+
+        // Run full analysis
+        const analysis = v154_runAnalysis({ ...state, strategicMemory: { ...sm, dailySnapshots: newSnapshots } });
+        const { strongest, weakest } = v154_calcDomains(state);
+
+        upd({
+          strategicMemory: {
+            ...sm,
+            dailySnapshots:     newSnapshots,
+            momentum:           analysis.momentum,
+            trendStatus:        analysis.trendStatus,
+            driftDetected:      analysis.driftDetected,
+            growthDetected:     analysis.growthDetected,
+            strongestArea:      strongest,
+            weakestArea:        weakest,
+            currentMission:     analysis.currentMission,
+            todayAction:        analysis.todayAction,
+            weekAction:         analysis.weekAction,
+            primaryThreat:      analysis.primaryThreat,
+            primaryOpportunity: analysis.primaryOpportunity,
+            lastAnalysis:       analysis.lastAnalysis,
+            lastSnapshotDate:   todayDate,
+          }
+        });
+      } catch(e) {}
+    }
+
+    runCycle();
+    tickRef.current = setInterval(runCycle, 240000); // every 4 min
+    return () => { if (tickRef.current) clearInterval(tickRef.current); };
+  }, []); // eslint-disable-line
+
+  return null;
+}
+
+// ─── V15.4 MOMENTUM METER ─────────────────────────────────────
+function V154MomentumMeter({ score, compact }) {
+  const label = v154_getMomentumLabel(score);
+  return (
+    <div>
+      {!compact && (
+        <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:3 }}>
+          <div style={{ fontFamily:"var(--fm)", fontSize:".28rem", letterSpacing:".2em", color:"rgba(255,255,255,.22)", textTransform:"uppercase" }}>
+            MOMENTUM
+          </div>
+          <div className="v154-badge" style={{ color:label.color, borderColor:`${label.color}44`, background:`${label.color}0d` }}>
+            {label.icon} {label.label}
+          </div>
+        </div>
+      )}
+      <div className="v154-momentum-bar-outer">
+        <div className="v154-momentum-bar-fill" style={{
+          width: `${score}%`,
+          background: score >= 70 ? "linear-gradient(90deg,var(--gr),var(--go))" : score >= 45 ? "linear-gradient(90deg,var(--cy),var(--pl))" : "linear-gradient(90deg,var(--r),rgba(255,100,0,.8))",
+          boxShadow: `0 0 8px ${label.color}44`,
+        }} />
+      </div>
+      {!compact && (
+        <div style={{ display:"flex", justifyContent:"space-between", marginTop:2 }}>
+          <div style={{ fontFamily:"var(--fm)", fontSize:".28rem", color:"rgba(255,255,255,.18)", letterSpacing:".1em" }}>0</div>
+          <div style={{ fontFamily:"var(--fh)", fontSize:".42rem", fontWeight:700, color:label.color, textShadow:`0 0 8px ${label.color}55` }}>{score}</div>
+          <div style={{ fontFamily:"var(--fm)", fontSize:".28rem", color:"rgba(255,255,255,.18)", letterSpacing:".1em" }}>100</div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ─── V15.4 TREND STATUS ───────────────────────────────────────
+function v154_trendCfg(status) {
+  switch(status) {
+    case "IMPROVING": return { color:"#00ff88", bg:"rgba(0,255,136,.08)", border:"rgba(0,255,136,.25)", icon:"▲" };
+    case "STABLE":    return { color:"#00e5ff", bg:"rgba(0,229,255,.06)", border:"rgba(0,229,255,.2)",  icon:"◎" };
+    case "DECLINING": return { color:"#ff9900", bg:"rgba(255,153,0,.07)", border:"rgba(255,153,0,.25)", icon:"▼" };
+    case "CRITICAL":  return { color:"#ff0044", bg:"rgba(255,0,68,.07)",  border:"rgba(255,0,68,.3)",   icon:"⚠" };
+    default:          return { color:"#00e5ff", bg:"rgba(0,229,255,.06)", border:"rgba(0,229,255,.2)",  icon:"◎" };
+  }
+}
+
+// ─── V15.4 MEMORY REPORT CARD ────────────────────────────────
+function V154MemoryReportCard({ state }) {
+  useEffect(() => { injectCSS_V154_MEMORY(); }, []);
+  const sm   = state.strategicMemory || INIT_V154.strategicMemory;
+  const name = V154_PROFILE.displayName;
+  const trendCfg = v154_trendCfg(sm.trendStatus || "STABLE");
+  const momentumLabel = v154_getMomentumLabel(sm.momentum || 50);
+  const { strongest, weakest } = v154_calcDomains(state);
+
+  const cells = [
+    { label:"CURRENT GOAL",     val: sm.currentGoal      || "Not Set",       color:"var(--pl)"  },
+    { label:"PRIORITY",         val: sm.currentPriority  || "Not Set",       color:"var(--cy)"  },
+    { label:"ACTIVE THREAT",    val: sm.primaryThreat    || sm.currentThreat || "None Detected", color: sm.primaryThreat ? "var(--r)" : "var(--gr)" },
+    { label:"STRONGEST DOMAIN", val: strongest,                               color:"var(--gr)"  },
+    { label:"WEAKEST DOMAIN",   val: weakest,                                 color:"var(--go)"  },
+    { label:"TREND (7 DAYS)",   val: sm.trendStatus      || "STABLE",        color:trendCfg.color },
+  ];
+
+  return (
+    <div className="v154-card">
+      <div className="v154-card-accent" />
+      <div className="v154-tag"><div className="v154-tag-dot" />MEMORY REPORT · V15.4</div>
+      <div className="v154-title" style={{ color:"var(--pl)", textShadow:"0 0 18px rgba(119,0,238,.4)" }}>
+        {name}'s INTELLIGENCE REPORT
+      </div>
+
+      <V154MomentumMeter score={sm.momentum || 50} />
+
+      <div className="v154-report-grid" style={{ marginTop:10 }}>
+        {cells.map((c, i) => (
+          <div key={i} className="v154-report-cell">
+            <div className="v154-report-label">{c.label}</div>
+            <div className="v154-report-val" style={{ color:c.color, fontSize: c.val && c.val.length > 14 ? ".38rem" : undefined, textShadow:`0 0 8px ${c.color}33` }}>{c.val}</div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// ─── V15.4 DRIFT / GROWTH ALERTS ─────────────────────────────
+function V154DriftGrowthAlerts({ state }) {
+  useEffect(() => { injectCSS_V154_MEMORY(); }, []);
+  const sm = state.strategicMemory || INIT_V154.strategicMemory;
+  const snapshots = sm.dailySnapshots || [];
+  const drift  = v154_detectDrift(snapshots);
+  const growth = v154_detectGrowth(snapshots);
+
+  return (
+    <>
+      {drift && (
+        <div className="v154-drift-alert">
+          <div className="v154-alert-icon">⚠</div>
+          <div style={{ flex:1 }}>
+            <div className="v154-alert-title" style={{ color:"var(--r)" }}>REALITY DRIFTING</div>
+            <div className="v154-alert-sub">{drift.join(" · ")}</div>
+          </div>
+        </div>
+      )}
+      {growth && (
+        <div className="v154-growth-alert">
+          <div className="v154-alert-icon">◈</div>
+          <div style={{ flex:1 }}>
+            <div className="v154-alert-title" style={{ color:"var(--gr)" }}>MOMENTUM BUILDING</div>
+            <div className="v154-alert-sub">{growth.join(" · ")}</div>
+          </div>
+        </div>
+      )}
+    </>
+  );
+}
+
+// ─── V15.4 STRATEGIC ADVISOR CARD ────────────────────────────
+function V154StrategicAdvisorCard({ state }) {
+  useEffect(() => { injectCSS_V154_MEMORY(); }, []);
+  const sm = state.strategicMemory || INIT_V154.strategicMemory;
+
+  const blocks = [
+    { label:"TODAY'S ACTION",      text: sm.todayAction        || "Analyzing...", color:"var(--cy)",  icon:"◈" },
+    { label:"THIS WEEK'S ACTION",  text: sm.weekAction         || "Analyzing...", color:"var(--pl)",  icon:"◉" },
+    { label:"PRIMARY THREAT",      text: sm.primaryThreat      || "None",         color:"var(--r)",   icon:"⚠" },
+    { label:"PRIMARY OPPORTUNITY", text: sm.primaryOpportunity || "Calibrating", color:"var(--gr)",  icon:"▲" },
+  ];
+
+  return (
+    <div className="v154-card">
+      <div className="v154-card-accent-gold" />
+      <div className="v154-tag"><div className="v154-tag-dot" style={{ background:"rgba(255,215,0,.7)" }} />STRATEGIC ADVISOR · V15.4</div>
+      <div className="v154-title" style={{ color:"var(--go)", textShadow:"0 0 18px rgba(255,215,0,.3)", marginBottom:4 }}>
+        ORACLE DIRECTIVES
+      </div>
+      <div style={{ display:"flex", flexDirection:"column", gap:8 }}>
+        {blocks.map((b, i) => (
+          <div key={i} className="v154-advisor-block" style={{ background:`${b.color}08`, borderColor:`${b.color}20` }}>
+            <div className="v154-advisor-label" style={{ color:`${b.color}99` }}>{b.icon} {b.label}</div>
+            <div className="v154-advisor-text" style={{ color:i >= 2 ? `${b.color}cc` : undefined }}>{b.text}</div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// ─── V15.4 MEMORY TIMELINE CARD ──────────────────────────────
+function V154MemoryTimelineCard({ state, upd }) {
+  useEffect(() => { injectCSS_V154_MEMORY(); }, []);
+  const sm = state.strategicMemory || INIT_V154.strategicMemory;
+  const [activeTab, setActiveTab] = useState("wins");
+  const [inputVal, setInputVal] = useState("");
+
+  const tabs = [
+    { id:"wins",      label:"WINS",     icon:"⚡", color:"var(--go)" },
+    { id:"failures",  label:"FAILS",    icon:"⚠", color:"var(--r)"  },
+    { id:"lessons",   label:"LESSONS",  icon:"◈", color:"var(--cy)" },
+    { id:"milestones",label:"MILESTONES",icon:"▲", color:"var(--gr)" },
+  ];
+
+  const entries = sm[activeTab] || [];
+  const activeCfg = tabs.find(t => t.id === activeTab);
+
+  function addEntry() {
+    const val = inputVal.trim();
+    if (!val) return;
+    const entry = { text:val, ts:Date.now(), date:new Date().toISOString().slice(0,10) };
+    const existing = sm[activeTab] || [];
+    const updated = [...existing, entry].slice(-50);
+    upd({ strategicMemory: { ...sm, [activeTab]: updated } });
+    setInputVal("");
+  }
+
+  function formatDate(ts) {
+    try { return new Date(ts).toLocaleDateString("en-GB", { day:"2-digit", month:"short" }); }
+    catch { return ""; }
+  }
+
+  return (
+    <div className="v154-card">
+      <div className="v154-card-accent" />
+      <div className="v154-tag"><div className="v154-tag-dot" />MEMORY TIMELINE · V15.4</div>
+      <div className="v154-title" style={{ color:"var(--pl)", marginBottom:10 }}>CHRONICLE</div>
+
+      {/* Tab row */}
+      <div style={{ display:"flex", gap:6, marginBottom:10, flexWrap:"wrap" }}>
+        {tabs.map(t => (
+          <button key={t.id} className="v154-btn-sm" onClick={() => setActiveTab(t.id)}
+            style={{ color:activeTab===t.id ? t.color:"rgba(255,255,255,.3)", borderColor:activeTab===t.id ? `${t.color}44`:"rgba(255,255,255,.1)", background:activeTab===t.id ? `${t.color}0d`:"transparent" }}>
+            {t.icon} {t.label} ({(sm[t.id]||[]).length})
+          </button>
+        ))}
+      </div>
+
+      {/* Add entry */}
+      <div style={{ marginBottom:10 }}>
+        <textarea
+          className="v154-input"
+          rows={2}
+          placeholder={`Add ${activeTab.slice(0,-1)}...`}
+          value={inputVal}
+          onChange={e => setInputVal(e.target.value)}
+        />
+        <button className="v154-btn" onClick={addEntry} style={{ marginTop:5 }}>
+          + LOG {activeCfg?.label?.toUpperCase() || activeTab.toUpperCase()}
+        </button>
+      </div>
+
+      {/* Entries */}
+      {entries.length === 0 ? (
+        <div className="v154-empty">No {activeTab} logged yet.</div>
+      ) : (
+        <div className="v154-timeline">
+          {[...entries].reverse().slice(0, 8).map((e, i) => (
+            <div key={i} className="v154-timeline-item">
+              <div className="v154-timeline-icon">{activeCfg?.icon}</div>
+              <div style={{ flex:1 }}>
+                <div className="v154-timeline-text">{e.text}</div>
+                <div className="v154-timeline-date">{e.date || formatDate(e.ts)}</div>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ─── V15.4 GOAL SETTER CARD ────────────────────────────────────
+function V154GoalSetterCard({ state, upd }) {
+  useEffect(() => { injectCSS_V154_MEMORY(); }, []);
+  const sm = state.strategicMemory || INIT_V154.strategicMemory;
+  const [editing, setEditing] = useState(false);
+  const [goal, setGoal]       = useState(sm.currentGoal     || "");
+  const [priority, setPriority] = useState(sm.currentPriority || "");
+  const [threat, setThreat]   = useState(sm.currentThreat   || "");
+  const [mission, setMission] = useState(sm.currentMission  || "");
+
+  function save() {
+    upd({ strategicMemory: { ...sm, currentGoal:goal, currentPriority:priority, currentThreat:threat, currentMission:mission } });
+    setEditing(false);
+  }
+
+  const fields = [
+    { label:"PRIMARY GOAL",   val:sm.currentGoal     || "Not set", color:"var(--pl)"  },
+    { label:"PRIORITY",       val:sm.currentPriority || "Not set", color:"var(--cy)"  },
+    { label:"CURRENT THREAT", val:sm.currentThreat   || "None",    color:"var(--r)"   },
+    { label:"ACTIVE MISSION", val:sm.currentMission  || "Not set", color:"var(--go)"  },
+  ];
+
+  return (
+    <div className="v154-card">
+      <div className="v154-card-accent" />
+      <div className="v154-tag"><div className="v154-tag-dot" />OBJECTIVE MATRIX · V15.4</div>
+      <div className="v154-section-hdr">
+        <div className="v154-title" style={{ color:"var(--cy)", marginBottom:0 }}>STRATEGIC CONTEXT</div>
+        <button className="v154-btn-sm" onClick={() => setEditing(e => !e)}>{editing ? "CANCEL" : "EDIT"}</button>
+      </div>
+
+      {editing ? (
+        <div style={{ display:"flex", flexDirection:"column", gap:8, marginTop:8 }}>
+          {[
+            { label:"Primary Goal",   val:goal,     set:setGoal     },
+            { label:"Priority",       val:priority, set:setPriority },
+            { label:"Current Threat", val:threat,   set:setThreat   },
+            { label:"Active Mission", val:mission,  set:setMission  },
+          ].map((f, i) => (
+            <div key={i}>
+              <div className="v154-report-label" style={{ marginBottom:4 }}>{f.label.toUpperCase()}</div>
+              <input className="v154-input" value={f.val} onChange={e => f.set(e.target.value)} placeholder={`Enter ${f.label.toLowerCase()}...`} />
+            </div>
+          ))}
+          <button className="v154-btn" onClick={save}>◈ SAVE OBJECTIVES</button>
+        </div>
+      ) : (
+        <div className="v154-report-grid" style={{ marginTop:8 }}>
+          {fields.map((f, i) => (
+            <div key={i} className="v154-report-cell">
+              <div className="v154-report-label">{f.label}</div>
+              <div className="v154-report-val" style={{ color:f.color, fontSize:f.val.length > 14 ? ".38rem" : undefined }}>{f.val}</div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ─── V15.4 COMMAND CENTER INTEGRATION STRIP ──────────────────
+function V154CommandCenterStrip({ state }) {
+  useEffect(() => { injectCSS_V154_MEMORY(); }, []);
+  const sm    = state.strategicMemory || INIT_V154.strategicMemory;
+  const trend = v154_trendCfg(sm.trendStatus || "STABLE");
+  const momentum = v154_getMomentumLabel(sm.momentum || 50);
+
+  const cells = [
+    { label:"REALITY TREND", val:sm.trendStatus || "STABLE",                    color:trend.color   },
+    { label:"MOMENTUM",      val:momentum.label,                                  color:momentum.color },
+    { label:"CURRENT THREAT",val:sm.primaryThreat ? sm.primaryThreat.split("—")[0].trim() : "NONE", color:sm.primaryThreat ? "var(--r)":"var(--gr)" },
+    { label:"OBJECTIVE",     val:sm.currentGoal || sm.currentMission || "Not Set", color:"var(--cy)"  },
+  ];
+
+  return (
+    <div className="v154-card" style={{ marginBottom:0 }}>
+      <div className="v154-card-accent" />
+      <div className="v154-tag"><div className="v154-tag-dot" />STRATEGIC MEMORY · V15.4</div>
+      <div className="v154-cmd-strip">
+        {cells.map((c, i) => (
+          <div key={i} className="v154-cmd-cell">
+            <div className="v154-cmd-cell-label">{c.label}</div>
+            <div className="v154-cmd-cell-val" style={{ color:c.color, fontSize:c.val.length > 12 ? ".36rem" : undefined, textShadow:`0 0 8px ${c.color}33` }}>{c.val}</div>
+          </div>
+        ))}
+      </div>
+      <V154MomentumMeter score={sm.momentum || 50} compact />
+    </div>
+  );
+}
+
+// ─── V15.4 MEMORY CHAMBER TAB ────────────────────────────────
+function V154MemoryChamberDashboard({ state, upd }) {
+  useEffect(() => { injectCSS_V154_MEMORY(); }, []);
+  const sm   = state.strategicMemory || INIT_V154.strategicMemory;
+  const name = V154_PROFILE.displayName;
+
+  return (
+    <div className="v154-memory-dash">
+      {/* Header */}
+      <div style={{ padding:"14px 14px 0", textAlign:"center" }}>
+        <div className="v154-chamber-title">◈ MEMORY CHAMBER</div>
+        <div className="v154-chamber-sub">ORACLE INTELLIGENCE · {name.toUpperCase()} · V15.4</div>
+      </div>
+
+      {/* Drift / Growth Alerts */}
+      <div style={{ padding:"0 11px" }}>
+        <V154DriftGrowthAlerts state={state} />
+      </div>
+
+      {/* Memory Report */}
+      <div style={{ padding:"0 11px" }}>
+        <V154MemoryReportCard state={state} />
+      </div>
+
+      {/* Goal Setter */}
+      <div style={{ padding:"0 11px" }}>
+        <V154GoalSetterCard state={state} upd={upd} />
+      </div>
+
+      {/* Strategic Advisor */}
+      <div style={{ padding:"0 11px" }}>
+        <V154StrategicAdvisorCard state={state} />
+      </div>
+
+      {/* Memory Timeline */}
+      <div style={{ padding:"0 11px" }}>
+        <V154MemoryTimelineCard state={state} upd={upd} />
+      </div>
+    </div>
+  );
+}
+
+// ════════════════════════════════════════════════════════════════
+//  ASCENSION OS V15.5 — FUTURE PROJECTION ENGINE ARC
+//  Oracle remembers the past · understands the present · forecasts the future
+//  7 / 30 / 90-day timelines · Goal ETA · Threat Detector · Opportunity Engine
+//  Alternate Reality Mode · Projection Confidence · Future Chamber
+// ════════════════════════════════════════════════════════════════
+
+// ─── V15.5 INIT ──────────────────────────────────────────────
+const INIT_V155 = {
+  futureProjection: {
+    projectedLifeScore:     0,
+    projectedEconomyScore:  0,
+    projectedDiscipline:    0,
+    projectedRank:          "",
+    estimatedGoalCompletion: null,
+    confidenceLevel:        0,
+    futureThreat:           "",
+    futureOpportunity:      "",
+    projectionHistory:      [],
+    lastProjection:         null,
+  },
+};
+
+// ─── V15.5 MIGRATION GUARD ───────────────────────────────────
+function v155_migrateState(saved) {
+  if (!saved) return saved;
+  if (!saved.futureProjection) {
+    saved.futureProjection = { ...INIT_V155.futureProjection };
+  } else {
+    const fp = INIT_V155.futureProjection;
+    Object.keys(fp).forEach(k => {
+      if (saved.futureProjection[k] === undefined) saved.futureProjection[k] = fp[k];
+    });
+  }
+  return saved;
+}
+
+// ─── V15.5 PROJECTION ENGINE ────────────────────────────────
+function v155_calcProjection(state) {
+  const d   = state.discipline    || {};
+  const we  = state.warEconomy    || {};
+  const los = state.lifeOS        || {};
+  const g   = state.gym           || {};
+  const mc  = state.missionCommand || {};
+  const missions = mc.missions    || [];
+
+  const lifeScore   = Math.max(0, Math.min(100, los.overallLifeScore || 50));
+  const ecoScore    = Math.max(0, Math.min(100, we.economyScore      || 50));
+  const discScore   = Math.max(0, Math.min(100, d.score              || 80));
+  const streak      = d.streak    || 0;
+  const xp          = state.xp    || 0;
+  const mDone       = missions.filter(m => m.completed).length;
+  const mTotal      = missions.length || 1;
+  const mPct        = mDone / mTotal;
+  const gymStreak   = g.streak    || 0;
+  const recovery    = state.oracleConsciousness?.recoveryScore ?? 80;
+  const momentum    = state.strategicMemory?.momentum ?? 50;
+
+  // Momentum factor: -1 to +1
+  const momFactor = (momentum - 50) / 50;
+
+  // Base trajectory deltas per day based on current signals
+  const discDelta  = discScore >= 80 ? 0.3 : discScore >= 55 ? 0.1 : discScore >= 30 ? -0.2 : -0.5;
+  const ecoDelta   = ecoScore  >= 70 ? 0.25: ecoScore  >= 45 ? 0.1 : -0.3;
+  const lifeDelta  = lifeScore >= 75 ? 0.2 : lifeScore >= 50 ? 0.1 : -0.2;
+
+  // XP growth rate — xp per day estimate
+  const xpDailyRate = Math.max(0, mPct * 80 + (discScore / 100) * 40);
+
+  // Confidence based on data richness
+  const dataPoints = [streak > 0, xp > 50, mTotal > 0, gymStreak > 0, ecoScore > 0, lifeScore > 0].filter(Boolean).length;
+  const confidence = dataPoints >= 5 ? 90 : dataPoints >= 4 ? 75 : dataPoints >= 3 ? 55 : dataPoints >= 2 ? 35 : 20;
+
+  function project(days) {
+    const adjMom = 1 + momFactor * 0.3;
+    const pLife = Math.min(100, Math.max(0, Math.round(lifeScore + lifeDelta  * days * adjMom)));
+    const pEco  = Math.min(100, Math.max(0, Math.round(ecoScore  + ecoDelta   * days * adjMom)));
+    const pDisc = Math.min(100, Math.max(0, Math.round(discScore + discDelta  * days * adjMom)));
+    const pXP   = Math.round(xp + xpDailyRate * days);
+    const pStreak = Math.round(streak + (discScore > 60 ? days * 0.9 : -days * 0.5));
+    return { pLife, pEco, pDisc, pXP, pStreak };
+  }
+
+  const d7  = project(7);
+  const d30 = project(30);
+  const d90 = project(90);
+
+  // Rank projection
+  function projRank(score) {
+    if (score >= 95) return "SOVEREIGN";
+    if (score >= 85) return "APEX";
+    if (score >= 70) return "ELITE";
+    if (score >= 55) return "OPERATIVE";
+    if (score >= 40) return "RECRUIT";
+    return "SHADOW";
+  }
+
+  // Goal ETA — TRX 5000 goal
+  const trxBalance = state.wallet?.active || 0;
+  const trxTarget  = 5000;
+  const trxRemain  = Math.max(0, trxTarget - trxBalance);
+  const trxDailyGrowth = we.economyScore >= 60 ? trxBalance * 0.3 : trxBalance * 0.15;
+  const trxEtaDays = trxDailyGrowth > 0 ? Math.ceil(trxRemain / trxDailyGrowth) : 999;
+
+  // XP goal ETA (next 1000 threshold)
+  const xpThreshold = Math.ceil((xp + 1) / 1000) * 1000;
+  const xpRemain    = xpThreshold - xp;
+  const xpEtaDays   = xpDailyRate > 0 ? Math.ceil(xpRemain / xpDailyRate) : 999;
+
+  // Life score goal ETA to 80
+  const lifeTarget = 80;
+  const lifeRemain = Math.max(0, lifeTarget - lifeScore);
+  const lifeEtaDays = lifeDelta > 0 ? Math.ceil(lifeRemain / lifeDelta) : lifeDelta === 0 && lifeScore >= lifeTarget ? 0 : 999;
+
+  // Mission goal ETA
+  const missionEtaDays = mPct >= 1 ? 0 : Math.ceil((1 - mPct) / (mPct > 0 ? mPct / 7 : 0.1));
+
+  // Future threat
+  let futureThreat = "NONE DETECTED";
+  if (d90.pDisc < 40)          futureThreat = "DISCIPLINE COLLAPSE — 90-day trajectory critical";
+  else if (d30.pDisc < 50)     futureThreat = "BURNOUT RISK — Discipline declining over 30 days";
+  else if (d7.pEco  < 35)      futureThreat = "ECONOMY DECLINE — Capital shield weakening";
+  else if (mPct     < 0.2)     futureThreat = "MISSION FAILURE — Completion rate unsustainable";
+  else if (recovery < 35)      futureThreat = "RECOVERY FAILURE — Stress accumulation detected";
+  else if (d30.pDisc < discScore * 0.8) futureThreat = "MOMENTUM LOSS — Trajectory dipping 30-day";
+
+  // Future opportunity
+  let futureOpportunity = "MAINTAIN CURRENT PROTOCOL";
+  if (d30.pDisc >= 85 && d30.pEco >= 65)  futureOpportunity = "RANK UP IMMINENT — Sovereign threshold approaching";
+  else if (d7.pEco > ecoScore + 5)         futureOpportunity = "ECONOMY GROWTH — Deploy capital this week";
+  else if (streak >= 5)                    futureOpportunity = "STREAK COMPOUND — XP acceleration window open";
+  else if (d30.pLife > lifeScore + 10)     futureOpportunity = "LIFE SCORE SURGE — 30-day upgrade path clear";
+  else if (xpDailyRate > 60)               futureOpportunity = "XP VELOCITY HIGH — Level threshold reachable soon";
+
+  // Overall projected rank (90-day life score)
+  const overallProjected = Math.round((d90.pLife + d90.pEco + d90.pDisc) / 3);
+
+  return {
+    d7, d30, d90,
+    trxEtaDays, xpEtaDays, lifeEtaDays, missionEtaDays,
+    xpThreshold, trxTarget, lifeTarget,
+    futureThreat, futureOpportunity,
+    projectedRank: projRank(overallProjected),
+    projectedLifeScore: d90.pLife,
+    projectedEconomyScore: d90.pEco,
+    projectedDiscipline: d90.pDisc,
+    confidenceLevel: confidence,
+    overallProjected,
+  };
+}
+
+function v155_confidenceLabel(pct) {
+  if (pct >= 80) return { label: "VERY HIGH", color: "var(--gr)" };
+  if (pct >= 60) return { label: "HIGH",      color: "var(--cy)" };
+  if (pct >= 40) return { label: "MODERATE",  color: "#ff9900" };
+  return             { label: "LOW",       color: "var(--r)"  };
+}
+
+function v155_etaLabel(days) {
+  if (days <= 0)   return "ACHIEVED";
+  if (days >= 999) return "INDETERMINATE";
+  if (days === 1)  return "TOMORROW";
+  if (days < 7)    return `${days} DAYS`;
+  if (days < 30)   return `${Math.ceil(days/7)} WEEKS`;
+  if (days < 365)  return `${Math.ceil(days/30)} MONTHS`;
+  return `${Math.round(days/365)} YEARS`;
+}
+
+// ─── V15.5 CSS ────────────────────────────────────────────────
+const CSS_V155_PROJECTION = `
+/* ════════════════════════════════════════════════════════
+   ASCENSION OS V15.5 — FUTURE PROJECTION ENGINE STYLES
+   Prefix: v155-
+════════════════════════════════════════════════════════ */
+
+/* FUTURE CHAMBER CONTAINER */
+.v155-future-dash {
+  display: flex; flex-direction: column; gap: 11px;
+  padding-bottom: 20px; animation: pg-in-v73 .18s cubic-bezier(.16,1,.3,1);
+}
+
+/* BASE CARD */
+.v155-card {
+  background: linear-gradient(160deg, rgba(2,0,14,.98), rgba(6,0,22,.99));
+  border: 1px solid rgba(0,229,255,.18);
+  border-radius: 14px; padding: 14px 15px;
+  position: relative; overflow: hidden;
+  box-shadow: 0 0 28px rgba(0,229,255,.06);
+}
+.v155-card::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(0,229,255,.45), transparent);
+}
+.v155-card-accent {
+  position: absolute; top: 0; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(0,229,255,.5), rgba(119,0,238,.3), transparent);
+}
+.v155-tag {
+  font-family: var(--fm); font-size: .32rem; letter-spacing: .28em;
+  color: rgba(0,200,255,.4); text-transform: uppercase;
+  display: flex; align-items: center; gap: 6px; margin-bottom: 10px;
+}
+.v155-tag-dot {
+  width: 5px; height: 5px; border-radius: 50%;
+  background: rgba(0,220,255,.85); box-shadow: 0 0 7px rgba(0,220,255,.55);
+  animation: syspulse 1.8s ease infinite; flex-shrink: 0;
+}
+.v155-title {
+  font-family: var(--fh); font-size: .66rem; font-weight: 900;
+  letter-spacing: .18em; color: var(--tx); text-transform: uppercase;
+  margin-bottom: 12px;
+}
+
+/* CHAMBER HEADER */
+.v155-chamber-title {
+  font-family: var(--fh); font-size: .9rem; font-weight: 900;
+  letter-spacing: .22em; text-transform: uppercase;
+  color: var(--cy); text-shadow: 0 0 28px rgba(0,229,255,.6);
+  text-align: center; margin-bottom: 4px;
+}
+.v155-chamber-sub {
+  font-family: var(--fm); font-size: .3rem; letter-spacing: .3em;
+  color: rgba(0,200,255,.35); text-transform: uppercase; text-align: center;
+  margin-bottom: 8px;
+}
+
+/* TIMELINE TABS */
+.v155-timeline-tabs {
+  display: flex; gap: 5px; margin-bottom: 11px;
+}
+.v155-timeline-tab {
+  flex: 1; padding: 8px 4px; border-radius: 8px;
+  font-family: var(--fh); font-size: .44rem; font-weight: 700;
+  letter-spacing: .08em; text-transform: uppercase; cursor: pointer;
+  background: rgba(255,255,255,.03); border: 1px solid rgba(255,255,255,.08);
+  color: rgba(255,255,255,.3); transition: all .18s;
+  -webkit-tap-highlight-color: transparent;
+}
+.v155-timeline-tab.active {
+  background: rgba(0,229,255,.1); border-color: rgba(0,229,255,.45);
+  color: var(--cy); box-shadow: 0 0 12px rgba(0,229,255,.18);
+}
+.v155-timeline-tab:active { transform: scale(.95); }
+
+/* FORECAST GRID */
+.v155-forecast-grid {
+  display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 7px;
+  margin-bottom: 10px;
+}
+.v155-forecast-cell {
+  background: rgba(0,0,0,.5); border-radius: 10px; padding: 10px 8px;
+  border: 1px solid rgba(255,255,255,.06); text-align: center;
+  display: flex; flex-direction: column; gap: 4px;
+}
+.v155-forecast-label {
+  font-family: var(--fm); font-size: .28rem; letter-spacing: .14em;
+  color: var(--dm); text-transform: uppercase;
+}
+.v155-forecast-val {
+  font-family: var(--fh); font-size: .7rem; font-weight: 900;
+  letter-spacing: .04em; line-height: 1;
+}
+.v155-forecast-sub {
+  font-family: var(--fm); font-size: .28rem; color: rgba(255,255,255,.2);
+  letter-spacing: .06em; line-height: 1.2; margin-top: 1px;
+}
+
+/* RANK FORECAST PILL */
+.v155-rank-pill {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 10px 12px; border-radius: 10px; margin-bottom: 9px;
+  background: rgba(255,255,255,.03); border: 1px solid rgba(255,255,255,.07);
+}
+.v155-rank-label {
+  font-family: var(--fm); font-size: .34rem; letter-spacing: .14em;
+  color: var(--dm); text-transform: uppercase;
+}
+.v155-rank-val {
+  font-family: var(--fh); font-size: .56rem; font-weight: 900;
+  letter-spacing: .12em; text-transform: uppercase;
+}
+
+/* CONFIDENCE BAR */
+.v155-conf-row {
+  display: flex; align-items: center; gap: 9px; margin-bottom: 10px;
+}
+.v155-conf-label {
+  font-family: var(--fm); font-size: .34rem; letter-spacing: .14em;
+  color: var(--dm); text-transform: uppercase; white-space: nowrap; flex-shrink: 0;
+}
+.v155-conf-bar {
+  flex: 1; height: 5px; border-radius: 3px;
+  background: rgba(255,255,255,.06); overflow: hidden;
+}
+.v155-conf-fill {
+  height: 100%; border-radius: 3px; transition: width 1.1s cubic-bezier(.16,1,.3,1);
+}
+.v155-conf-pct {
+  font-family: var(--fh); font-size: .52rem; font-weight: 900;
+  flex-shrink: 0; min-width: 30px; text-align: right;
+}
+
+/* ETA CELLS */
+.v155-eta-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-bottom: 9px;
+}
+.v155-eta-cell {
+  background: rgba(0,0,0,.45); border-radius: 9px; padding: 10px 11px;
+  border: 1px solid rgba(255,255,255,.06);
+}
+.v155-eta-title {
+  font-family: var(--fm); font-size: .3rem; letter-spacing: .12em;
+  color: var(--dm); text-transform: uppercase; margin-bottom: 4px;
+}
+.v155-eta-days {
+  font-family: var(--fh); font-size: .64rem; font-weight: 900;
+  letter-spacing: .06em; line-height: 1;
+}
+.v155-eta-sub {
+  font-family: var(--fm); font-size: .3rem; color: rgba(255,255,255,.2);
+  margin-top: 3px; letter-spacing: .06em;
+}
+
+/* THREAT / OPPORTUNITY BOXES */
+.v155-threat-box {
+  padding: 11px 12px; border-radius: 10px; margin-bottom: 7px;
+  background: rgba(255,0,68,.06); border: 1px solid rgba(255,0,68,.2);
+  border-left: 3px solid rgba(255,0,68,.5);
+}
+.v155-opp-box {
+  padding: 11px 12px; border-radius: 10px; margin-bottom: 7px;
+  background: rgba(0,255,136,.04); border: 1px solid rgba(0,255,136,.15);
+  border-left: 3px solid rgba(0,255,136,.4);
+}
+.v155-box-tag {
+  font-family: var(--fm); font-size: .28rem; letter-spacing: .2em;
+  text-transform: uppercase; margin-bottom: 4px;
+}
+.v155-box-val {
+  font-family: var(--fb); font-size: .6rem; font-weight: 600;
+  line-height: 1.45;
+}
+
+/* FORECAST ORACLE REPORT */
+.v155-oracle-report {
+  padding: 12px 13px; border-radius: 10px; margin-bottom: 9px;
+  background: rgba(119,0,238,.05); border: 1px solid rgba(119,0,238,.18);
+  border-left: 3px solid rgba(160,80,255,.45);
+}
+.v155-oracle-report-tag {
+  font-family: var(--fm); font-size: .28rem; letter-spacing: .24em;
+  color: rgba(160,80,255,.55); text-transform: uppercase; margin-bottom: 5px;
+}
+.v155-oracle-report-text {
+  font-family: var(--fb); font-size: .62rem; line-height: 1.7;
+  color: rgba(220,200,255,.85); font-weight: 600;
+}
+
+/* ALTERNATE REALITY MODE */
+.v155-alt-grid {
+  display: flex; flex-direction: column; gap: 6px;
+}
+.v155-alt-row {
+  display: flex; align-items: stretch; gap: 6px;
+  padding: 10px 11px; border-radius: 10px;
+  border: 1px solid rgba(255,255,255,.07);
+  background: rgba(255,255,255,.025);
+}
+.v155-alt-row.current  { border-color: rgba(0,229,255,.15); background: rgba(0,229,255,.03); }
+.v155-alt-row.improved { border-color: rgba(0,255,136,.15); background: rgba(0,255,136,.03); }
+.v155-alt-row.worst    { border-color: rgba(255,0,68,.14);  background: rgba(255,0,68,.03); }
+.v155-alt-path-label {
+  font-family: var(--fh); font-size: .42rem; font-weight: 700;
+  letter-spacing: .12em; min-width: 66px; flex-shrink: 0;
+  display: flex; align-items: center;
+}
+.v155-alt-vals {
+  display: flex; gap: 10px; flex: 1; align-items: center; flex-wrap: wrap;
+}
+.v155-alt-val-cell { display: flex; flex-direction: column; gap: 2px; }
+.v155-alt-val-label {
+  font-family: var(--fm); font-size: .26rem; letter-spacing: .1em;
+  color: rgba(255,255,255,.25); text-transform: uppercase;
+}
+.v155-alt-val-num {
+  font-family: var(--fh); font-size: .52rem; font-weight: 900; line-height: 1;
+}
+
+/* COMMAND CENTER STRIP */
+.v155-cmd-strip {
+  display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px;
+  margin-top: 6px;
+}
+.v155-cmd-cell {
+  display: flex; flex-direction: column; gap: 2px;
+  padding: 7px 8px; background: rgba(0,0,0,.4); border-radius: 7px;
+  border: 1px solid rgba(255,255,255,.05);
+}
+.v155-cmd-cell-label {
+  font-family: var(--fm); font-size: .26rem; letter-spacing: .12em;
+  color: rgba(255,255,255,.28); text-transform: uppercase;
+}
+.v155-cmd-cell-val {
+  font-family: var(--fh); font-size: .44rem; font-weight: 700;
+  letter-spacing: .05em; line-height: 1;
+}
+
+/* PROJECTION HISTORY TIMELINE */
+.v155-history-list { display: flex; flex-direction: column; gap: 5px; }
+.v155-history-item {
+  display: flex; gap: 9px; padding: 7px 10px; border-radius: 8px;
+  background: rgba(255,255,255,.02); border: 1px solid rgba(255,255,255,.04);
+  align-items: flex-start;
+}
+.v155-history-ts {
+  font-family: var(--fm); font-size: .3rem; color: rgba(255,255,255,.2);
+  white-space: nowrap; flex-shrink: 0; margin-top: 2px; letter-spacing: .06em;
+}
+.v155-history-body { flex: 1; min-width: 0; }
+.v155-history-rank {
+  font-family: var(--fh); font-size: .48rem; font-weight: 700;
+  letter-spacing: .1em; color: var(--cy);
+}
+.v155-history-scores {
+  font-family: var(--fm); font-size: .34rem; color: var(--dm);
+  letter-spacing: .06em; margin-top: 2px; line-height: 1.4;
+}
+
+/* EMPTY STATE */
+.v155-empty {
+  font-family: var(--fm); font-size: .48rem; color: var(--dm);
+  text-align: center; padding: 14px 0; font-style: italic; letter-spacing: .08em;
+}
+
+/* SCAN LINE ANIMATION */
+@keyframes v155-scan {
+  0%   { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+.v155-scan-line {
+  position: absolute; top: 0; left: 0; right: 0; height: 2px; overflow: hidden;
+  pointer-events: none;
+}
+.v155-scan-line::after {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(0,229,255,.6), transparent);
+  animation: v155-scan 3s ease-in-out infinite;
+}
+`;
+
+let _v155CSSInjected = false;
+function injectCSS_V155_PROJECTION() {
+  if (_v155CSSInjected) return;
+  _v155CSSInjected = true;
+  try {
+    const el = document.createElement("style");
+    el.id = "asc-v155-css";
+    el.textContent = CSS_V155_PROJECTION;
+    document.head.appendChild(el);
+  } catch {}
+}
+injectCSS_V155_PROJECTION();
+
+// ─── V15.5 FORECAST TIMELINE CARD ──────────────────────────
+function V155ForecastTimelineCard({ state }) {
+  useEffect(() => { injectCSS_V155_PROJECTION(); }, []);
+  const [active, setActive] = useState("7");
+  const proj = useMemo(() => v155_calcProjection(state), [state.discipline?.score, state.warEconomy?.economyScore, state.lifeOS?.overallLifeScore, state.xp, state.discipline?.streak]); // eslint-disable-line
+
+  const tabs = [
+    { key: "7",  label: "7 DAY"  },
+    { key: "30", label: "30 DAY" },
+    { key: "90", label: "90 DAY" },
+  ];
+
+  const data = active === "7" ? proj.d7 : active === "30" ? proj.d30 : proj.d90;
+  const conf = v155_confidenceLabel(proj.confidenceLevel);
+
+  const cells = [
+    { label: "LIFE SCORE",  val: data.pLife, color: data.pLife >= 75 ? "var(--gr)" : data.pLife >= 50 ? "var(--cy)" : "var(--r)", sub: `from ${Math.round(state.lifeOS?.overallLifeScore || 50)}` },
+    { label: "ECONOMY",     val: data.pEco,  color: data.pEco  >= 70 ? "var(--gr)" : data.pEco  >= 45 ? "var(--cy)" : "var(--r)", sub: `from ${Math.round(state.warEconomy?.economyScore || 50)}` },
+    { label: "DISCIPLINE",  val: data.pDisc, color: data.pDisc >= 75 ? "var(--gr)" : data.pDisc >= 50 ? "var(--cy)" : "var(--r)", sub: `from ${Math.round(state.discipline?.score || 80)}` },
+  ];
+
+  const rankObj = { SOVEREIGN:"👑", APEX:"⚔", ELITE:"◈", OPERATIVE:"◉", RECRUIT:"▸", SHADOW:"◇" };
+
+  return (
+    <div className="v155-card">
+      <div className="v155-scan-line" />
+      <div className="v155-tag"><div className="v155-tag-dot" />FUTURE TIMELINE · V15.5</div>
+      <div className="v155-title">PROJECTED FORECAST</div>
+
+      {/* Tabs */}
+      <div className="v155-timeline-tabs">
+        {tabs.map(t => (
+          <button key={t.key}
+            className={`v155-timeline-tab${active === t.key ? " active" : ""}`}
+            onClick={() => setActive(t.key)}>
+            {t.label}
+          </button>
+        ))}
+      </div>
+
+      {/* Score cells */}
+      <div className="v155-forecast-grid">
+        {cells.map((c, i) => (
+          <div key={i} className="v155-forecast-cell">
+            <div className="v155-forecast-label">{c.label}</div>
+            <div className="v155-forecast-val" style={{ color: c.color }}>{c.val}</div>
+            <div className="v155-forecast-sub">{c.sub}</div>
+          </div>
+        ))}
+      </div>
+
+      {/* Expected rank */}
+      <div className="v155-rank-pill">
+        <span className="v155-rank-label">EXPECTED RANK</span>
+        <span className="v155-rank-val" style={{ color: "var(--go)" }}>
+          {rankObj[proj.projectedRank] || "◎"} {proj.projectedRank}
+        </span>
+      </div>
+
+      {/* XP projection */}
+      <div className="v155-rank-pill" style={{ marginBottom: 9 }}>
+        <span className="v155-rank-label">PROJECTED XP</span>
+        <span className="v155-rank-val" style={{ color: "var(--pl)" }}>{data.pXP.toLocaleString()}</span>
+      </div>
+
+      {/* Confidence */}
+      <div className="v155-conf-row">
+        <span className="v155-conf-label">CONFIDENCE</span>
+        <div className="v155-conf-bar">
+          <div className="v155-conf-fill" style={{ width: `${proj.confidenceLevel}%`, background: `linear-gradient(90deg, ${conf.color}88, ${conf.color})`, boxShadow: `0 0 8px ${conf.color}55` }} />
+        </div>
+        <span className="v155-conf-pct" style={{ color: conf.color }}>{conf.label}</span>
+      </div>
+    </div>
+  );
+}
+
+// ─── V15.5 GOAL ETA SYSTEM ───────────────────────────────────
+function V155GoalETACard({ state }) {
+  useEffect(() => { injectCSS_V155_PROJECTION(); }, []);
+  const proj = useMemo(() => v155_calcProjection(state), [state.discipline?.score, state.warEconomy?.economyScore, state.lifeOS?.overallLifeScore, state.xp, state.wallet?.active]); // eslint-disable-line
+
+  const etas = [
+    { title: "TRX 5000 GOAL",   days: proj.trxEtaDays,    color: "var(--go)", sub: `Target: ${proj.trxTarget} TRX` },
+    { title: "XP THRESHOLD",    days: proj.xpEtaDays,     color: "var(--pl)", sub: `Next: ${proj.xpThreshold} XP` },
+    { title: "LIFE SCORE 80",   days: proj.lifeEtaDays,   color: "var(--cy)", sub: "Target: 80 Life Score" },
+    { title: "MISSION FULL",    days: proj.missionEtaDays,color: "var(--gr)", sub: "100% Completion" },
+  ];
+
+  return (
+    <div className="v155-card">
+      <div className="v155-scan-line" />
+      <div className="v155-tag"><div className="v155-tag-dot" />GOAL ETA SYSTEM · V15.5</div>
+      <div className="v155-title">ESTIMATED COMPLETION</div>
+
+      <div className="v155-eta-grid">
+        {etas.map((e, i) => (
+          <div key={i} className="v155-eta-cell" style={{ borderColor: `${e.color}22` }}>
+            <div className="v155-eta-title">{e.title}</div>
+            <div className="v155-eta-days" style={{ color: e.color, fontSize: v155_etaLabel(e.days).length > 9 ? ".48rem" : ".64rem" }}>
+              {v155_etaLabel(e.days)}
+            </div>
+            <div className="v155-eta-sub">{e.sub}</div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// ─── V15.5 THREAT DETECTOR ───────────────────────────────────
+function V155ThreatDetectorCard({ state }) {
+  useEffect(() => { injectCSS_V155_PROJECTION(); }, []);
+  const proj = useMemo(() => v155_calcProjection(state), [state.discipline?.score, state.warEconomy?.economyScore, state.lifeOS?.overallLifeScore, state.xp]); // eslint-disable-line
+
+  const d = state.discipline || {};
+  const we = state.warEconomy || {};
+  const g = state.gym || {};
+  const los = state.lifeOS || {};
+
+  const threats = [
+    { label: "BURNOUT",            active: (d.score || 80) < 55 && (d.streak || 0) > 10,          detail: "High streak + low discipline — burnout trajectory" },
+    { label: "DISCIPLINE COLLAPSE",active: proj.d30.pDisc < 40,                                    detail: "30-day discipline below critical threshold" },
+    { label: "MISSION FAILURE",    active: (state.missionCommand?.missions || []).filter(m => m.completed).length === 0 && (state.missionCommand?.missions || []).length > 0, detail: "No missions completed — protocol breaking down" },
+    { label: "ECONOMY DECLINE",    active: proj.d30.pEco < 40,                                     detail: "Economy score trajectory negative" },
+    { label: "RECOVERY FAILURE",   active: (state.oracleConsciousness?.recoveryScore ?? 80) < 35,  detail: "Recovery score critical — system stress accumulating" },
+  ];
+
+  const activeThreat = threats.find(t => t.active) || null;
+  const primaryThreat = proj.futureThreat;
+
+  return (
+    <div className="v155-card">
+      <div className="v155-scan-line" />
+      <div className="v155-tag"><div className="v155-tag-dot" style={{ background: "rgba(255,80,80,.9)", boxShadow: "0 0 7px rgba(255,80,80,.6)" }} />FUTURE THREAT DETECTOR · V15.5</div>
+      <div className="v155-title" style={{ color: "var(--r)" }}>THREAT ANALYSIS</div>
+
+      <div className="v155-threat-box">
+        <div className="v155-box-tag" style={{ color: "rgba(255,80,80,.7)" }}>⚠ PRIMARY FUTURE THREAT</div>
+        <div className="v155-box-val" style={{ color: "var(--r)" }}>{primaryThreat}</div>
+      </div>
+
+      {/* Sub-threats */}
+      <div style={{ display: "flex", flexDirection: "column", gap: 5 }}>
+        {threats.map((t, i) => (
+          <div key={i} style={{
+            display: "flex", alignItems: "center", gap: 8,
+            padding: "7px 10px", borderRadius: 8,
+            background: t.active ? "rgba(255,0,68,.06)" : "rgba(255,255,255,.02)",
+            border: `1px solid ${t.active ? "rgba(255,0,68,.25)" : "rgba(255,255,255,.04)"}`,
+            transition: "all .2s",
+          }}>
+            <span style={{ fontSize: ".6rem", flexShrink: 0 }}>{t.active ? "🔴" : "🟢"}</span>
+            <div>
+              <div style={{ fontFamily: "var(--fh)", fontSize: ".44rem", fontWeight: 700, letterSpacing: ".1em", color: t.active ? "var(--r)" : "var(--dm)" }}>{t.label}</div>
+              {t.active && <div style={{ fontFamily: "var(--fm)", fontSize: ".34rem", color: "rgba(255,100,100,.6)", marginTop: 2, lineHeight: 1.4 }}>{t.detail}</div>}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// ─── V15.5 OPPORTUNITY ENGINE ────────────────────────────────
+function V155OpportunityCard({ state }) {
+  useEffect(() => { injectCSS_V155_PROJECTION(); }, []);
+  const proj = useMemo(() => v155_calcProjection(state), [state.discipline?.score, state.warEconomy?.economyScore, state.xp, state.discipline?.streak]); // eslint-disable-line
+
+  const opportunities = [
+    { label: "RANK UP",          active: proj.d30.pLife >= 80 && proj.d30.pDisc >= 80,  detail: "Sovereign threshold within 30-day trajectory" },
+    { label: "ECONOMY GROWTH",   active: proj.d30.pEco > (state.warEconomy?.economyScore || 50) + 8, detail: "Economy score increasing — deploy capital window open" },
+    { label: "XP ACCELERATION",  active: proj.xpEtaDays <= 14,                          detail: `Next XP threshold in ${v155_etaLabel(proj.xpEtaDays)}` },
+    { label: "LIFE SCORE SURGE", active: proj.d30.pLife > (state.lifeOS?.overallLifeScore || 50) + 12, detail: "Life score accelerating over 30-day window" },
+  ];
+
+  return (
+    <div className="v155-card">
+      <div className="v155-scan-line" />
+      <div className="v155-tag"><div className="v155-tag-dot" style={{ background: "rgba(0,255,136,.85)", boxShadow: "0 0 7px rgba(0,255,136,.55)" }} />FUTURE OPPORTUNITY ENGINE · V15.5</div>
+      <div className="v155-title" style={{ color: "var(--gr)" }}>OPPORTUNITY MATRIX</div>
+
+      <div className="v155-opp-box">
+        <div className="v155-box-tag" style={{ color: "rgba(0,255,136,.65)" }}>◈ PRIMARY FUTURE OPPORTUNITY</div>
+        <div className="v155-box-val" style={{ color: "var(--gr)" }}>{proj.futureOpportunity}</div>
+      </div>
+
+      <div style={{ display: "flex", flexDirection: "column", gap: 5 }}>
+        {opportunities.map((o, i) => (
+          <div key={i} style={{
+            display: "flex", alignItems: "center", gap: 8,
+            padding: "7px 10px", borderRadius: 8,
+            background: o.active ? "rgba(0,255,136,.04)" : "rgba(255,255,255,.02)",
+            border: `1px solid ${o.active ? "rgba(0,255,136,.2)" : "rgba(255,255,255,.04)"}`,
+          }}>
+            <span style={{ fontSize: ".6rem", flexShrink: 0 }}>{o.active ? "🟢" : "⚪"}</span>
+            <div>
+              <div style={{ fontFamily: "var(--fh)", fontSize: ".44rem", fontWeight: 700, letterSpacing: ".1em", color: o.active ? "var(--gr)" : "var(--dm)" }}>{o.label}</div>
+              {o.active && <div style={{ fontFamily: "var(--fm)", fontSize: ".34rem", color: "rgba(0,200,100,.6)", marginTop: 2, lineHeight: 1.4 }}>{o.detail}</div>}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// ─── V15.5 ORACLE FORECAST REPORT ───────────────────────────
+function V155OracleForecastReport({ state }) {
+  useEffect(() => { injectCSS_V155_PROJECTION(); }, []);
+  const proj = useMemo(() => v155_calcProjection(state), [state.discipline?.score, state.warEconomy?.economyScore, state.lifeOS?.overallLifeScore, state.xp]); // eslint-disable-line
+  const conf = v155_confidenceLabel(proj.confidenceLevel);
+  const rankObj = { SOVEREIGN:"👑", APEX:"⚔", ELITE:"◈", OPERATIVE:"◉", RECRUIT:"▸", SHADOW:"◇" };
+
+  const oracleMsg = (() => {
+    const rank = proj.projectedRank;
+    const threat = proj.futureThreat;
+    const opp = proj.futureOpportunity;
+    if (rank === "SOVEREIGN")
+      return `Current trajectory leads to full sovereignty in 90 days. Discipline and economy aligned. ${opp}.`;
+    if (rank === "APEX" || rank === "ELITE")
+      return `If the current path continues, you reach ${rank} tier in 90 days. ${opp}. Guard against: ${threat}.`;
+    if (rank === "OPERATIVE")
+      return `90-day projection shows Operative level. Primary vector missing: improve discipline consistency. ${threat}.`;
+    return `Trajectory shows ${rank}. Immediate correction required. Focus on: ${proj.futureThreat}.`;
+  })();
+
+  const reportCells = [
+    { label: "90-DAY LIFE SCORE",   val: proj.projectedLifeScore,    color: proj.projectedLifeScore  >= 75 ? "var(--gr)" : "var(--cy)" },
+    { label: "90-DAY ECONOMY",      val: proj.projectedEconomyScore, color: proj.projectedEconomyScore >= 70 ? "var(--gr)" : "var(--cy)" },
+    { label: "90-DAY DISCIPLINE",   val: proj.projectedDiscipline,   color: proj.projectedDiscipline  >= 75 ? "var(--gr)" : "var(--cy)" },
+    { label: "PROJECTION SCORE",    val: proj.overallProjected,      color: proj.overallProjected     >= 70 ? "var(--gr)" : "var(--r)" },
+  ];
+
+  return (
+    <div className="v155-card">
+      <div className="v155-scan-line" />
+      <div className="v155-tag"><div className="v155-tag-dot" />ORACLE FORECAST REPORT · V15.5</div>
+      <div className="v155-title">IF CURRENT PATH CONTINUES...</div>
+
+      <div className="v155-forecast-grid" style={{ gridTemplateColumns: "1fr 1fr" }}>
+        {reportCells.map((c, i) => (
+          <div key={i} className="v155-forecast-cell">
+            <div className="v155-forecast-label">{c.label}</div>
+            <div className="v155-forecast-val" style={{ color: c.color }}>{c.val}</div>
+          </div>
+        ))}
+      </div>
+
+      <div className="v155-rank-pill" style={{ marginBottom: 9 }}>
+        <span className="v155-rank-label">EXPECTED RANK · 90 DAYS</span>
+        <span className="v155-rank-val" style={{ color: "var(--go)" }}>
+          {rankObj[proj.projectedRank] || "◎"} {proj.projectedRank}
+        </span>
+      </div>
+
+      <div className="v155-oracle-report">
+        <div className="v155-oracle-report-tag">◈ ORACLE FORECAST TRANSMISSION</div>
+        <div className="v155-oracle-report-text">{oracleMsg}</div>
+      </div>
+
+      <div className="v155-conf-row">
+        <span className="v155-conf-label">CONFIDENCE</span>
+        <div className="v155-conf-bar">
+          <div className="v155-conf-fill" style={{ width: `${proj.confidenceLevel}%`, background: `linear-gradient(90deg, ${conf.color}88, ${conf.color})`, boxShadow: `0 0 8px ${conf.color}44` }} />
+        </div>
+        <span className="v155-conf-pct" style={{ color: conf.color, fontSize: ".4rem" }}>{conf.label}</span>
+      </div>
+    </div>
+  );
+}
+
+// ─── V15.5 ALTERNATE REALITY MODE ───────────────────────────
+function V155AlternateRealityCard({ state }) {
+  useEffect(() => { injectCSS_V155_PROJECTION(); }, []);
+  const proj = useMemo(() => v155_calcProjection(state), [state.discipline?.score, state.warEconomy?.economyScore, state.lifeOS?.overallLifeScore, state.xp]); // eslint-disable-line
+
+  // Current path = d30 projection as-is
+  // Improved path = +20% discipline / +15% eco / +15% life
+  // Worst path    = -20% across all
+  const current = proj.d30;
+  const improved = {
+    pLife: Math.min(100, Math.round(current.pLife * 1.15)),
+    pEco:  Math.min(100, Math.round(current.pEco  * 1.15)),
+    pDisc: Math.min(100, Math.round(current.pDisc * 1.20)),
+    pXP:   Math.round(current.pXP * 1.3),
+  };
+  const worst = {
+    pLife: Math.max(0, Math.round(current.pLife * 0.75)),
+    pEco:  Math.max(0, Math.round(current.pEco  * 0.72)),
+    pDisc: Math.max(0, Math.round(current.pDisc * 0.65)),
+    pXP:   Math.round(current.pXP * 0.5),
+  };
+
+  const rows = [
+    { key: "current",  label: "CURRENT PATH", data: current,  color: "var(--cy)" },
+    { key: "improved", label: "ELITE PATH",   data: improved, color: "var(--gr)" },
+    { key: "worst",    label: "WORST PATH",   data: worst,    color: "var(--r)"  },
+  ];
+
+  return (
+    <div className="v155-card">
+      <div className="v155-scan-line" />
+      <div className="v155-tag"><div className="v155-tag-dot" />ALTERNATE REALITY MODE · V15.5</div>
+      <div className="v155-title">30-DAY SCENARIO COMPARISON</div>
+
+      <div className="v155-alt-grid">
+        {rows.map(r => (
+          <div key={r.key} className={`v155-alt-row ${r.key}`}>
+            <div className="v155-alt-path-label" style={{ color: r.color, textShadow: `0 0 10px ${r.color}44` }}>
+              {r.label.split(" ")[0]}<br />
+              <span style={{ fontSize: ".34rem", letterSpacing: ".06em", fontWeight: 600 }}>{r.label.split(" ").slice(1).join(" ")}</span>
+            </div>
+            <div className="v155-alt-vals">
+              {[
+                { label: "LIFE", val: r.data.pLife },
+                { label: "ECO",  val: r.data.pEco  },
+                { label: "DISC", val: r.data.pDisc },
+                { label: "XP",   val: r.data.pXP   },
+              ].map((v, i) => (
+                <div key={i} className="v155-alt-val-cell">
+                  <span className="v155-alt-val-label">{v.label}</span>
+                  <span className="v155-alt-val-num" style={{ color: r.color }}>{typeof v.val === "number" && v.val > 999 ? (v.val/1000).toFixed(1)+"K" : v.val}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// ─── V15.5 COMMAND CENTER STRIP ─────────────────────────────
+function V155CommandCenterStrip({ state }) {
+  useEffect(() => { injectCSS_V155_PROJECTION(); }, []);
+  const proj = useMemo(() => v155_calcProjection(state), [state.discipline?.score, state.warEconomy?.economyScore, state.lifeOS?.overallLifeScore, state.xp]); // eslint-disable-line
+  const conf = v155_confidenceLabel(proj.confidenceLevel);
+
+  const cells = [
+    { label: "PROJECTION",     val: proj.projectedRank,        color: "var(--go)"  },
+    { label: "ETA",            val: v155_etaLabel(Math.min(proj.trxEtaDays, proj.xpEtaDays)), color: "var(--cy)"  },
+    { label: "FUTURE THREAT",  val: proj.futureThreat.split("—")[0].trim().split(" ").slice(0,2).join(" "), color: proj.futureThreat !== "NONE DETECTED" ? "var(--r)" : "var(--gr)" },
+    { label: "FORECAST",       val: conf.label,                color: conf.color   },
+    { label: "OPPORTUNITY",    val: proj.futureOpportunity.split("—")[0].trim().split(" ").slice(0,2).join(" "), color: "var(--gr)"  },
+    { label: "CONFIDENCE",     val: `${proj.confidenceLevel}%`,color: conf.color   },
+  ];
+
+  return (
+    <div className="v155-card" style={{ marginBottom: 0 }}>
+      <div className="v155-tag"><div className="v155-tag-dot" />FUTURE PROJECTION ENGINE · V15.5</div>
+      <div className="v155-cmd-strip">
+        {cells.map((c, i) => (
+          <div key={i} className="v155-cmd-cell">
+            <div className="v155-cmd-cell-label">{c.label}</div>
+            <div className="v155-cmd-cell-val" style={{ color: c.color, fontSize: c.val.length > 10 ? ".34rem" : undefined, textShadow: `0 0 8px ${c.color}33` }}>{c.val}</div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// ─── V15.5 PROJECTION ENGINE BACKGROUND RUNNER ───────────────
+function V155ProjectionEngine({ state, upd }) {
+  const lastProjection = state.futureProjection?.lastProjection || 0;
+
+  useEffect(() => {
+    const now = Date.now();
+    // Run every 15 minutes or on first load
+    if (now - lastProjection < 15 * 60 * 1000) return;
+
+    try {
+      const proj = v155_calcProjection(state);
+      const fp = state.futureProjection || { ...INIT_V155.futureProjection };
+      const entry = {
+        ts: now,
+        projectedRank: proj.projectedRank,
+        projectedLifeScore: proj.projectedLifeScore,
+        projectedEconomyScore: proj.projectedEconomyScore,
+        projectedDiscipline: proj.projectedDiscipline,
+        confidenceLevel: proj.confidenceLevel,
+      };
+      const newHistory = [...(fp.projectionHistory || []), entry].slice(-30);
+
+      upd({
+        futureProjection: {
+          ...fp,
+          projectedLifeScore:     proj.projectedLifeScore,
+          projectedEconomyScore:  proj.projectedEconomyScore,
+          projectedDiscipline:    proj.projectedDiscipline,
+          projectedRank:          proj.projectedRank,
+          estimatedGoalCompletion: v155_etaLabel(proj.trxEtaDays),
+          confidenceLevel:        proj.confidenceLevel,
+          futureThreat:           proj.futureThreat,
+          futureOpportunity:      proj.futureOpportunity,
+          projectionHistory:      newHistory,
+          lastProjection:         now,
+        },
+      });
+    } catch(e) { /* silent fail */ }
+  }, []); // eslint-disable-line
+
+  return null;
+}
+
+// ─── V15.5 FUTURE CHAMBER (inside Oracle) ─────────────────────
+function V155FutureChamber({ state, upd }) {
+  useEffect(() => { injectCSS_V155_PROJECTION(); }, []);
+  const av = state.oracleAvatar || {};
+  if (!av.futureChamberOpen) return null;
+
+  const proj = useMemo(() => v155_calcProjection(state), [state.discipline?.score, state.warEconomy?.economyScore, state.lifeOS?.overallLifeScore, state.xp]); // eslint-disable-line
+  const conf = v155_confidenceLabel(proj.confidenceLevel);
+  const rankIcons = { SOVEREIGN:"👑", APEX:"⚔", ELITE:"◈", OPERATIVE:"◉", RECRUIT:"▸", SHADOW:"◇" };
+
+  function close() {
+    upd({ oracleAvatar: { ...av, futureChamberOpen: false } });
+  }
+
+  return (
+    <div style={{
+      position: "fixed", inset: 0, zIndex: 750,
+      background: "rgba(0,0,12,.97)",
+      display: "flex", flexDirection: "column", alignItems: "center",
+      overflowY: "auto", padding: "22px 16px 40px",
+      animation: "v153-chamber-in .35s cubic-bezier(.16,1,.3,1)",
+    }}>
+      {/* Scanlines */}
+      <div style={{ position: "fixed", inset: 0, pointerEvents: "none", zIndex: 0,
+        backgroundImage: "repeating-linear-gradient(0deg,transparent 0,transparent 2px,rgba(0,229,255,.012) 2px,rgba(0,229,255,.012) 3px)" }} />
+      {/* Ambient */}
+      <div style={{ position: "fixed", inset: 0, pointerEvents: "none", zIndex: 0,
+        background: "radial-gradient(ellipse 70% 50% at 50% 30%, rgba(0,229,255,.04), transparent 60%)" }} />
+
+      <button onClick={close} style={{
+        position: "fixed", top: 14, right: 14, zIndex: 2,
+        background: "transparent", border: "1px solid rgba(0,229,255,.2)",
+        borderRadius: 8, padding: "7px 14px", fontFamily: "var(--fm)",
+        fontSize: ".44rem", color: "rgba(0,200,255,.5)", cursor: "pointer",
+        letterSpacing: ".12em",
+      }}>✕ EXIT</button>
+
+      <div style={{ position: "relative", zIndex: 1, width: "100%", maxWidth: 420, display: "flex", flexDirection: "column", gap: 10, paddingTop: 16 }}>
+
+        {/* Header */}
+        <div style={{ textAlign: "center", marginBottom: 8 }}>
+          <div className="v155-chamber-title">◈ FUTURE CHAMBER</div>
+          <div className="v155-chamber-sub">ORACLE FORECAST ENGINE · V15.5</div>
+        </div>
+
+        {/* Forecast summary */}
+        <div className="v155-card">
+          <div className="v155-scan-line" />
+          <div className="v155-tag"><div className="v155-tag-dot" />90-DAY ORACLE PROJECTION</div>
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 7, marginBottom: 9 }}>
+            {[
+              { label: "LIFE", val: proj.projectedLifeScore, color: proj.projectedLifeScore >= 75 ? "var(--gr)" : "var(--cy)" },
+              { label: "ECO",  val: proj.projectedEconomyScore, color: proj.projectedEconomyScore >= 70 ? "var(--gr)" : "var(--cy)" },
+              { label: "DISC", val: proj.projectedDiscipline,   color: proj.projectedDiscipline >= 75 ? "var(--gr)" : "var(--cy)" },
+            ].map((c, i) => (
+              <div key={i} className="v155-forecast-cell">
+                <div className="v155-forecast-label">{c.label}</div>
+                <div className="v155-forecast-val" style={{ color: c.color }}>{c.val}</div>
+              </div>
+            ))}
+          </div>
+
+          <div className="v155-rank-pill">
+            <span className="v155-rank-label">PROJECTED RANK</span>
+            <span className="v155-rank-val" style={{ color: "var(--go)" }}>
+              {rankIcons[proj.projectedRank] || "◎"} {proj.projectedRank}
+            </span>
+          </div>
+
+          <div className="v155-conf-row">
+            <span className="v155-conf-label">CONFIDENCE</span>
+            <div className="v155-conf-bar">
+              <div className="v155-conf-fill" style={{ width: `${proj.confidenceLevel}%`, background: `linear-gradient(90deg, ${conf.color}88, ${conf.color})` }} />
+            </div>
+            <span className="v155-conf-pct" style={{ color: conf.color, fontSize: ".4rem" }}>{conf.label}</span>
+          </div>
+        </div>
+
+        {/* Future threat */}
+        <div className="v155-card">
+          <div className="v155-tag"><div className="v155-tag-dot" style={{ background: "rgba(255,80,80,.9)", boxShadow: "0 0 6px rgba(255,80,80,.5)" }} />FUTURE THREAT</div>
+          <div className="v155-threat-box">
+            <div className="v155-box-tag" style={{ color: "rgba(255,80,80,.7)" }}>⚠ DETECTED THREAT</div>
+            <div className="v155-box-val" style={{ color: "var(--r)" }}>{proj.futureThreat}</div>
+          </div>
+        </div>
+
+        {/* Future opportunity */}
+        <div className="v155-card">
+          <div className="v155-tag"><div className="v155-tag-dot" style={{ background: "rgba(0,255,136,.85)", boxShadow: "0 0 6px rgba(0,255,136,.5)" }} />FUTURE OPPORTUNITY</div>
+          <div className="v155-opp-box">
+            <div className="v155-box-tag" style={{ color: "rgba(0,200,100,.65)" }}>◈ HIGHEST OPPORTUNITY</div>
+            <div className="v155-box-val" style={{ color: "var(--gr)" }}>{proj.futureOpportunity}</div>
+          </div>
+        </div>
+
+        {/* ETA */}
+        <div className="v155-card">
+          <div className="v155-tag"><div className="v155-tag-dot" />GOAL ETA</div>
+          <div className="v155-eta-grid">
+            <div className="v155-eta-cell" style={{ borderColor: "rgba(255,215,0,.2)" }}>
+              <div className="v155-eta-title">TRX 5000</div>
+              <div className="v155-eta-days" style={{ color: "var(--go)" }}>{v155_etaLabel(proj.trxEtaDays)}</div>
+            </div>
+            <div className="v155-eta-cell" style={{ borderColor: "rgba(187,85,255,.2)" }}>
+              <div className="v155-eta-title">XP NEXT</div>
+              <div className="v155-eta-days" style={{ color: "var(--pl)" }}>{v155_etaLabel(proj.xpEtaDays)}</div>
+            </div>
+          </div>
+        </div>
+
+        {/* Projection history */}
+        {(state.futureProjection?.projectionHistory || []).length > 0 && (
+          <div className="v155-card">
+            <div className="v155-tag"><div className="v155-tag-dot" />PROJECTION HISTORY</div>
+            <div className="v155-history-list">
+              {[...(state.futureProjection.projectionHistory || [])].reverse().slice(0,5).map((h, i) => (
+                <div key={i} className="v155-history-item">
+                  <div className="v155-history-ts">
+                    {new Date(h.ts).toLocaleDateString("en-GB", { day:"2-digit", month:"short" })}
+                  </div>
+                  <div className="v155-history-body">
+                    <div className="v155-history-rank">{h.projectedRank}</div>
+                    <div className="v155-history-scores">
+                      Life {h.projectedLifeScore} · Eco {h.projectedEconomyScore} · Disc {h.projectedDiscipline} · {h.confidenceLevel}% conf
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// ─── V15.5 FUTURE PROJECTION FULL DASHBOARD ──────────────────
+function V155FutureProjectionDashboard({ state, upd }) {
+  useEffect(() => { injectCSS_V155_PROJECTION(); }, []);
+
+  return (
+    <div className="v155-future-dash" style={{ padding: "0 11px" }}>
+      {/* Header */}
+      <div style={{ textAlign: "center", padding: "14px 0 4px" }}>
+        <div className="v155-chamber-title">◈ FUTURE CHAMBER</div>
+        <div className="v155-chamber-sub">ORACLE PROJECTION ENGINE · V15.5</div>
+      </div>
+
+      <V155ForecastTimelineCard state={state} />
+      <V155GoalETACard state={state} />
+      <V155OracleForecastReport state={state} />
+      <V155ThreatDetectorCard state={state} />
+      <V155OpportunityCard state={state} />
+      <V155AlternateRealityCard state={state} />
+    </div>
+  );
+}
+
+// ════════════════════════════════════════════════════════════════
+//  ASCENSION OS V15.6 — AI COMMANDER ARC
+//  Oracle evolves: Advisor → Commander → Strategic Sovereign
+//  PRIMARY / SECONDARY / TERTIARY ORDERS · URGENCY ENGINE
+//  WAR MODE · COMMAND DISCIPLINE · COMMAND SCORE · DAILY BRIEFING
+//  CSS prefixed: v156- only · Android/PWA/Mobile optimized
+// ════════════════════════════════════════════════════════════════
+
+// ─── V15.6 INIT ───────────────────────────────────────────────
+const INIT_V156 = {
+  aiCommander: {
+    enabled: true,
+    primaryOrder: "",
+    secondaryOrder: "",
+    tertiaryOrder: "",
+    urgency: "NORMAL",
+    commandReason: "",
+    status: "PENDING",
+    accepted: false,
+    completed: false,
+    failed: false,
+    commandHistory: [],
+    lastIssued: null,
+    commandScore: 0,
+    totalIssued: 0,
+    totalCompleted: 0,
+    totalFailed: 0,
+    totalIgnored: 0,
+    warModeActive: false,
+    dailyBriefing: null,
+    briefingDate: null,
+  },
+};
+
+// ─── V15.6 MIGRATION GUARD ────────────────────────────────────
+function v156_migrateState(saved) {
+  if (!saved) return saved;
+  if (!saved.aiCommander || typeof saved.aiCommander !== "object") {
+    saved.aiCommander = { ...INIT_V156.aiCommander };
+  } else {
+    const def = INIT_V156.aiCommander;
+    Object.keys(def).forEach(k => {
+      if (saved.aiCommander[k] === undefined) saved.aiCommander[k] = def[k];
+    });
+  }
+  if (!Array.isArray(saved.aiCommander.commandHistory)) saved.aiCommander.commandHistory = [];
+  if (saved.aiCommander.commandHistory.length > 100) {
+    saved.aiCommander.commandHistory = saved.aiCommander.commandHistory.slice(-100);
+  }
+  // Always reset volatile states on boot
+  saved.aiCommander.status = saved.aiCommander.accepted && !saved.aiCommander.completed && !saved.aiCommander.failed
+    ? "ACTIVE" : "PENDING";
+  return saved;
+}
+
+// ─── V15.6 URGENCY ENGINE ────────────────────────────────────
+function v156_calcUrgency(state) {
+  const d   = state.discipline    || {};
+  const we  = state.warEconomy    || {};
+  const los = state.lifeOS        || {};
+  const mc  = state.missionCommand || {};
+  const sm  = state.strategicMemory || {};
+
+  const discScore  = d.score || 100;
+  const ecoScore   = we.economyScore || 50;
+  const lifeScore  = los.overallLifeScore || state.auraScore || 0;
+  const streak     = d.streak || 0;
+  const momentum   = sm.momentum || 50;
+  const missions   = mc.missions || [];
+  const mDone      = missions.filter(m => m.completed).length;
+  const mTotal     = missions.length;
+  const mPct       = mTotal > 0 ? mDone / mTotal : 1;
+  const capitalShield = we.capitalShieldLevel || "FORTIFIED";
+
+  // WAR MODE — catastrophic multi-domain failure
+  if (
+    (capitalShield === "CRITICAL" || ecoScore < 20) &&
+    discScore < 35 &&
+    mPct < 0.15
+  ) return "WAR MODE";
+
+  // CRITICAL — single catastrophic failure
+  if (
+    capitalShield === "CRITICAL" ||
+    discScore < 25 ||
+    (ecoScore < 25 && lifeScore < 30) ||
+    (streak === 0 && discScore < 40 && mPct < 0.2)
+  ) return "CRITICAL";
+
+  // HIGH — significant degradation
+  if (
+    discScore < 50 ||
+    ecoScore < 35 ||
+    mPct < 0.25 ||
+    momentum < 25
+  ) return "HIGH";
+
+  // LOW — everything stable or thriving
+  if (discScore > 80 && ecoScore > 65 && lifeScore > 70 && streak >= 7) return "LOW";
+
+  return "NORMAL";
+}
+
+// ─── V15.6 COMMAND GENERATION ENGINE ─────────────────────────
+const V156_PROFILE_NAME = "Prasanna";
+
+function v156_generateCommands(state) {
+  const d   = state.discipline    || {};
+  const we  = state.warEconomy    || {};
+  const los = state.lifeOS        || {};
+  const mc  = state.missionCommand || {};
+  const sm  = state.strategicMemory || {};
+  const fp  = state.futureProjection || {};
+  const g   = state.gym           || {};
+
+  const discScore  = d.score || 100;
+  const ecoScore   = we.economyScore || 50;
+  const lifeScore  = los.overallLifeScore || state.auraScore || 0;
+  const streak     = d.streak || 0;
+  const missions   = mc.missions || [];
+  const mPending   = missions.filter(m => !m.completed);
+  const mDone      = missions.filter(m => m.completed).length;
+  const mTotal     = missions.length;
+  const mPct       = mTotal > 0 ? mDone / mTotal : 1;
+  const xp         = state.xp || 0;
+  const momentum   = sm.momentum || 50;
+  const capitalShield = we.capitalShieldLevel || "FORTIFIED";
+  const futureThreat  = fp.futureThreat || "";
+  const futureOpp     = fp.futureOpportunity || "";
+  const gymToday   = g.todayDone;
+  const urgency    = v156_calcUrgency(state);
+
+  let primary   = "";
+  let secondary = "";
+  let tertiary  = "";
+  let reason    = "";
+
+  // ── WAR MODE orders ──
+  if (urgency === "WAR MODE") {
+    primary   = "EMERGENCY PROTOCOL: Restore discipline immediately. Zero distractions.";
+    secondary = "Cut all unnecessary expenditure. Protect capital shield.";
+    tertiary  = "Complete at least one mission before end of day. No exceptions.";
+    reason    = `Life Score ${lifeScore}, Discipline ${discScore}, Economy ${ecoScore} — multi-domain collapse detected.`;
+    return { primary, secondary, tertiary, reason, urgency };
+  }
+
+  // ── CRITICAL orders ──
+  if (urgency === "CRITICAL") {
+    if (capitalShield === "CRITICAL") {
+      primary   = "CAPITAL EMERGENCY: Review all income streams. Deploy savings protocol now.";
+      secondary = discScore < 40 ? "Rebuild discipline protocol: no social media, full routine." : "Maintain all remaining discipline protocols.";
+      tertiary  = mPending.length > 0 ? `Complete: "${mPending[0].title}"` : "Set one executable mission and complete it today.";
+      reason    = `Capital shield at CRITICAL. Economy: ${ecoScore}. Immediate intervention required.`;
+    } else if (discScore < 25) {
+      primary   = "DISCIPLINE COLLAPSE IMMINENT: Execute full protocol restart. No negotiation.";
+      secondary = "Gym session mandatory today regardless of all other priorities.";
+      tertiary  = streak === 0 ? "Streak reset — day one begins now. Mark it." : `${streak}-day streak at risk. Protect it.`;
+      reason    = `Discipline at ${discScore}/100. Identity coherence failing.`;
+    } else {
+      primary   = mPending.length > 0
+        ? `PRIORITY EXECUTION: Complete "${mPending[0].title}" before anything else.`
+        : "PROTOCOL AUDIT: Identify the source of collapse. Fix it today.";
+      secondary = `Push economy score from ${ecoScore} to ${Math.min(100, ecoScore + 10)} this week.`;
+      tertiary  = "Remove all low-priority tasks from your schedule. Focus is the weapon.";
+      reason    = `Multiple systems degrading. Discipline: ${discScore}, Economy: ${ecoScore}, Mission rate: ${Math.round(mPct * 100)}%.`;
+    }
+    return { primary, secondary, tertiary, reason, urgency };
+  }
+
+  // ── HIGH urgency orders ──
+  if (urgency === "HIGH") {
+    if (discScore < 50) {
+      primary   = `DISCIPLINE RECOVERY: Full protocol execution today. No shortcuts.`;
+      secondary = gymToday ? "Gym done. Now target one financial action." : "Gym session required today. Non-negotiable.";
+      tertiary  = mPending.length > 0 ? `Complete "${mPending[0].title}"` : "Review your mission list and set 3 targets.";
+      reason    = `Discipline at ${discScore}. Trajectory declining. Intervention required.`;
+    } else if (ecoScore < 35) {
+      primary   = "ECONOMY TRIAGE: Audit all spending today. Cut the leak.";
+      secondary = "Identify one income action. Execute it this week.";
+      tertiary  = `Protect discipline at ${discScore}. Do not let it fall further.`;
+      reason    = `Economy score: ${ecoScore}. Financial pressure mounting.`;
+    } else if (mPct < 0.25) {
+      primary   = `MISSION RESCUE: Complete ${Math.max(1, Math.round(mTotal * 0.5))} missions before midnight.`;
+      secondary = "Schedule tomorrow's missions now. Do not enter the day blind.";
+      tertiary  = gymToday ? "Training done. Redirect energy to mission completion." : "Train first, then execute missions.";
+      reason    = `Mission completion at ${Math.round(mPct * 100)}%. Falling below minimum threshold.`;
+    } else {
+      primary   = momentum < 25
+        ? "MOMENTUM RECOVERY: Identify and eliminate the drag. Rebuild velocity."
+        : "EXECUTION MODE: Reduce decision overhead. Pick one priority. Move.";
+      secondary = `Target: push life score from ${lifeScore} toward ${Math.min(100, lifeScore + 8)} this week.`;
+      tertiary  = streak > 0 ? `${streak}-day streak active. Defend it at all cost.` : "Start the streak today. Day one is the hardest.";
+      reason    = `Momentum: ${momentum}, trajectory degrading. Course correction required.`;
+    }
+    return { primary, secondary, tertiary, reason, urgency };
+  }
+
+  // ── LOW urgency (optimal) ──
+  if (urgency === "LOW") {
+    primary   = lifeScore > 85
+      ? "EXPAND: You are sovereign. Identify your next level and move toward it."
+      : "COMPOUND: Stack discipline gains. Protect momentum. Add output in weakest domain.";
+    secondary = ecoScore > 70
+      ? "DEPLOY: Economy strong — identify where to invest time or capital this week."
+      : "MAINTAIN: Hold your economic position. No unnecessary risk.";
+    tertiary  = streak >= 14
+      ? `${streak}-day streak — you are operating at compound power. Do not break the chain.`
+      : `Build toward 14-day streak. Currently: ${streak} days.`;
+    reason    = `All systems stable. Life: ${lifeScore}, Disc: ${discScore}, Eco: ${ecoScore}. Optimize upward.`;
+    return { primary, secondary, tertiary, reason, urgency };
+  }
+
+  // ── NORMAL (default) ──
+  const futureThreatActive = futureThreat && futureThreat !== "NONE DETECTED";
+  if (futureThreatActive) {
+    primary   = `PREEMPT: ${futureThreat.split("—")[0].trim()}. Act before it becomes critical.`;
+  } else if (mPending.length > 0) {
+    primary   = `EXECUTE: Complete "${mPending[0].title}" today. Do not defer.`;
+  } else if (!gymToday) {
+    primary   = "TRAIN: Gym session has not been executed. Complete it today.";
+  } else {
+    primary   = lifeScore < 60
+      ? `ASCEND: Life score at ${lifeScore}. Identify the weakest domain and attack it.`
+      : `MAINTAIN PROTOCOL: Discipline ${discScore}, Economy ${ecoScore}. Hold the standard.`;
+  }
+
+  if (futureOpp && futureOpp !== "MAINTAIN CURRENT PROTOCOL") {
+    secondary = `OPPORTUNITY: ${futureOpp.split("—")[0].trim()}. Act on it this week.`;
+  } else if (ecoScore < 55) {
+    secondary = `FINANCIAL FOCUS: Economy at ${ecoScore}. Review spending and income this week.`;
+  } else {
+    secondary = streak > 0
+      ? `STREAK GUARD: ${streak} days active. Protect the compound momentum.`
+      : "RESTART: Build the streak from today. No backward glances.";
+  }
+
+  tertiary = xp > 0
+    ? `XP MOMENTUM: ${xp} accumulated. Keep executing to reach next threshold.`
+    : "INITIALIZE: Begin XP accumulation. Complete your first mission.";
+
+  reason = `Systems nominal. Life: ${lifeScore}, Disc: ${discScore}, Eco: ${ecoScore}, Streak: ${streak}. Optimize and execute.`;
+
+  return { primary, secondary, tertiary, reason, urgency };
+}
+
+// ─── V15.6 COMMAND SCORE CALCULATOR ──────────────────────────
+function v156_calcCommandScore(ac) {
+  const total  = (ac.totalCompleted || 0) + (ac.totalFailed || 0) + (ac.totalIgnored || 0);
+  if (total === 0) return 0;
+  const execPct    = ((ac.totalCompleted || 0) / total) * 100;
+  const failPenalty = ((ac.totalFailed   || 0) / total) * 20;
+  const ignPenalty  = ((ac.totalIgnored  || 0) / total) * 35;
+  return Math.max(0, Math.min(100, Math.round(execPct - failPenalty - ignPenalty)));
+}
+
+// ─── V15.6 DAILY BRIEFING ENGINE ─────────────────────────────
+function v156_buildDailyBriefing(state) {
+  const { primary, secondary, tertiary, reason, urgency } = v156_generateCommands(state);
+  const d   = state.discipline    || {};
+  const we  = state.warEconomy    || {};
+  const fp  = state.futureProjection || {};
+
+  return {
+    primaryOrder:    primary,
+    threat:          fp.futureThreat || (we.capitalShieldLevel === "CRITICAL" ? "Capital shield critical" : d.score < 40 ? "Discipline collapse risk" : "No critical threat"),
+    opportunity:     fp.futureOpportunity || "Maintain protocol and compound",
+    priority:        secondary,
+    urgency,
+    reason,
+    issuedAt:        Date.now(),
+  };
+}
+
+// ─── V15.6 URGENCY CONFIG ────────────────────────────────────
+const V156_URGENCY_CONFIG = {
+  "WAR MODE": { color: "#ff0044", glow: "rgba(255,0,68,.7)",  icon: "⚠", label: "WAR MODE",  border: "rgba(255,0,68,.5)" },
+  "CRITICAL":  { color: "#ff4400", glow: "rgba(255,68,0,.65)", icon: "⚔", label: "CRITICAL",  border: "rgba(255,68,0,.45)" },
+  "HIGH":      { color: "#ff9900", glow: "rgba(255,153,0,.6)", icon: "▲", label: "HIGH",      border: "rgba(255,153,0,.4)" },
+  "NORMAL":    { color: "#00e5ff", glow: "rgba(0,229,255,.5)", icon: "◎", label: "NORMAL",    border: "rgba(0,229,255,.3)" },
+  "LOW":       { color: "#00ff88", glow: "rgba(0,255,136,.5)", icon: "◈", label: "LOW",       border: "rgba(0,255,136,.3)" },
+};
+
+// ─── V15.6 ORACLE MODE → URGENCY MAPPING ─────────────────────
+// LOW → OBSERVING, NORMAL → ANALYZING, HIGH → WARNING, CRITICAL → PREDATOR, WAR MODE → SOVEREIGN
+function v156_urgencyToOracleMode(urgency) {
+  if (urgency === "WAR MODE")  return "SOVEREIGN";
+  if (urgency === "CRITICAL")  return "PREDATOR";
+  if (urgency === "HIGH")      return "WARNING";
+  if (urgency === "LOW")       return "OBSERVING";
+  return "ANALYZING";
+}
+
+// ─── V15.6 CSS ────────────────────────────────────────────────
+const CSS_V156_COMMANDER = `
+/* ════════════════════════════════════════════════════════════
+   V15.6 AI COMMANDER ARC — CSS
+   Prefix: v156- ONLY
+   ════════════════════════════════════════════════════════════ */
+
+/* WAR MODE FLASH */
+@keyframes v156-war-pulse {
+  0%,100% { box-shadow: 0 0 20px rgba(255,0,68,.35), 0 0 60px rgba(255,0,68,.15); border-color: rgba(255,0,68,.5); }
+  50% { box-shadow: 0 0 40px rgba(255,0,68,.65), 0 0 100px rgba(255,0,68,.3); border-color: rgba(255,0,68,.9); }
+}
+@keyframes v156-critical-pulse {
+  0%,100% { box-shadow: 0 0 14px rgba(255,68,0,.25); }
+  50% { box-shadow: 0 0 28px rgba(255,68,0,.55); }
+}
+@keyframes v156-scan {
+  0%   { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+@keyframes v156-fade-in {
+  from { opacity:0; transform:translateY(12px); }
+  to   { opacity:1; transform:translateY(0); }
+}
+@keyframes v156-chamber-in {
+  from { opacity:0; transform:scale(.97); }
+  to   { opacity:1; transform:scale(1); }
+}
+@keyframes v156-order-reveal {
+  from { opacity:0; transform:translateX(-8px); }
+  to   { opacity:1; transform:translateX(0); }
+}
+@keyframes v156-blink {
+  0%,100% { opacity:1; } 50% { opacity:.3; }
+}
+
+/* ── COMMANDER PANEL (Command Home) ── */
+.v156-commander-panel {
+  margin: 0 11px 4px;
+  border-radius: 14px;
+  padding: 0;
+  overflow: hidden;
+  animation: v156-fade-in .3s cubic-bezier(.16,1,.3,1);
+  position: relative;
+}
+.v156-commander-panel.war {
+  animation: v156-war-pulse 1.8s ease infinite, v156-fade-in .3s cubic-bezier(.16,1,.3,1);
+}
+.v156-commander-panel.critical {
+  animation: v156-critical-pulse 2.2s ease infinite, v156-fade-in .3s cubic-bezier(.16,1,.3,1);
+}
+.v156-commander-inner {
+  background: rgba(4,2,12,.92);
+  border: 1px solid var(--v156-border, rgba(0,229,255,.25));
+  border-radius: 14px;
+  padding: 14px 14px 12px;
+  position: relative;
+  overflow: hidden;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+.v156-scan-line {
+  position: absolute; top: 0; left: 0; right: 0; height: 2px;
+  overflow: hidden; pointer-events: none; z-index: 0;
+}
+.v156-scan-line::after {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(90deg, transparent, var(--v156-color, #00e5ff), transparent);
+  animation: v156-scan 3.2s ease-in-out infinite;
+}
+
+/* ── HEADER ── */
+.v156-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 11px; position: relative; z-index: 1;
+}
+.v156-header-left { display: flex; align-items: center; gap: 8px; }
+.v156-header-dot {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: var(--v156-color, #00e5ff);
+  box-shadow: 0 0 8px var(--v156-glow, rgba(0,229,255,.6));
+  animation: v156-blink 2s ease infinite;
+  flex-shrink: 0;
+}
+.v156-header-title {
+  font-family: var(--fm); font-size: .3rem; letter-spacing: .28em;
+  color: rgba(255,255,255,.28); text-transform: uppercase;
+}
+.v156-urgency-chip {
+  font-family: var(--fh); font-size: .42rem; font-weight: 900;
+  letter-spacing: .14em; padding: 3px 10px; border-radius: 20px;
+  border: 1px solid var(--v156-border, rgba(0,229,255,.3));
+  color: var(--v156-color, #00e5ff);
+  text-shadow: 0 0 10px var(--v156-glow, rgba(0,229,255,.5));
+  background: rgba(0,0,0,.4);
+}
+
+/* ── WAR MODE BANNER ── */
+.v156-war-banner {
+  text-align: center; padding: 8px 12px; margin-bottom: 10px;
+  background: rgba(255,0,68,.08); border: 1px solid rgba(255,0,68,.35);
+  border-radius: 9px; font-family: var(--fh); font-size: .5rem;
+  font-weight: 900; letter-spacing: .22em; color: #ff0044;
+  text-shadow: 0 0 16px rgba(255,0,68,.7);
+  animation: v156-blink 1.4s ease infinite;
+}
+
+/* ── ORDER BLOCKS ── */
+.v156-order-block {
+  padding: 11px 13px; border-radius: 10px; margin-bottom: 7px;
+  position: relative; overflow: hidden;
+  animation: v156-order-reveal .35s cubic-bezier(.16,1,.3,1) both;
+}
+.v156-order-block.primary {
+  background: rgba(0,0,0,.55);
+  border: 1px solid var(--v156-border, rgba(0,229,255,.25));
+  border-left: 3px solid var(--v156-color, #00e5ff);
+}
+.v156-order-block.secondary {
+  background: rgba(0,0,0,.4);
+  border: 1px solid rgba(255,255,255,.06);
+  border-left: 2px solid rgba(255,255,255,.18);
+}
+.v156-order-block.tertiary {
+  background: rgba(0,0,0,.3);
+  border: 1px solid rgba(255,255,255,.04);
+  border-left: 2px solid rgba(255,255,255,.10);
+}
+.v156-order-label {
+  font-family: var(--fm); font-size: .26rem; letter-spacing: .22em;
+  text-transform: uppercase; margin-bottom: 4px;
+  color: rgba(255,255,255,.3);
+}
+.v156-order-label.primary { color: var(--v156-color, #00e5ff); opacity: .75; }
+.v156-order-text {
+  font-family: var(--fb); font-size: .62rem; font-weight: 600;
+  line-height: 1.55; color: rgba(255,255,255,.88);
+}
+.v156-order-text.primary {
+  color: #fff;
+  font-size: .66rem;
+  font-weight: 700;
+}
+
+/* ── REASON BOX ── */
+.v156-reason-box {
+  padding: 9px 12px; border-radius: 9px; margin-bottom: 9px;
+  background: rgba(255,255,255,.02); border: 1px solid rgba(255,255,255,.05);
+}
+.v156-reason-label {
+  font-family: var(--fm); font-size: .26rem; letter-spacing: .2em;
+  color: rgba(255,255,255,.22); text-transform: uppercase; margin-bottom: 3px;
+}
+.v156-reason-text {
+  font-family: var(--fb); font-size: .54rem; line-height: 1.55;
+  color: rgba(200,200,220,.55); font-style: italic;
+}
+
+/* ── STATUS ROW ── */
+.v156-status-row {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 10px; gap: 7px;
+}
+.v156-status-chip {
+  font-family: var(--fh); font-size: .38rem; font-weight: 700;
+  letter-spacing: .14em; padding: 4px 11px; border-radius: 20px;
+  border: 1px solid; text-transform: uppercase;
+}
+.v156-status-chip.pending  { color: var(--dm); border-color: rgba(255,255,255,.1); background: rgba(255,255,255,.03); }
+.v156-status-chip.active   { color: var(--cy); border-color: rgba(0,229,255,.3);   background: rgba(0,229,255,.06);   }
+.v156-status-chip.complete { color: var(--gr); border-color: rgba(0,255,136,.3);   background: rgba(0,255,136,.06);   }
+.v156-status-chip.failed   { color: var(--r);  border-color: rgba(255,0,68,.3);    background: rgba(255,0,68,.06);    }
+.v156-status-chip.ignored  { color: var(--dm); border-color: rgba(255,255,255,.1); background: rgba(255,255,255,.02); filter:opacity(.55); }
+
+/* ── ACTION BUTTONS ── */
+.v156-action-row {
+  display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 5px;
+  margin-bottom: 7px;
+}
+.v156-action-row.two-col { grid-template-columns: 1fr 1fr; }
+.v156-action-btn {
+  padding: 9px 4px; border-radius: 8px; border: 1px solid;
+  font-family: var(--fh); font-size: .36rem; font-weight: 700;
+  letter-spacing: .09em; cursor: pointer; text-align: center;
+  text-transform: uppercase; transition: all .15s;
+  -webkit-tap-highlight-color: transparent; background: transparent;
+}
+.v156-action-btn:active { transform: scale(.93); }
+.v156-action-btn.accept   { color: var(--cy);  border-color: rgba(0,229,255,.35);  background: rgba(0,229,255,.07); }
+.v156-action-btn.complete { color: var(--gr);  border-color: rgba(0,255,136,.35);  background: rgba(0,255,136,.07); }
+.v156-action-btn.fail     { color: var(--r);   border-color: rgba(255,0,68,.35);   background: rgba(255,0,68,.07);  }
+.v156-action-btn.ignore   { color: var(--dm);  border-color: rgba(255,255,255,.1); background: rgba(255,255,255,.02); }
+.v156-action-btn.reissue  { color: var(--pl);  border-color: rgba(187,85,255,.35); background: rgba(187,85,255,.07); }
+.v156-action-btn.accept:active   { background: rgba(0,229,255,.18); }
+.v156-action-btn.complete:active { background: rgba(0,255,136,.18); }
+.v156-action-btn.fail:active     { background: rgba(255,0,68,.18);  }
+
+/* ── COMMAND SCORE ── */
+.v156-score-row {
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px 11px; border-radius: 10px;
+  background: rgba(0,0,0,.3); border: 1px solid rgba(255,255,255,.05);
+  margin-bottom: 7px;
+}
+.v156-score-label {
+  font-family: var(--fm); font-size: .28rem; letter-spacing: .18em;
+  color: rgba(255,255,255,.25); text-transform: uppercase; flex-shrink: 0;
+}
+.v156-score-bar {
+  flex: 1; height: 4px; border-radius: 3px;
+  background: rgba(255,255,255,.06); overflow: hidden;
+}
+.v156-score-fill {
+  height: 100%; border-radius: 3px;
+  transition: width 1s cubic-bezier(.16,1,.3,1);
+}
+.v156-score-val {
+  font-family: var(--fh); font-size: .54rem; font-weight: 900;
+  flex-shrink: 0; min-width: 28px; text-align: right;
+}
+
+/* ── COMMAND HISTORY ── */
+.v156-history-list { display: flex; flex-direction: column; gap: 5px; }
+.v156-history-item {
+  display: flex; gap: 9px; padding: 8px 10px; border-radius: 9px;
+  background: rgba(255,255,255,.018); border: 1px solid rgba(255,255,255,.04);
+  align-items: flex-start;
+}
+.v156-history-meta { flex-shrink: 0; }
+.v156-history-date {
+  font-family: var(--fm); font-size: .28rem; color: rgba(255,255,255,.18);
+  letter-spacing: .06em; white-space: nowrap;
+}
+.v156-history-urgency {
+  font-family: var(--fh); font-size: .34rem; font-weight: 700;
+  letter-spacing: .1em; margin-top: 2px;
+}
+.v156-history-body { flex: 1; min-width: 0; }
+.v156-history-order {
+  font-family: var(--fb); font-size: .56rem; font-weight: 600;
+  line-height: 1.45; color: rgba(220,220,240,.8);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.v156-history-result {
+  font-family: var(--fh); font-size: .36rem; font-weight: 700;
+  letter-spacing: .1em; margin-top: 3px;
+}
+
+/* ── COMMAND CHAMBER OVERLAY ── */
+.v156-chamber-overlay {
+  position: fixed; inset: 0; z-index: 760;
+  background: rgba(0,0,10,.98);
+  display: flex; flex-direction: column; align-items: center;
+  overflow-y: auto; padding: 22px 14px 40px;
+  animation: v156-chamber-in .35s cubic-bezier(.16,1,.3,1);
+}
+.v156-chamber-title {
+  font-family: var(--fh); font-size: .82rem; font-weight: 900;
+  letter-spacing: .28em; text-transform: uppercase;
+  color: var(--v156-color, #00e5ff);
+  text-shadow: 0 0 24px var(--v156-glow, rgba(0,229,255,.6));
+  text-align: center; margin-bottom: 4px;
+}
+.v156-chamber-sub {
+  font-family: var(--fm); font-size: .32rem; letter-spacing: .28em;
+  color: rgba(255,255,255,.22); text-align: center; text-transform: uppercase;
+  margin-bottom: 18px;
+}
+.v156-chamber-close {
+  position: fixed; top: 14px; right: 14px; z-index: 2;
+  background: transparent; border: 1px solid rgba(255,255,255,.1);
+  border-radius: 8px; padding: 7px 14px; font-family: var(--fm);
+  font-size: .44rem; color: rgba(255,255,255,.3); cursor: pointer;
+  letter-spacing: .12em; -webkit-tap-highlight-color: transparent;
+}
+
+/* ── DAILY BRIEFING CARD ── */
+.v156-briefing-card {
+  width: 100%; max-width: 420px;
+  background: rgba(4,2,12,.92); border: 1px solid var(--v156-border, rgba(0,229,255,.2));
+  border-radius: 14px; padding: 14px 14px 12px; margin-bottom: 9px;
+  position: relative; overflow: hidden;
+}
+.v156-briefing-tag {
+  font-family: var(--fm); font-size: .28rem; letter-spacing: .28em;
+  color: rgba(255,255,255,.22); text-transform: uppercase; margin-bottom: 9px;
+  display: flex; align-items: center; gap: 6px;
+}
+.v156-briefing-tag-dot {
+  width: 5px; height: 5px; border-radius: 50%;
+  background: var(--v156-color, #00e5ff);
+  box-shadow: 0 0 6px var(--v156-glow, rgba(0,229,255,.5));
+}
+.v156-briefing-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-bottom: 9px;
+}
+.v156-briefing-cell {
+  background: rgba(0,0,0,.45); border-radius: 9px; padding: 9px 10px;
+  border: 1px solid rgba(255,255,255,.05);
+}
+.v156-briefing-cell-label {
+  font-family: var(--fm); font-size: .26rem; letter-spacing: .16em;
+  color: rgba(255,255,255,.25); text-transform: uppercase; margin-bottom: 4px;
+}
+.v156-briefing-cell-val {
+  font-family: var(--fb); font-size: .56rem; font-weight: 600;
+  line-height: 1.45; color: rgba(230,230,250,.85);
+}
+
+/* ── COMMAND CHAMBER PANEL (Oracle tab inline) ── */
+.v156-chamber-panel {
+  border-radius: 14px; overflow: hidden;
+  background: rgba(4,2,12,.88);
+  border: 1px solid var(--v156-border, rgba(255,0,68,.22));
+  padding: 13px 14px 11px;
+  position: relative;
+  animation: v156-fade-in .3s cubic-bezier(.16,1,.3,1);
+}
+.v156-chamber-panel-tag {
+  font-family: var(--fm); font-size: .28rem; letter-spacing: .28em;
+  color: rgba(255,255,255,.22); text-transform: uppercase; margin-bottom: 10px;
+  display: flex; align-items: center; gap: 6px;
+}
+.v156-open-btn {
+  width: 100%; padding: 11px 0; border-radius: 9px;
+  font-family: var(--fh); font-size: .5rem; font-weight: 700;
+  letter-spacing: .14em; cursor: pointer; text-align: center;
+  border: 1px solid var(--v156-border, rgba(255,0,68,.35));
+  color: var(--v156-color, #ff4466); background: rgba(255,0,68,.05);
+  text-transform: uppercase; margin-top: 8px;
+  -webkit-tap-highlight-color: transparent; transition: all .15s;
+}
+.v156-open-btn:active { background: rgba(255,0,68,.12); transform: scale(.97); }
+
+/* ── EXEC STATS ── */
+.v156-exec-stats {
+  display: grid; grid-template-columns: repeat(4,1fr); gap: 6px; margin-bottom: 9px;
+}
+.v156-exec-cell {
+  text-align: center; padding: 8px 6px; border-radius: 9px;
+  background: rgba(0,0,0,.45); border: 1px solid rgba(255,255,255,.05);
+}
+.v156-exec-label {
+  font-family: var(--fm); font-size: .26rem; letter-spacing: .12em;
+  color: rgba(255,255,255,.25); text-transform: uppercase; margin-bottom: 3px;
+}
+.v156-exec-val {
+  font-family: var(--fh); font-size: .58rem; font-weight: 900; line-height: 1;
+}
+`;
+
+let _v156CSSInjected = false;
+function injectCSS_V156_COMMANDER() {
+  if (_v156CSSInjected) return;
+  _v156CSSInjected = true;
+  const el = document.createElement("style");
+  el.id = "v156-commander-styles";
+  el.textContent = CSS_V156_COMMANDER;
+  document.head.appendChild(el);
+}
+
+// ─── V15.6 COMMANDER ENGINE (background) ─────────────────────
+function V156CommanderEngine({ state, upd }) {
+  const lastIssued = state.aiCommander?.lastIssued || 0;
+
+  useEffect(() => {
+    const ISSUE_INTERVAL = 4 * 60 * 60 * 1000; // Re-issue every 4 hours
+    const now = Date.now();
+    const ac  = state.aiCommander || { ...INIT_V156.aiCommander };
+
+    const shouldIssue = !ac.primaryOrder || (now - lastIssued) > ISSUE_INTERVAL;
+    const today = new Date().toDateString();
+
+    if (shouldIssue) {
+      const { primary, secondary, tertiary, reason, urgency } = v156_generateCommands(state);
+      const warModeActive = urgency === "WAR MODE";
+      const commandScore = v156_calcCommandScore(ac);
+
+      // Build daily briefing if new day
+      const needsBriefing = ac.briefingDate !== today;
+      const dailyBriefing = needsBriefing ? v156_buildDailyBriefing(state) : ac.dailyBriefing;
+
+      upd({
+        aiCommander: {
+          ...ac,
+          primaryOrder:   primary,
+          secondaryOrder: secondary,
+          tertiaryOrder:  tertiary,
+          urgency,
+          commandReason:  reason,
+          status:         "PENDING",
+          accepted:       false,
+          completed:      false,
+          failed:         false,
+          lastIssued:     now,
+          warModeActive,
+          commandScore,
+          totalIssued:    (ac.totalIssued || 0) + 1,
+          dailyBriefing,
+          briefingDate:   needsBriefing ? today : ac.briefingDate,
+        },
+      });
+    }
+  }, []); // eslint-disable-line
+
+  return null;
+}
+
+// ─── V15.6 COMMANDER PANEL (Command Home strip) ───────────────
+function V156AICommanderPanel({ state, upd, setTab }) {
+  useEffect(() => { injectCSS_V156_COMMANDER(); }, []);
+  const ac = state.aiCommander || { ...INIT_V156.aiCommander };
+  const urgency = ac.urgency || "NORMAL";
+  const cfg = V156_URGENCY_CONFIG[urgency] || V156_URGENCY_CONFIG["NORMAL"];
+  const commandScore = v156_calcCommandScore(ac);
+  const cssVars = {
+    "--v156-color":  cfg.color,
+    "--v156-glow":   cfg.glow,
+    "--v156-border": cfg.border,
+  };
+
+  function handleAccept() {
+    upd({ aiCommander: { ...ac, accepted: true, status: "ACTIVE" } });
+    // XP reward for accepting
+    upd({ xp: (state.xp || 0) + 5 });
+  }
+
+  function handleComplete() {
+    const entry = {
+      date: new Date().toISOString(),
+      order: ac.primaryOrder,
+      urgency: ac.urgency,
+      result: "COMPLETED",
+    };
+    const history = [...(ac.commandHistory || []), entry].slice(-100);
+    const discScore = state.discipline?.score || 100;
+    upd({
+      aiCommander: {
+        ...ac,
+        completed: true, failed: false, status: "COMPLETED",
+        commandHistory: history,
+        totalCompleted: (ac.totalCompleted || 0) + 1,
+        commandScore: v156_calcCommandScore({ ...ac, totalCompleted: (ac.totalCompleted || 0) + 1 }),
+      },
+      xp: (state.xp || 0) + 25,
+      discipline: { ...state.discipline, score: Math.min(100, discScore + 3) },
+    });
+  }
+
+  function handleFail() {
+    const entry = {
+      date: new Date().toISOString(),
+      order: ac.primaryOrder,
+      urgency: ac.urgency,
+      result: "FAILED",
+    };
+    const history = [...(ac.commandHistory || []), entry].slice(-100);
+    const discScore = state.discipline?.score || 100;
+    upd({
+      aiCommander: {
+        ...ac,
+        failed: true, completed: false, status: "FAILED",
+        commandHistory: history,
+        totalFailed: (ac.totalFailed || 0) + 1,
+        commandScore: v156_calcCommandScore({ ...ac, totalFailed: (ac.totalFailed || 0) + 1 }),
+      },
+      discipline: { ...state.discipline, score: Math.max(0, discScore - 5) },
+    });
+  }
+
+  function handleIgnore() {
+    const entry = {
+      date: new Date().toISOString(),
+      order: ac.primaryOrder,
+      urgency: ac.urgency,
+      result: "IGNORED",
+    };
+    const history = [...(ac.commandHistory || []), entry].slice(-100);
+    const discScore = state.discipline?.score || 100;
+    upd({
+      aiCommander: {
+        ...ac,
+        status: "IGNORED",
+        commandHistory: history,
+        totalIgnored: (ac.totalIgnored || 0) + 1,
+        commandScore: v156_calcCommandScore({ ...ac, totalIgnored: (ac.totalIgnored || 0) + 1 }),
+      },
+      discipline: { ...state.discipline, score: Math.max(0, discScore - 10) },
+    });
+  }
+
+  function handleReissue() {
+    const { primary, secondary, tertiary, reason, urgency: u } = v156_generateCommands(state);
+    upd({
+      aiCommander: {
+        ...ac,
+        primaryOrder:   primary,
+        secondaryOrder: secondary,
+        tertiaryOrder:  tertiary,
+        urgency:        u,
+        commandReason:  reason,
+        status:         "PENDING",
+        accepted:       false,
+        completed:      false,
+        failed:         false,
+        lastIssued:     Date.now(),
+        warModeActive:  u === "WAR MODE",
+        totalIssued:    (ac.totalIssued || 0) + 1,
+      },
+    });
+  }
+
+  const isWar = urgency === "WAR MODE";
+  const isFinished = ac.completed || ac.failed || ac.status === "IGNORED";
+
+  return (
+    <div className={`v156-commander-panel ${isWar ? "war" : urgency === "CRITICAL" ? "critical" : ""}`} style={cssVars}>
+      <div className="v156-commander-inner">
+        <div className="v156-scan-line" />
+        {/* Header */}
+        <div className="v156-header">
+          <div className="v156-header-left">
+            <div className="v156-header-dot" />
+            <div className="v156-header-title">AI COMMANDER · V15.6</div>
+          </div>
+          <div className="v156-urgency-chip">{cfg.icon} {urgency}</div>
+        </div>
+
+        {/* War Mode Banner */}
+        {isWar && (
+          <div className="v156-war-banner">⚠ WAR MODE ACTIVE — ALL SYSTEMS CRITICAL</div>
+        )}
+
+        {/* Primary Order */}
+        {ac.primaryOrder && (
+          <div className="v156-order-block primary" style={{ animationDelay: ".05s" }}>
+            <div className="v156-order-label primary">PRIMARY ORDER</div>
+            <div className="v156-order-text primary">{ac.primaryOrder}</div>
+          </div>
+        )}
+
+        {/* Secondary + Tertiary (hidden in WAR MODE) */}
+        {!isWar && ac.secondaryOrder && (
+          <div className="v156-order-block secondary" style={{ animationDelay: ".1s" }}>
+            <div className="v156-order-label">SECONDARY ORDER</div>
+            <div className="v156-order-text">{ac.secondaryOrder}</div>
+          </div>
+        )}
+
+        {/* Reason */}
+        {ac.commandReason && (
+          <div className="v156-reason-box">
+            <div className="v156-reason-label">COMMAND REASON</div>
+            <div className="v156-reason-text">{ac.commandReason}</div>
+          </div>
+        )}
+
+        {/* Status + Score */}
+        <div className="v156-status-row">
+          <div className={`v156-status-chip ${(ac.status || "PENDING").toLowerCase()}`}>
+            STATUS: {ac.status || "PENDING"}
+          </div>
+          <div style={{ display:"flex", alignItems:"center", gap:7 }}>
+            <div style={{ fontFamily:"var(--fm)", fontSize:".26rem", letterSpacing:".14em", color:"rgba(255,255,255,.22)", textTransform:"uppercase" }}>CMD SCORE</div>
+            <div style={{ fontFamily:"var(--fh)", fontSize:".52rem", fontWeight:900, color: commandScore >= 70 ? "var(--gr)" : commandScore >= 40 ? "var(--cy)" : "var(--r)" }}>{commandScore}</div>
+          </div>
+        </div>
+
+        {/* Actions */}
+        {!isFinished ? (
+          !ac.accepted ? (
+            <div className="v156-action-row two-col">
+              <button className="v156-action-btn accept" onClick={handleAccept}>⚡ ACCEPT</button>
+              <button className="v156-action-btn ignore" onClick={handleIgnore}>— IGNORE</button>
+            </div>
+          ) : (
+            <div className="v156-action-row">
+              <button className="v156-action-btn complete" onClick={handleComplete}>✓ COMPLETE</button>
+              <button className="v156-action-btn fail"     onClick={handleFail}>✗ FAIL</button>
+              <button className="v156-action-btn reissue"  onClick={handleReissue}>↺ REISSUE</button>
+            </div>
+          )
+        ) : (
+          <div className="v156-action-row two-col">
+            <button className="v156-action-btn reissue" onClick={handleReissue}>↺ NEW COMMAND</button>
+            {setTab && <button className="v156-action-btn accept" onClick={() => setTab("ai")}>◈ CHAMBER</button>}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// ─── V15.6 COMMAND CHAMBER FULLSCREEN OVERLAY ─────────────────
+function V156CommandChamber({ state, upd }) {
+  useEffect(() => { injectCSS_V156_COMMANDER(); }, []);
+  const av = state.oracleAvatar || {};
+  if (!av.commandChamberOpen) return null;
+
+  const ac       = state.aiCommander || { ...INIT_V156.aiCommander };
+  const urgency  = ac.urgency || "NORMAL";
+  const cfg      = V156_URGENCY_CONFIG[urgency] || V156_URGENCY_CONFIG["NORMAL"];
+  const oMode    = v156_urgencyToOracleMode(urgency);
+  const oCfg     = (typeof V153_ORACLE_STATES !== "undefined" && V153_ORACLE_STATES[oMode]) || { color: cfg.color, icon: cfg.icon };
+  const commandScore = v156_calcCommandScore(ac);
+  const briefing = ac.dailyBriefing || {};
+  const history  = (ac.commandHistory || []).slice().reverse().slice(0, 8);
+  const isWar    = urgency === "WAR MODE";
+
+  const cssVars = {
+    "--v156-color":  cfg.color,
+    "--v156-glow":   cfg.glow,
+    "--v156-border": cfg.border,
+  };
+
+  function close() {
+    upd({ oracleAvatar: { ...av, commandChamberOpen: false } });
+  }
+
+  function handleAction(action) {
+    const ac2 = state.aiCommander || { ...INIT_V156.aiCommander };
+    if (action === "accept") {
+      upd({ aiCommander: { ...ac2, accepted: true, status: "ACTIVE" }, xp: (state.xp || 0) + 5 });
+    } else if (action === "complete") {
+      const entry = { date: new Date().toISOString(), order: ac2.primaryOrder, urgency: ac2.urgency, result: "COMPLETED" };
+      upd({
+        aiCommander: { ...ac2, completed: true, failed: false, status: "COMPLETED", commandHistory: [...(ac2.commandHistory || []), entry].slice(-100), totalCompleted: (ac2.totalCompleted || 0) + 1 },
+        xp: (state.xp || 0) + 25,
+        discipline: { ...state.discipline, score: Math.min(100, (state.discipline?.score || 100) + 3) },
+      });
+    } else if (action === "fail") {
+      const entry = { date: new Date().toISOString(), order: ac2.primaryOrder, urgency: ac2.urgency, result: "FAILED" };
+      upd({
+        aiCommander: { ...ac2, failed: true, completed: false, status: "FAILED", commandHistory: [...(ac2.commandHistory || []), entry].slice(-100), totalFailed: (ac2.totalFailed || 0) + 1 },
+        discipline: { ...state.discipline, score: Math.max(0, (state.discipline?.score || 100) - 5) },
+      });
+    } else if (action === "ignore") {
+      const entry = { date: new Date().toISOString(), order: ac2.primaryOrder, urgency: ac2.urgency, result: "IGNORED" };
+      upd({
+        aiCommander: { ...ac2, status: "IGNORED", commandHistory: [...(ac2.commandHistory || []), entry].slice(-100), totalIgnored: (ac2.totalIgnored || 0) + 1 },
+        discipline: { ...state.discipline, score: Math.max(0, (state.discipline?.score || 100) - 10) },
+      });
+    } else if (action === "reissue") {
+      const { primary, secondary, tertiary, reason, urgency: u } = v156_generateCommands(state);
+      upd({
+        aiCommander: { ...ac2, primaryOrder: primary, secondaryOrder: secondary, tertiaryOrder: tertiary, urgency: u, commandReason: reason, status: "PENDING", accepted: false, completed: false, failed: false, lastIssued: Date.now(), warModeActive: u === "WAR MODE", totalIssued: (ac2.totalIssued || 0) + 1 },
+      });
+    }
+  }
+
+  const isFinished = ac.completed || ac.failed || ac.status === "IGNORED";
+
+  return (
+    <div className="v156-chamber-overlay" style={cssVars}>
+      {/* Scanlines */}
+      <div style={{ position:"fixed", inset:0, pointerEvents:"none", zIndex:0,
+        backgroundImage:"repeating-linear-gradient(0deg,transparent 0,transparent 2px,rgba(255,0,68,.008) 2px,rgba(255,0,68,.008) 3px)" }} />
+      {/* Ambient */}
+      <div style={{ position:"fixed", inset:0, pointerEvents:"none", zIndex:0,
+        background:`radial-gradient(ellipse 70% 50% at 50% 30%, ${cfg.glow.replace(",.7)", ",.05)").replace(",.65)", ",.05)").replace(",.6)", ",.05)")}, transparent 60%)` }} />
+
+      <button className="v156-chamber-close" onClick={close}>✕ EXIT</button>
+
+      <div className="v156-chamber-title" style={{ color: cfg.color, textShadow: `0 0 24px ${cfg.glow}` }}>
+        ⚔ COMMAND CHAMBER
+      </div>
+      <div className="v156-chamber-sub">STRATEGIC COMMAND INTELLIGENCE · V15.6</div>
+
+      <div style={{ position:"relative", zIndex:1, width:"100%", maxWidth:420, display:"flex", flexDirection:"column", gap:9 }}>
+
+        {/* Oracle Mode Indicator */}
+        <div style={{ textAlign:"center", padding:"8px 0 4px" }}>
+          <div style={{ fontFamily:"var(--fh)", fontSize:".66rem", fontWeight:900, letterSpacing:".22em",
+            color: oCfg.color || cfg.color, textShadow:`0 0 18px ${cfg.glow}` }}>
+            {oCfg.icon || cfg.icon} ORACLE: {oMode}
+          </div>
+          <div style={{ fontFamily:"var(--fm)", fontSize:".3rem", letterSpacing:".2em", color:"rgba(255,255,255,.2)", marginTop:4 }}>
+            URGENCY · {urgency}
+          </div>
+        </div>
+
+        {/* War Mode Banner */}
+        {isWar && (
+          <div className="v156-war-banner">⚠ WAR MODE — EMERGENCY PROTOCOL ACTIVE</div>
+        )}
+
+        {/* Daily Briefing */}
+        {briefing.primaryOrder && (
+          <div className="v156-briefing-card">
+            <div className="v156-scan-line" />
+            <div className="v156-briefing-tag">
+              <div className="v156-briefing-tag-dot" />
+              TODAY'S COMMAND BRIEFING
+            </div>
+            <div className="v156-briefing-grid">
+              {[
+                { label:"PRIMARY ORDER",  val: briefing.primaryOrder,  color:"var(--tx)" },
+                { label:"THREAT",         val: briefing.threat,         color:"var(--r)"  },
+                { label:"OPPORTUNITY",    val: briefing.opportunity,    color:"var(--gr)" },
+                { label:"PRIORITY",       val: briefing.priority,       color:"var(--cy)" },
+              ].map((c,i) => (
+                <div key={i} className="v156-briefing-cell">
+                  <div className="v156-briefing-cell-label">{c.label}</div>
+                  <div className="v156-briefing-cell-val" style={{ color: c.color }}>{c.val}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Current Command */}
+        <div className="v156-commander-inner" style={{ borderRadius:14 }}>
+          <div className="v156-scan-line" />
+          <div className="v156-header">
+            <div className="v156-header-left">
+              <div className="v156-header-dot" />
+              <div className="v156-header-title">ACTIVE COMMAND</div>
+            </div>
+            <div className="v156-urgency-chip">{cfg.icon} {urgency}</div>
+          </div>
+
+          {ac.primaryOrder && (
+            <div className="v156-order-block primary">
+              <div className="v156-order-label primary">PRIMARY ORDER</div>
+              <div className="v156-order-text primary">{ac.primaryOrder}</div>
+            </div>
+          )}
+          {ac.secondaryOrder && (
+            <div className="v156-order-block secondary">
+              <div className="v156-order-label">SECONDARY ORDER</div>
+              <div className="v156-order-text">{ac.secondaryOrder}</div>
+            </div>
+          )}
+          {ac.tertiaryOrder && !isWar && (
+            <div className="v156-order-block tertiary">
+              <div className="v156-order-label">TERTIARY ORDER</div>
+              <div className="v156-order-text">{ac.tertiaryOrder}</div>
+            </div>
+          )}
+
+          {ac.commandReason && (
+            <div className="v156-reason-box">
+              <div className="v156-reason-label">COMMAND REASON</div>
+              <div className="v156-reason-text">{ac.commandReason}</div>
+            </div>
+          )}
+
+          {/* Status */}
+          <div className="v156-status-row" style={{ marginBottom:10 }}>
+            <div className={`v156-status-chip ${(ac.status || "PENDING").toLowerCase()}`}>
+              {ac.status || "PENDING"}
+            </div>
+            {ac.lastIssued && (
+              <div style={{ fontFamily:"var(--fm)", fontSize:".28rem", color:"rgba(255,255,255,.2)", letterSpacing:".06em" }}>
+                {new Date(ac.lastIssued).toLocaleTimeString("en-GB", { hour:"2-digit", minute:"2-digit" })}
+              </div>
+            )}
+          </div>
+
+          {/* Actions */}
+          {!isFinished ? (
+            !ac.accepted ? (
+              <div className="v156-action-row two-col">
+                <button className="v156-action-btn accept"  onClick={() => handleAction("accept")}>⚡ ACCEPT COMMAND</button>
+                <button className="v156-action-btn ignore"  onClick={() => handleAction("ignore")}>— IGNORE</button>
+              </div>
+            ) : (
+              <div className="v156-action-row">
+                <button className="v156-action-btn complete" onClick={() => handleAction("complete")}>✓ COMPLETE</button>
+                <button className="v156-action-btn fail"     onClick={() => handleAction("fail")}>✗ FAIL</button>
+                <button className="v156-action-btn reissue"  onClick={() => handleAction("reissue")}>↺ REISSUE</button>
+              </div>
+            )
+          ) : (
+            <button className="v156-action-btn reissue" style={{ width:"100%", padding:"11px 0" }} onClick={() => handleAction("reissue")}>
+              ↺ ISSUE NEW COMMAND
+            </button>
+          )}
+        </div>
+
+        {/* Execution Stats */}
+        <div className="v156-exec-stats">
+          {[
+            { label:"ISSUED",    val: ac.totalIssued    || 0, color:"var(--cy)" },
+            { label:"COMPLETED", val: ac.totalCompleted || 0, color:"var(--gr)" },
+            { label:"FAILED",    val: ac.totalFailed    || 0, color:"var(--r)"  },
+            { label:"IGNORED",   val: ac.totalIgnored   || 0, color:"var(--dm)" },
+          ].map((c,i) => (
+            <div key={i} className="v156-exec-cell">
+              <div className="v156-exec-label">{c.label}</div>
+              <div className="v156-exec-val" style={{ color:c.color }}>{c.val}</div>
+            </div>
+          ))}
+        </div>
+
+        {/* Command Score */}
+        <div className="v156-score-row">
+          <div className="v156-score-label">COMMAND SCORE</div>
+          <div className="v156-score-bar">
+            <div className="v156-score-fill" style={{
+              width:`${commandScore}%`,
+              background:`linear-gradient(90deg, ${commandScore >= 70 ? "var(--gr)" : commandScore >= 40 ? "var(--cy)" : "var(--r)"}88, ${commandScore >= 70 ? "var(--gr)" : commandScore >= 40 ? "var(--cy)" : "var(--r)"})`
+            }} />
+          </div>
+          <div className="v156-score-val" style={{ color: commandScore >= 70 ? "var(--gr)" : commandScore >= 40 ? "var(--cy)" : "var(--r)" }}>
+            {commandScore}
+          </div>
+        </div>
+
+        {/* Command History */}
+        {history.length > 0 && (
+          <div style={{ background:"rgba(4,2,12,.88)", border:"1px solid rgba(255,255,255,.06)", borderRadius:14, padding:"13px 14px" }}>
+            <div style={{ fontFamily:"var(--fm)", fontSize:".28rem", letterSpacing:".28em", color:"rgba(255,255,255,.22)", textTransform:"uppercase", marginBottom:10 }}>
+              COMMAND HISTORY
+            </div>
+            <div className="v156-history-list">
+              {history.map((h, i) => {
+                const hCfg = V156_URGENCY_CONFIG[h.urgency] || V156_URGENCY_CONFIG["NORMAL"];
+                const rColor = h.result === "COMPLETED" ? "var(--gr)" : h.result === "FAILED" ? "var(--r)" : "var(--dm)";
+                return (
+                  <div key={i} className="v156-history-item">
+                    <div className="v156-history-meta">
+                      <div className="v156-history-date">
+                        {new Date(h.date).toLocaleDateString("en-GB", { day:"2-digit", month:"short" })}
+                      </div>
+                      <div className="v156-history-urgency" style={{ color: hCfg.color }}>
+                        {hCfg.icon} {h.urgency}
+                      </div>
+                    </div>
+                    <div className="v156-history-body">
+                      <div className="v156-history-order">{h.order}</div>
+                      <div className="v156-history-result" style={{ color: rColor }}>{h.result}</div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// ─── V15.6 COMMAND CHAMBER PANEL (Oracle tab inline card) ─────
+function V156CommandChamberPanel({ state, upd }) {
+  useEffect(() => { injectCSS_V156_COMMANDER(); }, []);
+  const ac      = state.aiCommander || { ...INIT_V156.aiCommander };
+  const urgency = ac.urgency || "NORMAL";
+  const cfg     = V156_URGENCY_CONFIG[urgency] || V156_URGENCY_CONFIG["NORMAL"];
+  const oMode   = v156_urgencyToOracleMode(urgency);
+  const commandScore = v156_calcCommandScore(ac);
+  const cssVars = {
+    "--v156-color":  cfg.color,
+    "--v156-glow":   cfg.glow,
+    "--v156-border": cfg.border,
+  };
+
+  function openChamber() {
+    const av = state.oracleAvatar || {};
+    upd({ oracleAvatar: { ...av, commandChamberOpen: true } });
+  }
+
+  return (
+    <div className="v156-chamber-panel" style={cssVars}>
+      <div className="v156-scan-line" />
+      <div className="v156-chamber-panel-tag">
+        <div style={{ width:5, height:5, borderRadius:"50%", background:cfg.color, boxShadow:`0 0 6px ${cfg.glow}`, flexShrink:0 }} />
+        COMMAND CHAMBER · V15.6
+      </div>
+
+      {/* Oracle Mode */}
+      <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", marginBottom:10 }}>
+        <div style={{ fontFamily:"var(--fh)", fontSize:".56rem", fontWeight:900, letterSpacing:".14em",
+          color:cfg.color, textShadow:`0 0 14px ${cfg.glow}` }}>
+          {cfg.icon} {oMode}
+        </div>
+        <div className={`v156-status-chip ${(ac.status || "PENDING").toLowerCase()}`}>
+          {ac.status || "PENDING"}
+        </div>
+      </div>
+
+      {/* Primary Order Preview */}
+      {ac.primaryOrder && (
+        <div className="v156-order-block primary" style={{ marginBottom:10 }}>
+          <div className="v156-order-label primary">PRIMARY ORDER</div>
+          <div className="v156-order-text primary">{ac.primaryOrder}</div>
+        </div>
+      )}
+
+      {/* Exec stats row */}
+      <div style={{ display:"grid", gridTemplateColumns:"repeat(4,1fr)", gap:5, marginBottom:9 }}>
+        {[
+          { label:"SCORE",  val:commandScore, color: commandScore >= 70 ? "var(--gr)" : commandScore >= 40 ? "var(--cy)" : "var(--r)" },
+          { label:"DONE",   val:ac.totalCompleted || 0, color:"var(--gr)" },
+          { label:"FAILED", val:ac.totalFailed    || 0, color:"var(--r)"  },
+          { label:"MISSED", val:ac.totalIgnored   || 0, color:"var(--dm)" },
+        ].map((c,i) => (
+          <div key={i} style={{ textAlign:"center", padding:"7px 5px", borderRadius:9,
+            background:"rgba(0,0,0,.45)", border:"1px solid rgba(255,255,255,.05)" }}>
+            <div style={{ fontFamily:"var(--fm)", fontSize:".26rem", letterSpacing:".12em", color:"rgba(255,255,255,.25)", marginBottom:3 }}>{c.label}</div>
+            <div style={{ fontFamily:"var(--fh)", fontSize:".52rem", fontWeight:900, color:c.color }}>{c.val}</div>
+          </div>
+        ))}
+      </div>
+
+      <button className="v156-open-btn" onClick={openChamber}>
+        ⚔ OPEN COMMAND CHAMBER
+      </button>
+    </div>
+  );
+}
+
+// ─── V15.6 VOICE COMMANDER (attaches to VoiceOracleEngine) ────
+// Called externally when voice oracle speaks — prepends command briefing
+function v156_buildVoiceCommand(state) {
+  const ac   = state.aiCommander || {};
+  const name = V156_PROFILE_NAME;
+  if (!ac.primaryOrder) return null;
+  const urgency = ac.urgency || "NORMAL";
+  return `${name}. Primary order issued. Urgency: ${urgency}. Order: ${ac.primaryOrder}. Reason: ${ac.commandReason || "Execute the protocol."}`;
+}
+
+// ─── V15.6 INIT COMPONENT (mounts engine) ─────────────────────
+function V156Init({ state, upd }) {
+  useEffect(() => { injectCSS_V156_COMMANDER(); }, []);
+  return <V156CommanderEngine state={state} upd={upd} />;
+}
+
+// ════════════════════════════════════════════════════════════════
+// ASCENSION OS V15.7 — REALITY SIMULATOR ARC
+// ════════════════════════════════════════════════════════════════
+// SYSTEMS ADDED:
+//   · REALITY SIMULATOR STATE — state.realitySimulator
+//   · REALITY SCORE ENGINE — 0-100 composite across 6 domains
+//   · REALITY ANALYSIS CARD — live card with score + threats
+//   · DAILY REALITY REPORT — Oracle-style auto-generated report
+//   · MOMENTUM ENGINE — 7-day trend (POSITIVE/NEUTRAL/NEGATIVE)
+//   · THREAT DETECTION — top 3 auto-generated threats
+//   · LIFE TRAJECTORY — COLLAPSE/SURVIVE/BUILDING/ASCENDING/DOMINATING
+//   · REALITY RADAR — animated SVG radar (Body/Mind/Money/Discipline/Projects/Relationships)
+//   · ORACLE INTEGRATION — Oracle references Reality Simulator
+//   · REALITY TAB — new dedicated nav tab
+//   · MILITARY INTEL UI — dark bg / gold accents / cyan scan effects
+// ════════════════════════════════════════════════════════════════
+
+// ─── V15.7 INIT STATE ─────────────────────────────────────────
+const INIT_V157 = {
+  realitySimulator: {
+    realityScore: 0,
+    realityState: "UNKNOWN",
+    threatLevel: "LOW",
+    momentum: 0,
+    growthRate: 0,
+    strongestDomain: null,
+    weakestDomain: null,
+    dailyReport: null,
+    lastAnalysis: null,
+    history: [], // max 30 days
+    // domain scores
+    domainScores: {
+      body: 0,
+      mind: 0,
+      money: 0,
+      discipline: 0,
+      projects: 0,
+      relationships: 0,
+    },
+    // threat detection
+    activeThreats: [],
+    // trajectory
+    trajectory: "UNKNOWN",
+    // momentum label
+    momentumLabel: "NEUTRAL",
+    biggestWin: null,
+    biggestMistake: null,
+  },
+};
+
+// ─── V15.7 MIGRATION ──────────────────────────────────────────
+function v157_migrateState(saved) {
+  if (!saved.realitySimulator || typeof saved.realitySimulator !== "object") {
+    saved.realitySimulator = { ...INIT_V157.realitySimulator, domainScores: { ...INIT_V157.realitySimulator.domainScores } };
+  } else {
+    const def = INIT_V157.realitySimulator;
+    Object.keys(def).forEach(k => {
+      if (saved.realitySimulator[k] === undefined) saved.realitySimulator[k] = def[k];
+    });
+    if (!saved.realitySimulator.domainScores || typeof saved.realitySimulator.domainScores !== "object") {
+      saved.realitySimulator.domainScores = { ...def.domainScores };
+    }
+  }
+  if (!Array.isArray(saved.realitySimulator.history)) saved.realitySimulator.history = [];
+  if (saved.realitySimulator.history.length > 30) saved.realitySimulator.history = saved.realitySimulator.history.slice(-30);
+  if (!Array.isArray(saved.realitySimulator.activeThreats)) saved.realitySimulator.activeThreats = [];
+  return saved;
+}
+
+// ─── V15.7 REALITY SCORE ENGINE ───────────────────────────────
+function v157_calcDomainScores(state) {
+  const g   = state.gym     || {};
+  const m   = state.mind    || {};
+  const d   = state.discipline || {};
+  const we  = state.warEconomy || {};
+  const los = state.lifeOS  || {};
+  const ee  = state.executionEngine || {};
+  const mc  = state.missionCommand || {};
+  const mp  = state.monarchProtocol || {};
+  const ph  = state.physiqueAscension || {};
+
+  // ── BODY (gym streak, recovery, energy) ──
+  const gymStreak  = Math.min(g.streak || 0, 30);
+  const recovery   = mp.recoveryScore || ph.sorenessLevel ? Math.max(0, 100 - (ph.sorenessLevel || 0) * 10) : 50;
+  const energy     = Math.min((state.energy || 5) * 10, 100);
+  const bodyScore  = Math.round((gymStreak / 30 * 40) + (recovery * 0.35) + (energy * 0.25));
+
+  // ── MIND (focus, consciousness, learning) ──
+  const focusSessions = Math.min((ee.focusSessionHistory || []).length, 10);
+  const mindScore_raw = (m.focus || 0) * 4 + (focusSessions / 10 * 30) + (state.oracleMessageCount || 0) / 10 * 20;
+  const mindScore     = Math.min(Math.round(mindScore_raw), 100);
+
+  // ── MONEY (economy, treasury, capital) ──
+  const ecoScore  = we.economyScore || los.domains?.money || 0;
+  const vaultBal  = Math.min((state.vaultBalance || 0) / 10, 40); // 0-40 pts
+  const moneyScore = Math.round(ecoScore * 0.6 + vaultBal);
+
+  // ── DISCIPLINE (streak, mission completion) ──
+  const streak      = Math.min(d.streak || 0, 30);
+  const discScoreRaw = d.score || 0;
+  const missions     = mc.missions || [];
+  const mDone        = missions.filter(x => x.completed).length;
+  const mTotal       = Math.max(missions.length, 1);
+  const discScore    = Math.round((streak / 30 * 40) + (discScoreRaw * 0.35) + (mDone / mTotal * 25));
+
+  // ── PROJECTS (active missions, execution score) ──
+  const execScore     = ee.executionScore || 0;
+  const projectsScore = Math.round(execScore * 0.7 + (mDone / mTotal * 30));
+
+  // ── RELATIONSHIPS (social health — placeholder with pattern signals) ──
+  const presStreak     = (state.monarchArc?.presenceStreak || state.presenceEngineV124?.currentStreak || 0);
+  const relScore       = Math.min(Math.round(presStreak * 4 + 40), 100);
+
+  return {
+    body:          Math.max(0, Math.min(100, bodyScore)),
+    mind:          Math.max(0, Math.min(100, mindScore)),
+    money:         Math.max(0, Math.min(100, moneyScore)),
+    discipline:    Math.max(0, Math.min(100, discScore)),
+    projects:      Math.max(0, Math.min(100, projectsScore)),
+    relationships: Math.max(0, Math.min(100, relScore)),
+  };
+}
+
+function v157_calcRealityScore(domainScores) {
+  const { body, mind, money, discipline, projects, relationships } = domainScores;
+  // Weighted average
+  return Math.round(
+    body         * 0.20 +
+    mind         * 0.18 +
+    money        * 0.18 +
+    discipline   * 0.22 +
+    projects     * 0.12 +
+    relationships * 0.10
+  );
+}
+
+function v157_getRealityState(score) {
+  if (score <= 20) return { label: "CRITICAL",  color: "#ff0044", glow: "rgba(255,0,68,.6)",   bg: "rgba(255,0,68,.06)"   };
+  if (score <= 40) return { label: "COLLAPSING", color: "#ff4400", glow: "rgba(255,68,0,.55)",  bg: "rgba(255,68,0,.05)"   };
+  if (score <= 60) return { label: "DRIFTING",   color: "#ffaa00", glow: "rgba(255,170,0,.5)",  bg: "rgba(255,170,0,.05)"  };
+  if (score <= 80) return { label: "STABLE",     color: "#00e5ff", glow: "rgba(0,229,255,.5)",  bg: "rgba(0,229,255,.05)"  };
+  return              { label: "ASCENDING",   color: "#00ff88", glow: "rgba(0,255,136,.55)", bg: "rgba(0,255,136,.05)"  };
+}
+
+function v157_getThreatLevel(score, ds) {
+  if (score < 20) return "CRITICAL";
+  if (score < 35) return "HIGH";
+  const weakVal = Math.min(...Object.values(ds));
+  if (weakVal < 20) return "HIGH";
+  if (weakVal < 40) return "MEDIUM";
+  return "LOW";
+}
+
+function v157_getTrajectory(score, momentum) {
+  if (score < 25) return "COLLAPSE";
+  if (score < 45) return momentum < 0 ? "COLLAPSE" : "SURVIVE";
+  if (score < 65) return momentum > 0 ? "BUILDING" : "SURVIVE";
+  if (score < 85) return momentum >= 0 ? "ASCENDING" : "BUILDING";
+  return "DOMINATING";
+}
+
+function v157_getTrajectoryMeta(t) {
+  const map = {
+    COLLAPSE:   { color: "#ff0044", icon: "▼", glow: "rgba(255,0,68,.5)"    },
+    SURVIVE:    { color: "#ff6600", icon: "▬", glow: "rgba(255,102,0,.45)"  },
+    BUILDING:   { color: "#ffaa00", icon: "▲", glow: "rgba(255,170,0,.45)"  },
+    ASCENDING:  { color: "#00e5ff", icon: "▲", glow: "rgba(0,229,255,.5)"   },
+    DOMINATING: { color: "#00ff88", icon: "▲", glow: "rgba(0,255,136,.55)"  },
+    UNKNOWN:    { color: "var(--dm)", icon: "▬", glow: "rgba(120,120,180,.3)" },
+  };
+  return map[t] || map.UNKNOWN;
+}
+
+function v157_detectThreats(state, ds) {
+  const threats = [];
+  const g  = state.gym || {};
+  const m  = state.mind || {};
+  const d  = state.discipline || {};
+  const ee = state.executionEngine || {};
+  const mc = state.missionCommand || {};
+  const ph = state.physiqueAscension || {};
+
+  if (!g.todayDone)                            threats.push({ id: "gym",      label: "NO GYM LOGGED",       severity: "HIGH"   });
+  if ((m.focus || 0) < 3)                      threats.push({ id: "focus",    label: "LOW FOCUS DETECTED",  severity: "HIGH"   });
+  if ((d.streak || 0) === 0)                   threats.push({ id: "streak",   label: "STREAK AT RISK",      severity: "HIGH"   });
+  if ((d.score || 100) < 40)                   threats.push({ id: "disc",     label: "DISCIPLINE COLLAPSE", severity: "CRITICAL" });
+  if ((ph.sorenessLevel || 0) >= 8)            threats.push({ id: "recovery", label: "LOW RECOVERY",        severity: "MEDIUM" });
+  if (ds.money < 30)                           threats.push({ id: "money",    label: "FINANCIAL BREACH",    severity: "HIGH"   });
+  const missions = mc.missions || [];
+  const overload = missions.filter(x => !x.completed && !x.aborted).length;
+  if (overload > 5)                            threats.push({ id: "overload", label: "MISSION OVERLOAD",    severity: "MEDIUM" });
+  if ((state.oracleMessageCount || 0) < 3)     threats.push({ id: "learning", label: "NO LEARNING ACTIVITY",severity: "LOW"    });
+  if ((ee.focusSessionHistory || []).length === 0) threats.push({ id: "nosession", label: "NO FOCUS SESSION", severity: "LOW" });
+  if (state.discipline?.crimsonLock)           threats.push({ id: "crimson",  label: "CRIMSON STATE ACTIVE",severity: "CRITICAL" });
+
+  // Sort by severity
+  const order = { CRITICAL: 0, HIGH: 1, MEDIUM: 2, LOW: 3 };
+  threats.sort((a, b) => (order[a.severity] ?? 9) - (order[b.severity] ?? 9));
+  return threats.slice(0, 3);
+}
+
+function v157_calcMomentum(history) {
+  if (history.length < 3) return { value: 0, label: "NEUTRAL", arrow: "▬" };
+  const recent3 = history.slice(-3).map(h => h.score || 0);
+  const avg     = recent3.reduce((a, b) => a + b, 0) / 3;
+  const prev3   = history.slice(-6, -3).map(h => h.score || 0);
+  if (prev3.length === 0) return { value: 0, label: "NEUTRAL", arrow: "▬" };
+  const prevAvg = prev3.reduce((a, b) => a + b, 0) / prev3.length;
+  const delta   = avg - prevAvg;
+  if (delta > 3)  return { value: delta,  label: "POSITIVE", arrow: "▲", color: "#00ff88" };
+  if (delta < -3) return { value: delta,  label: "NEGATIVE", arrow: "▼", color: "#ff0044" };
+  return              { value: delta,  label: "NEUTRAL",  arrow: "▬", color: "#ffaa00" };
+}
+
+function v157_buildDailyReport(state, domainScores, realityScore, trajectory) {
+  const { body, mind, money, discipline, projects, relationships } = domainScores;
+
+  const lines = [];
+
+  if (discipline >= 70) lines.push("Discipline remains strong.");
+  else if (discipline >= 40) lines.push("Discipline is holding but demands attention.");
+  else lines.push("Discipline is in collapse — immediate intervention required.");
+
+  if (mind < 40) lines.push("Learning has stagnated.");
+  else if (mind >= 70) lines.push("Mental clarity is sharp and compounding.");
+  else lines.push("Mind performance is functional. Push further.");
+
+  if (money >= 60) lines.push("Financial momentum is increasing.");
+  else if (money < 30) lines.push("Financial systems under stress.");
+  else lines.push("Economy is stable. Optimize capital deployment.");
+
+  if (body >= 60) lines.push("Physical protocol is active.");
+  else lines.push("Body protocol has slipped. Re-engage training.");
+
+  lines.push(`Current trajectory: ${trajectory}.`);
+
+  return lines.join(" ");
+}
+
+function v157_getBiggestWin(state, ds) {
+  const entries = [
+    { cond: (state.discipline?.streak || 0) >= 7,      label: `${state.discipline?.streak || 0}-day discipline streak` },
+    { cond: (state.vaultBalance || 0) > 0,              label: `Vault sealed: ${(state.vaultBalance || 0).toFixed(2)} TRX` },
+    { cond: ds.discipline >= 75,                         label: "Discipline domain: elite level" },
+    { cond: ds.body >= 70,                               label: "Physical protocol performing" },
+    { cond: (state.xp || 0) >= 100,                     label: `${state.xp || 0} XP accumulated` },
+    { cond: ds.money >= 65,                              label: "Financial systems stable" },
+  ];
+  const win = entries.find(e => e.cond);
+  return win ? win.label : "No major wins detected today. Begin protocol execution.";
+}
+
+function v157_getBiggestMistake(state, threats) {
+  const t = threats[0];
+  if (!t) return "No critical failures detected.";
+  const map = {
+    gym:       "Training skipped — physical momentum lost.",
+    focus:     "Focus sessions absent — mental clarity declining.",
+    streak:    "Streak protection failed — discipline score at risk.",
+    disc:      "Discipline score below threshold — identity drift active.",
+    recovery:  "Recovery neglected — performance ceiling lowering.",
+    money:     "Financial discipline breached — capital at risk.",
+    overload:  "Mission overload — execution capacity overwhelmed.",
+    learning:  "No learning logged — growth engine stalled.",
+    crimson:   "Crimson state triggered — immediate reset required.",
+  };
+  return map[t.id] || t.label;
+}
+
+// ─── V15.7 FULL ANALYSIS CALCULATOR ──────────────────────────
+function v157_runAnalysis(state) {
+  const domainScores = v157_calcDomainScores(state);
+  const realityScore = v157_calcRealityScore(domainScores);
+  const realityState = v157_getRealityState(realityScore);
+  const threatLevel  = v157_getThreatLevel(realityScore, domainScores);
+  const threats      = v157_detectThreats(state, domainScores);
+
+  const rs = state.realitySimulator || { ...INIT_V157.realitySimulator };
+  const history      = rs.history || [];
+  const momentum     = v157_calcMomentum(history);
+
+  const trajectory   = v157_getTrajectory(realityScore, momentum.value);
+
+  const entries = Object.entries(domainScores);
+  const strongest = entries.reduce((a, b) => b[1] > a[1] ? b : a)[0];
+  const weakest   = entries.reduce((a, b) => b[1] < a[1] ? b : a)[0];
+
+  const biggestWin     = v157_getBiggestWin(state, domainScores);
+  const biggestMistake = v157_getBiggestMistake(state, threats);
+  const dailyReport    = v157_buildDailyReport(state, domainScores, realityScore, trajectory);
+
+  const prevScore = history.length > 0 ? (history[history.length - 1]?.score || realityScore) : realityScore;
+  const growthRate = realityScore - prevScore;
+
+  return {
+    domainScores,
+    realityScore,
+    realityState: realityState.label,
+    threatLevel,
+    trajectory,
+    strongest,
+    weakest,
+    biggestWin,
+    biggestMistake,
+    dailyReport,
+    activeThreats: threats,
+    momentum: momentum.value,
+    momentumLabel: momentum.label,
+    growthRate,
+    lastAnalysis: new Date().toISOString(),
+  };
+}
+
+// ─── V15.7 CSS ────────────────────────────────────────────────
+const CSS_V157_REALITY = `
+/* ════════════════════════════════════════════════════════════
+   ASCENSION OS V15.7 — REALITY SIMULATOR ARC STYLES
+   Prefix: v157-
+   Theme: Military intelligence center / dark / gold / cyan
+════════════════════════════════════════════════════════════ */
+
+/* ── REALITY SIMULATOR CARD (main analysis card) ── */
+.v157-reality-card {
+  background: linear-gradient(160deg, rgba(2,4,14,.99) 0%, rgba(4,6,18,.97) 100%);
+  border-radius: 16px; padding: 18px 15px 16px;
+  position: relative; overflow: hidden;
+  border: 1px solid var(--v157-card-border, rgba(255,215,0,.2));
+  box-shadow: 0 0 40px var(--v157-card-glow, rgba(255,215,0,.05)),
+              inset 0 1px 0 rgba(255,255,255,.03);
+}
+.v157-reality-card::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--v157-card-border, rgba(255,215,0,.5)), transparent);
+}
+/* Scan sweep */
+.v157-reality-card::after {
+  content: ''; position: absolute; top: 0; left: -100%; width: 55%; height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.014), transparent);
+  animation: v157-scan-sweep 7s linear infinite; pointer-events: none;
+}
+@keyframes v157-scan-sweep { to { left: 160%; } }
+
+/* ── SCANLINES OVERLAY ── */
+.v157-scanlines {
+  position: absolute; inset: 0; pointer-events: none; border-radius: 16px;
+  background: repeating-linear-gradient(
+    0deg, transparent 0px, transparent 2px,
+    rgba(0,0,0,.06) 2px, rgba(0,0,0,.06) 3px
+  );
+}
+
+/* Horizontal scan pulse line */
+.v157-scan-line {
+  position: absolute; top: 0; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255,215,0,.45), transparent);
+  animation: v157-scan-move 4s linear infinite; pointer-events: none;
+}
+@keyframes v157-scan-move {
+  0%   { top: 0;    opacity: 0;  }
+  5%   { opacity: 1; }
+  95%  { opacity: .4; }
+  100% { top: 100%; opacity: 0; }
+}
+
+/* ── TAG LINE ── */
+.v157-tag {
+  font-family: var(--fm); font-size: .3rem; letter-spacing: .3em;
+  color: rgba(255,215,0,.45); text-transform: uppercase;
+  display: flex; align-items: center; gap: 7px; margin-bottom: 12px;
+}
+.v157-tag-dot {
+  width: 5px; height: 5px; border-radius: 50%;
+  background: var(--v157-dot-color, rgba(255,215,0,.8));
+  box-shadow: 0 0 8px var(--v157-dot-glow, rgba(255,215,0,.5));
+  animation: v157-dot-pulse 2s ease-in-out infinite;
+}
+@keyframes v157-dot-pulse {
+  0%,100% { opacity: 1; transform: scale(1); }
+  50%      { opacity: .6; transform: scale(1.3); }
+}
+
+/* ── SCORE BIG ── */
+.v157-score-wrap {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 14px; gap: 12px;
+}
+.v157-score-left { flex: 1; }
+.v157-score-number {
+  font-family: var(--fh); font-size: 2.8rem; font-weight: 900;
+  line-height: 1; letter-spacing: -.02em;
+  text-shadow: 0 0 30px var(--v157-score-glow, rgba(255,215,0,.5));
+}
+.v157-score-label {
+  font-family: var(--fh); font-size: .6rem; font-weight: 700;
+  letter-spacing: .22em; text-transform: uppercase; margin-top: 2px;
+}
+.v157-score-bar-wrap { flex: 1; }
+.v157-score-bar-track {
+  height: 6px; border-radius: 4px; background: rgba(255,255,255,.07); overflow: hidden;
+  margin-bottom: 5px;
+}
+.v157-score-bar-fill {
+  height: 100%; border-radius: 4px;
+  transition: width 1.4s cubic-bezier(.16,1,.3,1);
+  box-shadow: 0 0 10px var(--v157-score-glow, rgba(255,215,0,.5));
+}
+
+/* ── STATS GRID ── */
+.v157-stats-grid {
+  display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 6px;
+  margin-bottom: 12px;
+}
+.v157-stat-cell {
+  background: rgba(0,0,0,.5); border-radius: 9px; padding: 8px 8px 7px;
+  border: 1px solid rgba(255,255,255,.05); text-align: center;
+}
+.v157-stat-label {
+  font-family: var(--fm); font-size: .24rem; letter-spacing: .14em;
+  color: rgba(255,255,255,.25); text-transform: uppercase; margin-bottom: 3px;
+}
+.v157-stat-val {
+  font-family: var(--fh); font-size: .54rem; font-weight: 900; line-height: 1;
+}
+
+/* ── WIN / MISTAKE BLOCKS ── */
+.v157-win-mistake-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 11px;
+}
+.v157-wm-block {
+  padding: 9px 11px; border-radius: 10px; position: relative;
+}
+.v157-wm-block.win {
+  background: rgba(0,255,136,.04); border: 1px solid rgba(0,255,136,.18);
+  border-left: 3px solid rgba(0,255,136,.45);
+}
+.v157-wm-block.mistake {
+  background: rgba(255,0,68,.04); border: 1px solid rgba(255,0,68,.18);
+  border-left: 3px solid rgba(255,0,68,.45);
+}
+.v157-wm-tag {
+  font-family: var(--fm); font-size: .24rem; letter-spacing: .2em;
+  text-transform: uppercase; margin-bottom: 4px;
+}
+.v157-wm-tag.win     { color: rgba(0,200,100,.55); }
+.v157-wm-tag.mistake { color: rgba(255,80,80,.55);  }
+.v157-wm-text {
+  font-family: var(--fb); font-size: .5rem; font-weight: 600;
+  line-height: 1.5; color: rgba(220,220,240,.82);
+}
+
+/* ── STRONGEST / WEAKEST ── */
+.v157-sw-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 11px;
+}
+.v157-sw-cell {
+  padding: 9px 11px; border-radius: 10px; text-align: center;
+  background: rgba(0,0,0,.42); border: 1px solid rgba(255,255,255,.06);
+}
+.v157-sw-tag {
+  font-family: var(--fm); font-size: .24rem; letter-spacing: .18em;
+  color: rgba(255,255,255,.25); text-transform: uppercase; margin-bottom: 4px;
+}
+.v157-sw-icon { font-size: 1.1rem; margin-bottom: 2px; }
+.v157-sw-name {
+  font-family: var(--fh); font-size: .44rem; font-weight: 700;
+  letter-spacing: .1em; text-transform: uppercase;
+}
+.v157-sw-score {
+  font-family: var(--fm); font-size: .32rem; color: rgba(255,255,255,.3);
+  margin-top: 2px;
+}
+
+/* ── DAILY REPORT ── */
+.v157-report-block {
+  padding: 12px 13px; border-radius: 10px; margin-bottom: 10px;
+  background: rgba(255,215,0,.03); border: 1px solid rgba(255,215,0,.12);
+  border-left: 3px solid rgba(255,215,0,.35); position: relative; overflow: hidden;
+}
+.v157-report-tag {
+  font-family: var(--fm); font-size: .26rem; letter-spacing: .28em;
+  color: rgba(255,215,0,.45); text-transform: uppercase; margin-bottom: 5px;
+  display: flex; align-items: center; gap: 6px;
+}
+.v157-report-text {
+  font-family: var(--fb); font-size: .6rem; line-height: 1.75;
+  color: rgba(220,220,180,.88); font-weight: 600;
+}
+
+/* ── THREAT CARDS ── */
+.v157-threats-block { margin-bottom: 10px; }
+.v157-threats-title {
+  font-family: var(--fm); font-size: .28rem; letter-spacing: .26em;
+  color: rgba(255,80,80,.5); text-transform: uppercase; margin-bottom: 7px;
+  display: flex; align-items: center; gap: 6px;
+}
+.v157-threat-row {
+  display: flex; align-items: center; gap: 9px; padding: 8px 11px;
+  border-radius: 9px; margin-bottom: 5px; position: relative; overflow: hidden;
+}
+.v157-threat-row.critical {
+  background: rgba(255,0,68,.07); border: 1px solid rgba(255,0,68,.25);
+}
+.v157-threat-row.high {
+  background: rgba(255,80,0,.05); border: 1px solid rgba(255,80,0,.2);
+}
+.v157-threat-row.medium {
+  background: rgba(255,170,0,.04); border: 1px solid rgba(255,170,0,.15);
+}
+.v157-threat-row.low {
+  background: rgba(255,255,255,.02); border: 1px solid rgba(255,255,255,.07);
+}
+.v157-threat-severity {
+  font-family: var(--fh); font-size: .34rem; font-weight: 700;
+  letter-spacing: .08em; flex-shrink: 0; min-width: 44px;
+}
+.v157-threat-label {
+  font-family: var(--fb); font-size: .56rem; font-weight: 600;
+  color: rgba(230,220,220,.88);
+}
+
+/* ── TRAJECTORY CARD ── */
+.v157-trajectory-card {
+  padding: 14px 14px 12px; border-radius: 12px; margin-bottom: 10px;
+  position: relative; overflow: hidden;
+  background: rgba(0,0,0,.55);
+  border: 1px solid var(--v157-traj-border, rgba(0,229,255,.2));
+}
+.v157-trajectory-card::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--v157-traj-border, rgba(0,229,255,.4)), transparent);
+}
+.v157-traj-tag {
+  font-family: var(--fm); font-size: .28rem; letter-spacing: .26em;
+  color: rgba(255,255,255,.22); text-transform: uppercase; margin-bottom: 8px;
+}
+.v157-traj-main {
+  display: flex; align-items: center; gap: 12px;
+}
+.v157-traj-arrow {
+  font-size: 1.6rem; line-height: 1;
+  filter: drop-shadow(0 0 10px var(--v157-traj-glow, rgba(0,229,255,.5)));
+}
+.v157-traj-label {
+  font-family: var(--fh); font-size: .9rem; font-weight: 900;
+  letter-spacing: .2em; text-transform: uppercase;
+  text-shadow: 0 0 20px var(--v157-traj-glow, rgba(0,229,255,.5));
+}
+.v157-traj-sub {
+  font-family: var(--fm); font-size: .36rem; color: rgba(255,255,255,.28);
+  letter-spacing: .1em; margin-top: 3px;
+}
+
+/* ── MOMENTUM BAR ── */
+.v157-momentum-row {
+  display: flex; align-items: center; gap: 9px; padding: 9px 12px;
+  border-radius: 10px; margin-bottom: 8px;
+  background: rgba(0,0,0,.4); border: 1px solid rgba(255,255,255,.06);
+}
+.v157-momentum-label {
+  font-family: var(--fm); font-size: .28rem; letter-spacing: .18em;
+  color: rgba(255,255,255,.25); text-transform: uppercase; flex-shrink: 0;
+}
+.v157-momentum-arrow {
+  font-size: .9rem; line-height: 1;
+}
+.v157-momentum-val {
+  font-family: var(--fh); font-size: .52rem; font-weight: 700;
+  letter-spacing: .12em;
+}
+
+/* ── RADAR CHART ── */
+.v157-radar-wrap {
+  width: 100%; display: flex; align-items: center; justify-content: center;
+  padding: 8px 0; position: relative;
+}
+.v157-radar-svg { overflow: visible; }
+/* Radar glow pulse on polygon */
+.v157-radar-poly {
+  animation: v157-radar-glow 3s ease-in-out infinite;
+}
+@keyframes v157-radar-glow {
+  0%,100% { filter: drop-shadow(0 0 6px rgba(255,215,0,.35)); }
+  50%      { filter: drop-shadow(0 0 16px rgba(255,215,0,.7)); }
+}
+/* Domain label text */
+.v157-radar-label {
+  font-family: var(--fh); font-size: .3rem; font-weight: 700;
+  letter-spacing: .06em; fill: rgba(255,255,255,.55);
+}
+.v157-radar-label-val {
+  font-family: var(--fm); font-size: .26rem; fill: rgba(255,215,0,.6);
+}
+
+/* ── DOMAIN SCORES GRID ── */
+.v157-domain-grid {
+  display: flex; flex-direction: column; gap: 5px; margin-bottom: 10px;
+}
+.v157-domain-row {
+  display: flex; align-items: center; gap: 9px;
+}
+.v157-domain-name {
+  font-family: var(--fm); font-size: .3rem; letter-spacing: .1em;
+  color: rgba(255,255,255,.45); text-transform: uppercase;
+  min-width: 80px; flex-shrink: 0;
+}
+.v157-domain-bar-outer {
+  flex: 1; height: 4px; border-radius: 3px;
+  background: rgba(255,255,255,.07); overflow: hidden;
+}
+.v157-domain-bar-fill {
+  height: 100%; border-radius: 3px;
+  transition: width 1.2s cubic-bezier(.16,1,.3,1);
+}
+.v157-domain-val {
+  font-family: var(--fh); font-size: .44rem; font-weight: 700;
+  min-width: 28px; text-align: right; flex-shrink: 0;
+}
+
+/* ── REALITY DASHBOARD (full tab) ── */
+.v157-dashboard { display: flex; flex-direction: column; gap: 9px; padding: 10px 11px 30px; }
+.v157-section-title {
+  font-family: var(--fh); font-size: .54rem; font-weight: 700;
+  letter-spacing: .18em; color: rgba(255,215,0,.7); margin: 4px 0;
+  text-transform: uppercase; text-shadow: 0 0 12px rgba(255,215,0,.3);
+}
+
+/* ── COMMAND CENTER STRIP ── */
+.v157-cmd-strip {
+  display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin-bottom: 0;
+}
+.v157-cmd-cell {
+  display: flex; flex-direction: column; gap: 2px;
+  padding: 8px 9px; border-radius: 8px;
+  background: rgba(0,0,0,.42); border: 1px solid rgba(255,255,255,.05);
+}
+.v157-cmd-label {
+  font-family: var(--fm); font-size: .26rem; letter-spacing: .1em;
+  color: rgba(255,255,255,.25); text-transform: uppercase;
+}
+.v157-cmd-val {
+  font-family: var(--fh); font-size: .46rem; font-weight: 700;
+  letter-spacing: .06em; line-height: 1;
+}
+
+/* ── ANIMATE IN ── */
+@keyframes v157-fade-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.v157-reality-card, .v157-trajectory-card, .v157-report-block, .v157-threats-block {
+  animation: v157-fade-in .3s cubic-bezier(.16,1,.3,1) both;
+}
+`;
+
+let _v157CSSInjected = false;
+function injectCSS_V157() {
+  if (_v157CSSInjected) return;
+  _v157CSSInjected = true;
+  const el = document.createElement("style");
+  el.id = "v157-reality-styles";
+  el.textContent = CSS_V157_REALITY;
+  document.head.appendChild(el);
+}
+
+// ─── V15.7 REALITY RADAR SVG ──────────────────────────────────
+const V157_RADAR_DOMAINS = [
+  { key: "body",          label: "BODY",    icon: "⚡" },
+  { key: "mind",          label: "MIND",    icon: "🧠" },
+  { key: "money",         label: "MONEY",   icon: "◈"  },
+  { key: "discipline",    label: "DISC",    icon: "🔥" },
+  { key: "projects",      label: "PROJ",    icon: "⚔"  },
+  { key: "relationships", label: "SOCIAL",  icon: "◉"  },
+];
+
+const V157_DOMAIN_COLORS = {
+  body:          "#00ff88",
+  mind:          "#00e5ff",
+  money:         "#ffd700",
+  discipline:    "#ff4466",
+  projects:      "#bb55ff",
+  relationships: "#ffaa00",
+};
+
+function V157RealityRadar({ domainScores }) {
+  const keys  = V157_RADAR_DOMAINS.map(d => d.key);
+  const n     = keys.length;
+  const cx = 120, cy = 120, r = 86;
+
+  const toXY = (i, val) => {
+    const angle = (Math.PI * 2 * i) / n - Math.PI / 2;
+    const dist  = (val / 100) * r;
+    return [cx + dist * Math.cos(angle), cy + dist * Math.sin(angle)];
+  };
+
+  const bgRings   = [0.25, 0.5, 0.75, 1.0];
+  const polyPts   = keys.map((k, i) => toXY(i, domainScores[k] || 0)).map(p => p.join(",")).join(" ");
+  const goldPolyPts = keys.map((_, i) => toXY(i, 100)).map(p => p.join(",")).join(" ");
+
+  return (
+    <svg viewBox="0 0 240 240" width="100%" height="200" className="v157-radar-svg" style={{ overflow: "visible" }}>
+      {/* BG frame polygon */}
+      <polygon points={goldPolyPts} fill="none" stroke="rgba(255,215,0,.06)" strokeWidth="1" />
+      {/* BG rings */}
+      {bgRings.map((pct, ri) => (
+        <polygon key={ri}
+          points={keys.map((_, i) => toXY(i, pct * 100).join(",")).join(" ")}
+          fill="none" stroke="rgba(255,255,255,.05)" strokeWidth="1"
+        />
+      ))}
+      {/* Axis lines */}
+      {keys.map((k, i) => {
+        const [x, y] = toXY(i, 100);
+        return <line key={k} x1={cx} y1={cy} x2={x} y2={y} stroke="rgba(255,215,0,.08)" strokeWidth="1" />;
+      })}
+      {/* Fill polygon */}
+      <polygon
+        points={polyPts}
+        fill="rgba(255,215,0,.08)"
+        stroke="rgba(255,215,0,.65)"
+        strokeWidth="1.5"
+        strokeLinejoin="round"
+        className="v157-radar-poly"
+      />
+      {/* Domain dots */}
+      {keys.map((k, i) => {
+        const [x, y] = toXY(i, domainScores[k] || 0);
+        const col = V157_DOMAIN_COLORS[k] || "#ffd700";
+        return (
+          <circle key={k} cx={x} cy={y} r="3.5" fill={col}
+            style={{ filter: `drop-shadow(0 0 5px ${col})` }} />
+        );
+      })}
+      {/* Labels */}
+      {V157_RADAR_DOMAINS.map((d, i) => {
+        const [x, y] = toXY(i, 118);
+        const col = V157_DOMAIN_COLORS[d.key] || "#ffd700";
+        const anchor = x < cx - 8 ? "end" : x > cx + 8 ? "start" : "middle";
+        const score = domainScores[d.key] || 0;
+        return (
+          <g key={d.key}>
+            <text x={x} y={y} textAnchor={anchor} className="v157-radar-label" fill={col}>
+              {d.label}
+            </text>
+            <text x={x} y={y + 11} textAnchor={anchor} className="v157-radar-label-val">
+              {score}
+            </text>
+          </g>
+        );
+      })}
+      {/* Center dot */}
+      <circle cx={cx} cy={cy} r="3" fill="rgba(255,215,0,.4)" />
+    </svg>
+  );
+}
+
+// ─── V15.7 REALITY ANALYSIS CARD ─────────────────────────────
+function V157RealityAnalysisCard({ state }) {
+  useEffect(() => { injectCSS_V157(); }, []);
+  const rs   = state.realitySimulator || INIT_V157.realitySimulator;
+  const ds   = rs.domainScores || INIT_V157.realitySimulator.domainScores;
+  const score = rs.realityScore || 0;
+  const rsState = v157_getRealityState(score);
+  const threatColor = rs.threatLevel === "CRITICAL" ? "#ff0044" : rs.threatLevel === "HIGH" ? "#ff6600" : rs.threatLevel === "MEDIUM" ? "#ffaa00" : "#00ff88";
+  const domainMeta = {
+    body: { label: "Body", icon: "⚡" }, mind: { label: "Mind", icon: "🧠" },
+    money: { label: "Money", icon: "◈" }, discipline: { label: "Discipline", icon: "🔥" },
+    projects: { label: "Projects", icon: "⚔" }, relationships: { label: "Social", icon: "◉" },
+  };
+
+  return (
+    <div className="v157-reality-card" style={{
+      "--v157-card-border": rsState.glow,
+      "--v157-card-glow": rsState.bg,
+      "--v157-score-glow": rsState.glow,
+    }}>
+      <div className="v157-scanlines" />
+      <div className="v157-scan-line" />
+
+      <div className="v157-tag">
+        <div className="v157-tag-dot" style={{ "--v157-dot-color": rsState.color, "--v157-dot-glow": rsState.glow }} />
+        REALITY ANALYSIS · V15.7
+      </div>
+
+      {/* SCORE DISPLAY */}
+      <div className="v157-score-wrap">
+        <div className="v157-score-left">
+          <div className="v157-score-number" style={{ color: rsState.color }}>{score}</div>
+          <div className="v157-score-label" style={{ color: rsState.color }}>{rs.realityState || "SCANNING..."}</div>
+        </div>
+        <div className="v157-score-bar-wrap">
+          <div className="v157-score-bar-track">
+            <div className="v157-score-bar-fill" style={{
+              width: `${score}%`,
+              background: `linear-gradient(90deg, ${rsState.color}88, ${rsState.color})`,
+            }} />
+          </div>
+          <div style={{ display: "flex", justifyContent: "space-between" }}>
+            <div style={{ fontFamily: "var(--fm)", fontSize: ".28rem", color: "rgba(255,255,255,.2)", letterSpacing: ".1em" }}>0 CRITICAL</div>
+            <div style={{ fontFamily: "var(--fm)", fontSize: ".28rem", color: "rgba(255,255,255,.2)", letterSpacing: ".1em" }}>100 APEX</div>
+          </div>
+        </div>
+      </div>
+
+      {/* STATS GRID */}
+      <div className="v157-stats-grid">
+        {[
+          { label: "THREAT",    val: rs.threatLevel  || "—",         color: threatColor },
+          { label: "GROWTH",    val: (rs.growthRate > 0 ? "+" : "") + (rs.growthRate || 0), color: (rs.growthRate || 0) >= 0 ? "#00ff88" : "#ff0044" },
+          { label: "MOMENTUM",  val: rs.momentumLabel?.slice(0,4) || "—", color: rs.momentumLabel === "POSITIVE" ? "#00ff88" : rs.momentumLabel === "NEGATIVE" ? "#ff0044" : "#ffaa00" },
+          { label: "TRAJECTORY",val: (rs.trajectory || "—").slice(0,5),  color: rsState.color },
+        ].map((c, i) => (
+          <div key={i} className="v157-stat-cell">
+            <div className="v157-stat-label">{c.label}</div>
+            <div className="v157-stat-val" style={{ color: c.color, fontSize: c.val.length > 6 ? ".4rem" : undefined }}>{c.val}</div>
+          </div>
+        ))}
+      </div>
+
+      {/* STRONGEST / WEAKEST */}
+      <div className="v157-sw-grid">
+        {[
+          { tag: "STRONGEST",  key: rs.strongestDomain, accent: "#00ff88" },
+          { tag: "WEAKEST",    key: rs.weakestDomain,   accent: "#ff4466" },
+        ].map((item, i) => {
+          const dm = domainMeta[item.key] || { label: item.key || "—", icon: "◉" };
+          const val = ds[item.key] ?? "—";
+          return (
+            <div key={i} className="v157-sw-cell">
+              <div className="v157-sw-tag">{item.tag}</div>
+              <div className="v157-sw-icon">{dm.icon}</div>
+              <div className="v157-sw-name" style={{ color: item.accent }}>{dm.label || "—"}</div>
+              <div className="v157-sw-score">{val !== "—" ? `${val}/100` : "—"}</div>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* WIN / MISTAKE */}
+      {(rs.biggestWin || rs.biggestMistake) && (
+        <div className="v157-win-mistake-grid">
+          <div className="v157-wm-block win">
+            <div className="v157-wm-tag win">◉ BIGGEST WIN</div>
+            <div className="v157-wm-text">{rs.biggestWin || "—"}</div>
+          </div>
+          <div className="v157-wm-block mistake">
+            <div className="v157-wm-tag mistake">⚠ TOP MISTAKE</div>
+            <div className="v157-wm-text">{rs.biggestMistake || "—"}</div>
+          </div>
+        </div>
+      )}
+
+      {/* DAILY REPORT */}
+      {rs.dailyReport && (
+        <div className="v157-report-block">
+          <div className="v157-report-tag">
+            <div className="v157-tag-dot" style={{ "--v157-dot-color": "rgba(255,215,0,.8)", "--v157-dot-glow": "rgba(255,215,0,.5)", width: 4, height: 4 }} />
+            DAILY REALITY REPORT
+          </div>
+          <div className="v157-report-text">"{rs.dailyReport}"</div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ─── V15.7 TRAJECTORY CARD ────────────────────────────────────
+function V157TrajectoryCard({ state }) {
+  useEffect(() => { injectCSS_V157(); }, []);
+  const rs  = state.realitySimulator || INIT_V157.realitySimulator;
+  const traj = rs.trajectory || "UNKNOWN";
+  const meta = v157_getTrajectoryMeta(traj);
+  const mom  = { POSITIVE: "#00ff88", NEUTRAL: "#ffaa00", NEGATIVE: "#ff0044" };
+  const momColor = mom[rs.momentumLabel] || "#ffaa00";
+
+  return (
+    <div className="v157-trajectory-card" style={{ "--v157-traj-border": meta.glow, "--v157-traj-glow": meta.glow }}>
+      <div className="v157-scan-line" style={{ background: `linear-gradient(90deg, transparent, ${meta.glow}, transparent)` }} />
+      <div className="v157-traj-tag">◈ CURRENT TRAJECTORY</div>
+      <div className="v157-traj-main">
+        <div className="v157-traj-arrow" style={{ color: meta.color }}>{meta.icon}</div>
+        <div>
+          <div className="v157-traj-label" style={{ color: meta.color }}>{traj}</div>
+          <div className="v157-traj-sub">Reality Score: {rs.realityScore || 0} / 100</div>
+        </div>
+      </div>
+
+      {/* Momentum */}
+      <div className="v157-momentum-row" style={{ marginTop: 10 }}>
+        <div className="v157-momentum-label">7-DAY MOMENTUM</div>
+        <div className="v157-momentum-arrow" style={{ color: momColor }}>
+          {rs.momentumLabel === "POSITIVE" ? "▲" : rs.momentumLabel === "NEGATIVE" ? "▼" : "▬"}
+        </div>
+        <div className="v157-momentum-val" style={{ color: momColor }}>{rs.momentumLabel || "NEUTRAL"}</div>
+      </div>
+    </div>
+  );
+}
+
+// ─── V15.7 THREAT PANEL ───────────────────────────────────────
+function V157ThreatPanel({ state }) {
+  useEffect(() => { injectCSS_V157(); }, []);
+  const rs = state.realitySimulator || INIT_V157.realitySimulator;
+  const threats = rs.activeThreats || [];
+  if (threats.length === 0) return null;
+
+  const sevColor = { CRITICAL: "#ff0044", HIGH: "#ff6600", MEDIUM: "#ffaa00", LOW: "var(--dm)" };
+
+  return (
+    <div className="v157-threats-block">
+      <div className="v157-threats-title">
+        <div style={{ width: 5, height: 5, borderRadius: "50%", background: "#ff0044", boxShadow: "0 0 6px rgba(255,0,68,.7)", animation: "syspulse 1.5s ease infinite" }} />
+        ACTIVE THREATS DETECTED
+      </div>
+      {threats.map((t, i) => (
+        <div key={i} className={`v157-threat-row ${(t.severity || "low").toLowerCase()}`}>
+          <div className="v157-threat-severity" style={{ color: sevColor[t.severity] || "var(--dm)" }}>
+            {t.severity}
+          </div>
+          <div className="v157-threat-label">{t.label}</div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+// ─── V15.7 DOMAIN SCORES LIST ─────────────────────────────────
+function V157DomainScoresList({ domainScores }) {
+  useEffect(() => { injectCSS_V157(); }, []);
+  const domains = V157_RADAR_DOMAINS;
+  return (
+    <div className="v157-domain-grid">
+      {domains.map(d => {
+        const val = domainScores[d.key] || 0;
+        const col = V157_DOMAIN_COLORS[d.key] || "#ffd700";
+        return (
+          <div key={d.key} className="v157-domain-row">
+            <div className="v157-domain-name">{d.icon} {d.label}</div>
+            <div className="v157-domain-bar-outer">
+              <div className="v157-domain-bar-fill" style={{
+                width: `${val}%`, background: col, boxShadow: `0 0 5px ${col}66`
+              }} />
+            </div>
+            <div className="v157-domain-val" style={{ color: col }}>{val}</div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+// ─── V15.7 COMMAND CENTER STRIP (Home embed) ──────────────────
+function V157CommandCenterStrip({ state }) {
+  useEffect(() => { injectCSS_V157(); }, []);
+  const rs = state.realitySimulator || INIT_V157.realitySimulator;
+  const rsState = v157_getRealityState(rs.realityScore || 0);
+  const momColor = { POSITIVE: "#00ff88", NEUTRAL: "#ffaa00", NEGATIVE: "#ff0044" };
+
+  const cells = [
+    { label: "REALITY",     val: rs.realityScore || 0,                   color: rsState.color },
+    { label: "STATE",       val: (rs.realityState || "—").slice(0,6),    color: rsState.color },
+    { label: "TRAJECTORY",  val: (rs.trajectory   || "—").slice(0,5),    color: rsState.color },
+    { label: "THREAT",      val: rs.threatLevel  || "—",                  color: rs.threatLevel === "CRITICAL" ? "#ff0044" : rs.threatLevel === "HIGH" ? "#ff6600" : rs.threatLevel === "MEDIUM" ? "#ffaa00" : "#00ff88" },
+    { label: "MOMENTUM",    val: (rs.momentumLabel || "—").slice(0,4),    color: momColor[rs.momentumLabel] || "#ffaa00" },
+    { label: "GROWTH",      val: (rs.growthRate > 0 ? "+" : "") + (rs.growthRate || 0), color: (rs.growthRate || 0) >= 0 ? "#00ff88" : "#ff0044" },
+  ];
+
+  return (
+    <div style={{ background: "rgba(2,4,14,.9)", border: "1px solid rgba(255,215,0,.12)", borderRadius: 14, padding: "13px 13px 11px", position: "relative", overflow: "hidden", marginBottom: 0 }}>
+      <div style={{ position: "absolute", top: 0, left: 0, right: 0, height: 1, background: "linear-gradient(90deg,transparent,rgba(255,215,0,.35),transparent)" }} />
+      <div style={{ fontFamily: "var(--fm)", fontSize: ".28rem", letterSpacing: ".28em", color: "rgba(255,215,0,.4)", textTransform: "uppercase", marginBottom: 8, display: "flex", alignItems: "center", gap: 6 }}>
+        <div style={{ width: 4, height: 4, borderRadius: "50%", background: "rgba(255,215,0,.7)", boxShadow: "0 0 6px rgba(255,215,0,.4)" }} />
+        REALITY SIMULATOR · V15.7
+      </div>
+      <div className="v157-cmd-strip">
+        {cells.map((c, i) => (
+          <div key={i} className="v157-cmd-cell">
+            <div className="v157-cmd-label">{c.label}</div>
+            <div className="v157-cmd-val" style={{ color: c.color, fontSize: String(c.val).length > 8 ? ".34rem" : undefined }}>{c.val}</div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// ─── V15.7 FULL DASHBOARD ─────────────────────────────────────
+function V157RealitySimulatorDashboard({ state, upd }) {
+  useEffect(() => { injectCSS_V157(); }, []);
+  const rs = state.realitySimulator || INIT_V157.realitySimulator;
+  const ds = rs.domainScores || INIT_V157.realitySimulator.domainScores;
+
+  return (
+    <div className="v157-dashboard">
+      {/* Reality Analysis Card */}
+      <V157RealityAnalysisCard state={state} />
+
+      {/* Trajectory */}
+      <V157TrajectoryCard state={state} />
+
+      {/* Threats */}
+      <V157ThreatPanel state={state} />
+
+      {/* Reality Radar */}
+      <div style={{ background: "rgba(2,4,14,.95)", border: "1px solid rgba(255,215,0,.1)", borderRadius: 14, padding: "14px 13px 10px", position: "relative", overflow: "hidden" }}>
+        <div style={{ position: "absolute", top: 0, left: 0, right: 0, height: 1, background: "linear-gradient(90deg,transparent,rgba(255,215,0,.3),transparent)" }} />
+        <div className="v157-tag">
+          <div className="v157-tag-dot" />
+          REALITY RADAR · LIVE DOMAINS
+        </div>
+        <V157RealityRadar domainScores={ds} />
+        <V157DomainScoresList domainScores={ds} />
+      </div>
+
+      {/* Oracle report repeated for full view */}
+      {rs.dailyReport && (
+        <div className="v157-report-block">
+          <div className="v157-report-tag">
+            <div className="v157-tag-dot" style={{ "--v157-dot-color": "rgba(255,215,0,.8)", "--v157-dot-glow": "rgba(255,215,0,.5)", width: 4, height: 4 }} />
+            ORACLE DAILY REPORT
+          </div>
+          <div className="v157-report-text">"{rs.dailyReport}"</div>
+        </div>
+      )}
+
+      {/* History (last 7 days) */}
+      {(rs.history || []).length > 0 && (
+        <div style={{ background: "rgba(4,2,12,.88)", border: "1px solid rgba(255,255,255,.06)", borderRadius: 14, padding: "13px 14px" }}>
+          <div style={{ fontFamily: "var(--fm)", fontSize: ".28rem", letterSpacing: ".28em", color: "rgba(255,255,255,.22)", textTransform: "uppercase", marginBottom: 10 }}>
+            7-DAY REALITY HISTORY
+          </div>
+          {[...(rs.history || [])].slice(-7).reverse().map((h, i) => {
+            const rsMeta = v157_getRealityState(h.score || 0);
+            return (
+              <div key={i} style={{ display: "flex", alignItems: "center", gap: 9, padding: "6px 0", borderBottom: "1px solid rgba(255,255,255,.04)" }}>
+                <div style={{ fontFamily: "var(--fm)", fontSize: ".3rem", color: "rgba(255,255,255,.2)", minWidth: 48, flexShrink: 0 }}>
+                  {(h.date || "").slice(5)}
+                </div>
+                <div style={{ flex: 1, height: 3, borderRadius: 2, background: "rgba(255,255,255,.06)", overflow: "hidden" }}>
+                  <div style={{ height: "100%", width: `${h.score || 0}%`, background: rsMeta.color, boxShadow: `0 0 5px ${rsMeta.glow}`, borderRadius: 2 }} />
+                </div>
+                <div style={{ fontFamily: "var(--fh)", fontSize: ".44rem", fontWeight: 700, color: rsMeta.color, minWidth: 28, textAlign: "right" }}>{h.score || 0}</div>
+                <div style={{ fontFamily: "var(--fm)", fontSize: ".3rem", color: rsMeta.color, minWidth: 70, textAlign: "right", letterSpacing: ".08em" }}>{rsMeta.label}</div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ─── V15.7 REALITY ENGINE (background runner) ─────────────────
+function V157RealityEngine({ state, upd }) {
+  const lastAnalysis = state.realitySimulator?.lastAnalysis;
+
+  useEffect(() => {
+    const now = Date.now();
+    const lastTs = lastAnalysis ? new Date(lastAnalysis).getTime() : 0;
+    // Run every 5 minutes or on first load
+    if (now - lastTs < 5 * 60 * 1000) return;
+
+    try {
+      const analysis = v157_runAnalysis(state);
+      const rs = state.realitySimulator || { ...INIT_V157.realitySimulator };
+
+      // Build history entry
+      const today = new Date().toISOString().slice(0, 10);
+      const existingHistory = (rs.history || []).filter(h => h.date !== today);
+      const newEntry = { date: today, score: analysis.realityScore, state: analysis.realityState };
+      const newHistory = [...existingHistory, newEntry].slice(-30);
+
+      upd({
+        realitySimulator: {
+          ...rs,
+          realityScore:    analysis.realityScore,
+          realityState:    analysis.realityState,
+          threatLevel:     analysis.threatLevel,
+          momentum:        analysis.momentum,
+          growthRate:      analysis.growthRate,
+          strongestDomain: analysis.strongest,
+          weakestDomain:   analysis.weakest,
+          dailyReport:     analysis.dailyReport,
+          lastAnalysis:    analysis.lastAnalysis,
+          trajectory:      analysis.trajectory,
+          momentumLabel:   analysis.momentumLabel,
+          biggestWin:      analysis.biggestWin,
+          biggestMistake:  analysis.biggestMistake,
+          activeThreats:   analysis.activeThreats,
+          domainScores:    analysis.domainScores,
+          history:         newHistory,
+        },
+      });
+    } catch (e) { /* silent fail */ }
+  }, []); // eslint-disable-line
+
+  return null;
+}
+
+// ─── V15.7 INIT COMPONENT ─────────────────────────────────────
+function V157Init({ state, upd }) {
+  return <V157RealityEngine state={state} upd={upd} />;
+}
+
+// ═══════════════════════════════════════════════════════════════
+//   ASCENSION OS V15.8 — ATMOSPHERE ENGINE ARC
+//   Living atmosphere system — feel INSIDE the world.
+//   New systems: AtmosphereEngine state, multi-depth rain,
+//   wet glass, cinematic fog, horizon lightning, brightness
+//   system, environment pulse, Atmosphere Command Center card,
+//   Immersion Score, Oracle integration, cinematic UI upgrade.
+// ═══════════════════════════════════════════════════════════════
+
+// ─── V15.8 INIT STATE ─────────────────────────────────────────
+const INIT_V158 = {
+  atmosphereEngine: {
+    atmosphereLevel:    0,
+    atmosphereState:    "CALM",
+    immersionScore:     0,
+    activeEnvironment:  "NONE",
+    stormIntensity:     0,
+    lightningChance:    0,
+    fogDensity:         0,
+    ambientEnergy:      0,
+    environmentHistory: [],
+  },
+};
+
+// ─── V15.8 MIGRATE STATE ──────────────────────────────────────
+function v158_migrateState(saved) {
+  if (!saved.atmosphereEngine || typeof saved.atmosphereEngine !== "object") {
+    saved.atmosphereEngine = { ...INIT_V158.atmosphereEngine };
+  } else {
+    const def = INIT_V158.atmosphereEngine;
+    Object.keys(def).forEach(k => {
+      if (saved.atmosphereEngine[k] === undefined) saved.atmosphereEngine[k] = def[k];
+    });
+  }
+  if (!Array.isArray(saved.atmosphereEngine.environmentHistory)) {
+    saved.atmosphereEngine.environmentHistory = [];
+  }
+  return saved;
+}
+
+// ─── V15.8 ATMOSPHERE STATE DEFINITIONS ───────────────────────
+const ATMO_STATES = {
+  CALM: {
+    label: "CALM",
+    brightnessFilter: "brightness(1) saturate(1)",
+    bgTint: "rgba(0,20,60,.0)",
+    rainLayers: 0,
+    fogDensity: 0,
+    lightningChance: 0,
+    ambientEnergy: 20,
+    pulseSpeed: 8,
+    accent: "#00b4ff",
+    glow: "rgba(0,180,255,.3)",
+    immersionBase: 15,
+  },
+  RAIN: {
+    label: "RAIN",
+    brightnessFilter: "brightness(.88) saturate(.9)",
+    bgTint: "rgba(0,20,50,.08)",
+    rainLayers: 1,
+    fogDensity: 0.2,
+    lightningChance: 0,
+    ambientEnergy: 35,
+    pulseSpeed: 6,
+    accent: "#4488ff",
+    glow: "rgba(68,136,255,.35)",
+    immersionBase: 30,
+  },
+  "HEAVY RAIN": {
+    label: "HEAVY RAIN",
+    brightnessFilter: "brightness(.78) saturate(.85)",
+    bgTint: "rgba(0,10,40,.15)",
+    rainLayers: 2,
+    fogDensity: 0.4,
+    lightningChance: 0.05,
+    ambientEnergy: 55,
+    pulseSpeed: 4,
+    accent: "#2266ee",
+    glow: "rgba(34,102,238,.4)",
+    immersionBase: 50,
+  },
+  STORM: {
+    label: "STORM",
+    brightnessFilter: "brightness(.72) saturate(.8)",
+    bgTint: "rgba(0,10,30,.2)",
+    rainLayers: 3,
+    fogDensity: 0.6,
+    lightningChance: 0.12,
+    ambientEnergy: 70,
+    pulseSpeed: 3,
+    accent: "#0099dd",
+    glow: "rgba(0,153,221,.45)",
+    immersionBase: 65,
+  },
+  THUNDERSTORM: {
+    label: "THUNDERSTORM",
+    brightnessFilter: "brightness(.65) saturate(.75)",
+    bgTint: "rgba(0,5,20,.28)",
+    rainLayers: 3,
+    fogDensity: 0.75,
+    lightningChance: 0.25,
+    ambientEnergy: 90,
+    pulseSpeed: 2,
+    accent: "#00ccff",
+    glow: "rgba(0,204,255,.5)",
+    immersionBase: 80,
+  },
+  VOID: {
+    label: "VOID",
+    brightnessFilter: "brightness(.5) saturate(.2) hue-rotate(200deg)",
+    bgTint: "rgba(0,0,10,.35)",
+    rainLayers: 0,
+    fogDensity: 0.9,
+    lightningChance: 0,
+    ambientEnergy: 5,
+    pulseSpeed: 12,
+    accent: "#333355",
+    glow: "rgba(50,50,80,.2)",
+    immersionBase: 85,
+  },
+  "SHADOW NIGHT": {
+    label: "SHADOW NIGHT",
+    brightnessFilter: "brightness(.55) saturate(.6) hue-rotate(240deg)",
+    bgTint: "rgba(30,0,80,.25)",
+    rainLayers: 1,
+    fogDensity: 0.7,
+    lightningChance: 0.03,
+    ambientEnergy: 60,
+    pulseSpeed: 5,
+    accent: "#8800ee",
+    glow: "rgba(136,0,238,.4)",
+    immersionBase: 72,
+  },
+  "PREDATOR MODE": {
+    label: "PREDATOR MODE",
+    brightnessFilter: "brightness(.75) saturate(1.2) hue-rotate(160deg)",
+    bgTint: "rgba(0,30,60,.18)",
+    rainLayers: 1,
+    fogDensity: 0.3,
+    lightningChance: 0.06,
+    ambientEnergy: 80,
+    pulseSpeed: 2.5,
+    accent: "#00e5ff",
+    glow: "rgba(0,229,255,.45)",
+    immersionBase: 68,
+  },
+  "CRIMSON ALERT": {
+    label: "CRIMSON ALERT",
+    brightnessFilter: "brightness(.7) saturate(1.4) hue-rotate(330deg)",
+    bgTint: "rgba(80,0,20,.25)",
+    rainLayers: 2,
+    fogDensity: 0.5,
+    lightningChance: 0.15,
+    ambientEnergy: 95,
+    pulseSpeed: 1.5,
+    accent: "#ff0044",
+    glow: "rgba(255,0,68,.5)",
+    immersionBase: 78,
+  },
+  "SOVEREIGN MODE": {
+    label: "SOVEREIGN MODE",
+    brightnessFilter: "brightness(.8) saturate(1.1) sepia(.12)",
+    bgTint: "rgba(20,15,0,.2)",
+    rainLayers: 0,
+    fogDensity: 0.15,
+    lightningChance: 0,
+    ambientEnergy: 100,
+    pulseSpeed: 7,
+    accent: "#c9a84c",
+    glow: "rgba(201,168,76,.4)",
+    immersionBase: 90,
+  },
+};
+
+// ─── V15.8 ATMOSPHERE ENGINE CALCULATOR ───────────────────────
+function v158_calcAtmosphereState(state) {
+  const wm = state.weatherMode || "shadow";
+  const we = state.weatherEngine || {};
+  const stormE = state.stormEngine || {};
+
+  let env = "CALM";
+
+  // Map from existing weather state to atmosphere state
+  if (state.discipline?.crimsonLock || wm === "crimson") env = "CRIMSON ALERT";
+  else if (wm === "void" || state.voidChamber?.active) env = "VOID";
+  else if ((state.discipline?.score || 100) >= 90 && (state.discipline?.streak || 0) >= 7) env = "SOVEREIGN MODE";
+  else if (state.predWalkActive || wm === "thunder") env = "PREDATOR MODE";
+  else if (we.mode === "thunderstorm" || stormE.stormMode === "thunder") env = "THUNDERSTORM";
+  else if (we.mode === "storm" || stormE.stormMode === "storm_rain") env = "STORM";
+  else if (we.mode === "heavy_rain") env = "HEAVY RAIN";
+  else if (we.mode === "rain" || wm === "shadow") env = "SHADOW NIGHT";
+  else if (we.mode === "calm" || wm === "calm") env = "RAIN";
+  else if (state.shadowChamber || wm === "shadow") env = "SHADOW NIGHT";
+
+  const def = ATMO_STATES[env] || ATMO_STATES.CALM;
+
+  // Calculate immersion score from multiple sources
+  const disc = state.discipline?.score || 50;
+  const focus = (state.executionEngine?.focusScore || 0);
+  const presence = (state.monarchArc?.presenceStreak || 0) * 3;
+  const envBonus = def.immersionBase;
+  const weatherBonus = we.mode !== "none" ? 10 : 0;
+
+  let immersion = Math.round(
+    (disc * 0.3) + (focus * 0.2) + Math.min(presence, 20) + (envBonus * 0.3) + weatherBonus
+  );
+  immersion = Math.max(0, Math.min(100, immersion));
+
+  // Atmosphere level 0-100 from composite
+  const atmosphereLevel = Math.round(
+    (def.ambientEnergy * 0.4) + (immersion * 0.4) + (def.fogDensity * 100 * 0.2)
+  );
+
+  return {
+    atmosphereState: env,
+    activeEnvironment: env,
+    atmosphereLevel: Math.min(100, atmosphereLevel),
+    immersionScore: immersion,
+    stormIntensity: def.ambientEnergy,
+    lightningChance: def.lightningChance,
+    fogDensity: def.fogDensity,
+    ambientEnergy: def.ambientEnergy,
+    ...def,
+  };
+}
+
+// ─── V15.8 IMMERSION LABEL ────────────────────────────────────
+function v158_getImmersionLabel(score) {
+  if (score >= 90) return { label: "ASCENDED",    color: "#c9a84c", glow: "rgba(201,168,76,.5)" };
+  if (score >= 75) return { label: "DEEP STATE",  color: "#bb55ff", glow: "rgba(187,85,255,.5)" };
+  if (score >= 60) return { label: "IMMERSED",    color: "#00e5ff", glow: "rgba(0,229,255,.45)" };
+  if (score >= 45) return { label: "FOCUSED",     color: "#00ff88", glow: "rgba(0,255,136,.4)"  };
+  if (score >= 25) return { label: "AWARE",       color: "#ffaa00", glow: "rgba(255,170,0,.4)"  };
+  return                  { label: "DISCONNECTED",color: "#666688", glow: "rgba(100,100,136,.3)" };
+}
+
+// ─── V15.8 ORACLE REACTIONS ───────────────────────────────────
+const V158_ORACLE_LINES = {
+  CALM:            ["Environment synchronized.", "Signal clarity increasing.", "Atmosphere stable. Proceed."],
+  RAIN:            ["Rain protocol active. Focus deepens.", "Atmosphere moistened. Clarity rises.", "The signal strengthens through the noise."],
+  "HEAVY RAIN":    ["Heavy conditions. Sharpen your focus.", "Storm pressure building. Stay locked.", "The atmosphere intensifies. Hold your ground."],
+  STORM:           ["Storm energy rising. System under pressure.", "Atmospheric surge detected. Adapt.", "The storm tests your stability."],
+  THUNDERSTORM:    ["Maximum atmospheric pressure. You are the eye.", "Thunderstorm active. All systems engaged.", "The world shakes. Your mind must not."],
+  VOID:            ["Void state achieved. Noise eliminated.", "Signal: pure. Distraction: zero.", "The void is not empty. It is waiting."],
+  "SHADOW NIGHT":  ["Shadow protocol engaged. Night systems online.", "Dark frequency detected. Tune in.", "The shadows amplify your edge."],
+  "PREDATOR MODE": ["Predator conditions optimal. Hunt.", "Cold focus active. Zero distraction.", "Target locked. Execute."],
+  "CRIMSON ALERT": ["Atmosphere unstable. Crimson resonance detected.", "Warning: emotional frequency elevated.", "Crimson state active. De-escalate or dominate."],
+  "SOVEREIGN MODE":["Sovereign frequency achieved.", "The atmosphere bends to your will.", "All systems at peak. You are in command."],
+};
+
+function v158_getOracleLine(env) {
+  const lines = V158_ORACLE_LINES[env] || V158_ORACLE_LINES.CALM;
+  return lines[Math.floor(Date.now() / 120000) % lines.length];
+}
+
+// ─── V15.8 CSS ────────────────────────────────────────────────
+
+// ─── V15.8 DEEP RAIN ENGINE ───────────────────────────────────
+function V158DeepRainEngine({ intensity, perfMode }) {
+  const layers = useMemo(() => {
+    if (intensity === 0) return null;
+    const perf = perfMode;
+
+    // FAR drops
+    const farCount = perf ? 6 : (intensity >= 2 ? 14 : intensity === 1 ? 8 : 0);
+    const farDrops = Array.from({ length: farCount }, (_, i) => ({
+      left: `${(i / farCount) * 100 + Math.random() * 7}%`,
+      width: `${0.5 + Math.random() * 0.5}px`,
+      height: `${60 + Math.random() * 50}px`,
+      dur: `${2.2 + Math.random() * 1.8}s`,
+      delay: `${-(Math.random() * 2.8)}s`,
+    }));
+
+    // MID drops
+    const midCount = perf ? 8 : (intensity >= 2 ? 18 : intensity === 1 ? 10 : 0);
+    const midDrops = Array.from({ length: midCount }, (_, i) => ({
+      left: `${(i / midCount) * 100 + Math.random() * 5}%`,
+      width: `${0.8 + Math.random() * 0.6}px`,
+      height: `${80 + Math.random() * 60}px`,
+      dur: `${1.6 + Math.random() * 1.2}s`,
+      delay: `${-(Math.random() * 2)}s`,
+    }));
+
+    // NEAR drops
+    const nearCount = perf ? 5 : (intensity >= 2 ? 10 : intensity === 1 ? 6 : 0);
+    const nearDrops = Array.from({ length: nearCount }, (_, i) => ({
+      left: `${(i / nearCount) * 100 + Math.random() * 8}%`,
+      width: `${1.2 + Math.random() * 0.8}px`,
+      height: `${100 + Math.random() * 80}px`,
+      dur: `${1.0 + Math.random() * 0.8}s`,
+      delay: `${-(Math.random() * 1.5)}s`,
+    }));
+
+    return { farDrops, midDrops, nearDrops };
+  }, [intensity, perfMode]);
+
+  if (!layers || intensity === 0) return null;
+
+  return (
+    <div className="v158-rain-wrap" aria-hidden="true">
+      {/* FAR — slow, blurred, distant */}
+      <div className="v158-rain-far">
+        {layers.farDrops.map((d, i) => (
+          <div key={i} className="v158-drop-far" style={{
+            left: d.left, width: d.width, height: d.height,
+            animationDuration: d.dur, animationDelay: d.delay,
+          }} />
+        ))}
+      </div>
+      {/* MID — medium */}
+      {intensity >= 1 && (
+        <div className="v158-rain-mid">
+          {layers.midDrops.map((d, i) => (
+            <div key={i} className="v158-drop-mid" style={{
+              left: d.left, width: d.width, height: d.height,
+              animationDuration: d.dur, animationDelay: d.delay,
+            }} />
+          ))}
+        </div>
+      )}
+      {/* NEAR — thick, fast, close */}
+      {intensity >= 2 && (
+        <div className="v158-rain-near">
+          {layers.nearDrops.map((d, i) => (
+            <div key={i} className="v158-drop-near" style={{
+              left: d.left, width: d.width, height: d.height,
+              animationDuration: d.dur, animationDelay: d.delay,
+            }} />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ─── V15.8 WET GLASS EFFECT ───────────────────────────────────
+function V158WetGlassEffect({ intensity, perfMode }) {
+  const elements = useMemo(() => {
+    if (intensity === 0 || perfMode) return { streaks: [], droplets: [] };
+    const streakCount = intensity >= 2 ? 8 : intensity === 1 ? 4 : 0;
+    const dropCount = intensity >= 2 ? 14 : intensity === 1 ? 6 : 0;
+
+    const streaks = Array.from({ length: streakCount }, (_, i) => ({
+      left: `${5 + Math.random() * 90}%`,
+      top: `${Math.random() * 30}%`,
+      height: `${40 + Math.random() * 120}px`,
+      dur: `${3 + Math.random() * 4}s`,
+      delay: `${-(Math.random() * 5)}s`,
+      opacity: 0.3 + Math.random() * 0.4,
+    }));
+
+    const droplets = Array.from({ length: dropCount }, (_, i) => ({
+      left: `${Math.random() * 95}%`,
+      top: `${Math.random() * 70}%`,
+      size: `${3 + Math.random() * 5}px`,
+      dur: `${4 + Math.random() * 6}s`,
+      delay: `${-(Math.random() * 6)}s`,
+    }));
+
+    return { streaks, droplets };
+  }, [intensity, perfMode]);
+
+  if (intensity === 0 || perfMode) return null;
+
+  return (
+    <div className="v158-wet-glass" aria-hidden="true">
+      <div className="v158-glass-base" />
+      {elements.streaks.map((s, i) => (
+        <div key={`s${i}`} className="v158-glass-streak" style={{
+          left: s.left, top: s.top, height: s.height,
+          animationDuration: s.dur, animationDelay: s.delay, opacity: s.opacity,
+        }} />
+      ))}
+      {elements.droplets.map((d, i) => (
+        <div key={`d${i}`} className="v158-glass-droplet" style={{
+          left: d.left, top: d.top,
+          width: d.size, height: d.size,
+          animationDuration: d.dur, animationDelay: d.delay,
+        }} />
+      ))}
+    </div>
+  );
+}
+
+// ─── V15.8 CINEMATIC FOG ENGINE ───────────────────────────────
+function V158FogEngine({ density, fogColor, perfMode }) {
+  if (density < 0.1) return null;
+
+  const alpha = density * 0.28;
+  const col = fogColor || `rgba(0,20,60,${alpha})`;
+
+  return (
+    <div className="v158-fog-wrap" aria-hidden="true" style={{ "--v158-fog-col": col }}>
+      <div className="v158-fog-ground" style={{ opacity: density }} />
+      {!perfMode && density > 0.3 && (
+        <div className="v158-fog-mid" style={{ opacity: density * 0.7 }} />
+      )}
+      {!perfMode && density > 0.5 && (
+        <div className="v158-fog-horizon" style={{ opacity: density * 0.5 }} />
+      )}
+    </div>
+  );
+}
+
+// ─── V15.8 HORIZON LIGHTNING SYSTEM ──────────────────────────
+function V158LightningSystem({ lightningChance, perfMode }) {
+  const skyRef = useRef(null);
+  const timerRef = useRef(null);
+  const [bolts, setBolts] = useState([]);
+
+  useEffect(() => {
+    if (lightningChance <= 0 || perfMode) return;
+
+    function scheduleStrike() {
+      const base = lightningChance > 0.15 ? 2000 : lightningChance > 0.05 ? 5000 : 12000;
+      const jitter = Math.random() * base * 0.8;
+      timerRef.current = setTimeout(() => {
+        // Flash sky
+        if (skyRef.current) {
+          const intensity = 0.35 + Math.random() * 0.5;
+          skyRef.current.style.background = `rgba(200,230,255,${intensity})`;
+          setTimeout(() => {
+            if (skyRef.current) skyRef.current.style.background = "transparent";
+            // Secondary flash
+            setTimeout(() => {
+              if (skyRef.current && Math.random() > 0.4) {
+                skyRef.current.style.background = `rgba(200,230,255,${intensity * 0.4})`;
+                setTimeout(() => { if (skyRef.current) skyRef.current.style.background = "transparent"; }, 60);
+              }
+            }, 80);
+          }, 55);
+        }
+
+        // Add bolt
+        if (Math.random() < 0.6) {
+          const id = Date.now();
+          const boltH = 80 + Math.random() * 200;
+          const newBolt = {
+            id,
+            left: `${10 + Math.random() * 80}%`,
+            height: boltH,
+            top: `${-10 + Math.random() * 30}%`,
+            dur: `${0.3 + Math.random() * 0.2}s`,
+            skew: `${-15 + Math.random() * 30}deg`,
+          };
+          setBolts(prev => [...prev.slice(-4), newBolt]);
+          setTimeout(() => setBolts(prev => prev.filter(b => b.id !== id)), 500);
+        }
+
+        scheduleStrike();
+      }, base + jitter);
+    }
+
+    scheduleStrike();
+    return () => clearTimeout(timerRef.current);
+  }, [lightningChance, perfMode]); // eslint-disable-line
+
+  if (lightningChance <= 0) return null;
+
+  return (
+    <div className="v158-lightning-wrap" aria-hidden="true">
+      <div ref={skyRef} className="v158-lightning-sky" />
+      {bolts.map(b => (
+        <div key={b.id} className="v158-lightning-bolt" style={{
+          left: b.left, height: b.height, top: b.top,
+          animationDuration: b.dur,
+          transform: `skewX(${b.skew})`,
+        }} />
+      ))}
+    </div>
+  );
+}
+
+// ─── V15.8 ENVIRONMENT BRIGHTNESS + PULSE ─────────────────────
+function V158EnvironmentLayer({ atmoState, perfMode }) {
+  const def = ATMO_STATES[atmoState] || ATMO_STATES.CALM;
+  const pulseColor = def.glow || "rgba(0,20,60,.0)";
+  const breathDur = `${def.pulseSpeed || 6}s`;
+
+  return (
+    <>
+      {/* Brightness tint overlay */}
+      <div
+        className="v158-brightness-overlay"
+        aria-hidden="true"
+        style={{ background: def.bgTint, transition: "background 1.2s ease" }}
+      />
+      {/* World pulse / breathing */}
+      {!perfMode && (
+        <div
+          className="v158-env-pulse-layer"
+          aria-hidden="true"
+          style={{
+            "--v158-pulse-col": pulseColor,
+            "--v158-breath-dur": breathDur,
+          }}
+        />
+      )}
+    </>
+  );
+}
+
+// ─── V15.8 MASTER ATMOSPHERE LAYER (renders all atmosphere fx) ─
+function V158AtmosphereLayer({ state }) {
+  const [atmoData, setAtmoData] = useState(() => v158_calcAtmosphereState(state));
+
+  useEffect(() => {
+    const newData = v158_calcAtmosphereState(state);
+    setAtmoData(newData);
+  }, [
+    state.weatherMode,
+    state.weatherEngine?.mode,
+    state.stormEngine?.stormMode,
+    state.discipline?.score,
+    state.discipline?.crimsonLock,
+    state.voidChamber?.active,
+    state.predWalkActive,
+  ]); // eslint-disable-line
+
+  const def = ATMO_STATES[atmoData.atmosphereState] || ATMO_STATES.CALM;
+  const perf = state.perfMode || false;
+
+  return (
+    <>
+      {/* Environment brightness + pulse */}
+      <V158EnvironmentLayer atmoState={atmoData.atmosphereState} perfMode={perf} />
+
+      {/* Fog */}
+      <V158FogEngine
+        density={def.fogDensity}
+        fogColor={`rgba(0,10,40,${def.fogDensity * 0.25})`}
+        perfMode={perf}
+      />
+
+      {/* Deep rain layers — V15.8.2: disabled when AtmosphericEngine (AtmRainCanvas) is active */}
+      {def.rainLayers > 0 && !state.atmosphericEngine?.atmMode && (
+        <V158DeepRainEngine intensity={def.rainLayers} perfMode={perf} />
+      )}
+
+      {/* Wet glass */}
+      {def.rainLayers > 0 && (
+        <V158WetGlassEffect intensity={def.rainLayers} perfMode={perf} />
+      )}
+
+      {/* Horizon lightning */}
+      {def.lightningChance > 0 && (
+        <V158LightningSystem lightningChance={def.lightningChance} perfMode={perf} />
+      )}
+    </>
+  );
+}
+
+// ─── V15.8 ATMOSPHERE ENGINE CARD (UI) ───────────────────────
+function V158AtmosphereEngineCard({ state, upd }) {
+  useEffect(() => { injectCSS_V158(); }, []);
+
+  const atmo = state.atmosphereEngine || INIT_V158.atmosphereEngine;
+  const computed = useMemo(() => v158_calcAtmosphereState(state), [
+    state.weatherMode,
+    state.weatherEngine?.mode,
+    state.stormEngine?.stormMode,
+    state.discipline?.score,
+    state.discipline?.crimsonLock,
+    state.predWalkActive,
+  ]); // eslint-disable-line
+
+  const def = ATMO_STATES[computed.atmosphereState] || ATMO_STATES.CALM;
+  const immLabel = v158_getImmersionLabel(computed.immersionScore);
+  const oracleLine = v158_getOracleLine(computed.atmosphereState);
+
+  const cssVars = {
+    "--v158-accent":  def.accent,
+    "--v158-glow":    def.glow,
+    "--v158-border":  `${def.glow.replace(".4", ".22").replace(".5", ".22").replace(".3", ".22")}`,
+    "--v158-pulse-speed": `${def.pulseSpeed}s`,
+  };
+
+  return (
+    <div className="v158-atmo-card" style={cssVars}>
+      <div className="v158-env-header">
+        <div className="v158-env-pulse" />
+        <div>
+          <div className="v158-env-tag">ATMOSPHERE ENGINE · V15.8</div>
+          <div className="v158-env-name">{computed.atmosphereState}</div>
+        </div>
+      </div>
+
+      {/* Big atmosphere level */}
+      <div className="v158-level-row">
+        <div className="v158-level-num">{computed.atmosphereLevel}</div>
+        <div className="v158-level-label">ATM LEVEL</div>
+      </div>
+      {/* Level bar */}
+      <div style={{ height: 4, borderRadius: 3, background: "rgba(255,255,255,.07)", overflow: "hidden", marginBottom: 14 }}>
+        <div style={{
+          height: "100%", borderRadius: 3,
+          width: `${computed.atmosphereLevel}%`,
+          background: `linear-gradient(90deg, ${def.accent}, ${def.glow})`,
+          boxShadow: `0 0 10px ${def.glow}`,
+          transition: "width 1.4s cubic-bezier(.16,1,.3,1)",
+        }} />
+      </div>
+
+      {/* Stats */}
+      <div className="v158-stats">
+        {[
+          { label: "ENVIRONMENT", val: (computed.atmosphereState || "—").slice(0, 8) },
+          { label: "STORM INT",   val: `${computed.stormIntensity}%`                 },
+          { label: "FOG DENSITY", val: `${Math.round(computed.fogDensity * 100)}%`   },
+          { label: "AMBIENT",     val: `${computed.ambientEnergy}%`                  },
+          { label: "LIGHTNING",   val: `${Math.round(computed.lightningChance * 100)}%` },
+          { label: "DEPTH RAIN",  val: `${(ATMO_STATES[computed.atmosphereState] || ATMO_STATES.CALM).rainLayers}/3 LYR` },
+        ].map((s, i) => (
+          <div key={i} className="v158-stat">
+            <div className="v158-stat-lbl">{s.label}</div>
+            <div className="v158-stat-val" style={{ fontSize: String(s.val).length > 6 ? ".42rem" : undefined }}>
+              {s.val}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* Immersion Score */}
+      <div className="v158-immersion-block">
+        <div className="v158-immersion-top">
+          <span className="v158-immersion-tag">IMMERSION SCORE</span>
+          <span className="v158-immersion-label" style={{ color: immLabel.color, textShadow: `0 0 12px ${immLabel.glow}` }}>
+            {immLabel.label}
+          </span>
+        </div>
+        <div style={{ display: "flex", alignItems: "baseline", gap: 4, marginBottom: 8 }}>
+          <span className="v158-immersion-score" style={{ color: immLabel.color, textShadow: `0 0 20px ${immLabel.glow}` }}>
+            {computed.immersionScore}
+          </span>
+          <span style={{ fontFamily: "var(--fm)", fontSize: ".36rem", color: "rgba(255,255,255,.2)" }}>/100</span>
+        </div>
+        <div className="v158-immersion-bar">
+          <div className="v158-immersion-fill" style={{
+            width: `${computed.immersionScore}%`,
+            background: `linear-gradient(90deg, ${immLabel.color}, ${immLabel.glow})`,
+            boxShadow: `0 0 8px ${immLabel.glow}`,
+          }} />
+        </div>
+      </div>
+
+      {/* Oracle reaction */}
+      <div className="v158-oracle-line">{oracleLine}</div>
+    </div>
+  );
+}
+
+// ─── V15.8 COMMAND CENTER STRIP (Home embed) ─────────────────
+function V158CommandCenterStrip({ state }) {
+  useEffect(() => { injectCSS_V158(); }, []);
+  const computed = useMemo(() => v158_calcAtmosphereState(state), [
+    state.weatherMode, state.weatherEngine?.mode, state.discipline?.score, state.discipline?.crimsonLock,
+  ]); // eslint-disable-line
+  const def = ATMO_STATES[computed.atmosphereState] || ATMO_STATES.CALM;
+  const immLabel = v158_getImmersionLabel(computed.immersionScore);
+
+  const cells = [
+    { label: "ENV",        val: (computed.atmosphereState || "—").slice(0,8), color: def.accent },
+    { label: "ATM LVL",   val: computed.atmosphereLevel,                      color: def.accent },
+    { label: "IMMERSION",  val: computed.immersionScore,                       color: immLabel.color },
+    { label: "STORM",      val: `${computed.stormIntensity}%`,                 color: def.accent },
+    { label: "FOG",        val: `${Math.round(computed.fogDensity * 100)}%`,   color: def.accent },
+    { label: "ENERGY",     val: `${computed.ambientEnergy}%`,                  color: def.accent },
+  ];
+
+  return (
+    <div style={{
+      background: "rgba(2,3,14,.92)", border: `1px solid ${def.glow.replace(".4",".12").replace(".5",".12").replace(".3",".1")}`,
+      borderRadius: 14, padding: "13px 13px 11px", position: "relative", overflow: "hidden",
+      marginBottom: 0, transition: "border-color .8s",
+      "--v158-accent": def.accent, "--v158-glow": def.glow,
+    }}>
+      <div style={{ position: "absolute", top: 0, left: 0, right: 0, height: 1, background: `linear-gradient(90deg,transparent,${def.accent}44,transparent)` }} />
+      <div style={{ fontFamily: "var(--fm)", fontSize: ".28rem", letterSpacing: ".28em", color: "rgba(255,255,255,.24)", textTransform: "uppercase", marginBottom: 8, display: "flex", alignItems: "center", gap: 6 }}>
+        <div style={{ width: 4, height: 4, borderRadius: "50%", background: def.accent, boxShadow: `0 0 6px ${def.glow}`, animation: "syspulse 2.5s ease infinite" }} />
+        ATMOSPHERE ENGINE · V15.8
+      </div>
+      <div className="v158-cmd-strip">
+        {cells.map((c, i) => (
+          <div key={i} className="v158-cmd-cell">
+            <div className="v158-cmd-cell-lbl">{c.label}</div>
+            <div className="v158-cmd-cell-val" style={{ color: c.color, fontSize: String(c.val).length > 7 ? ".38rem" : undefined }}>{c.val}</div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// ─── V15.8 ENGINE (background state runner) ───────────────────
+function V158AtmosphereEngineRunner({ state, upd }) {
+  const intervalRef = useRef(null);
+  const prevEnvRef = useRef(null);
+
+  useEffect(() => {
+    function run() {
+      try {
+        const computed = v158_calcAtmosphereState(state);
+        const ae = state.atmosphereEngine || { ...INIT_V158.atmosphereEngine };
+
+        const today = new Date().toISOString().slice(0, 10);
+        const time = new Date().toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" });
+        const lastEnv = ae.activeEnvironment;
+
+        let newHistory = ae.environmentHistory || [];
+        if (computed.atmosphereState !== lastEnv) {
+          newHistory = [...newHistory, { date: today, time, env: lastEnv || "NONE", to: computed.atmosphereState }].slice(-30);
+
+          // Oracle reacts to environment change
+          try {
+            const oLine = v158_getOracleLine(computed.atmosphereState);
+            v92PushNotif("info", `⬡ ${oLine}`);
+          } catch {}
+        }
+
+        upd({
+          atmosphereEngine: {
+            ...ae,
+            atmosphereLevel:   computed.atmosphereLevel,
+            atmosphereState:   computed.atmosphereState,
+            immersionScore:    computed.immersionScore,
+            activeEnvironment: computed.atmosphereState,
+            stormIntensity:    computed.stormIntensity,
+            lightningChance:   computed.lightningChance,
+            fogDensity:        computed.fogDensity,
+            ambientEnergy:     computed.ambientEnergy,
+            environmentHistory: newHistory,
+          },
+        });
+      } catch {} // silent fail
+    }
+
+    run();
+    intervalRef.current = setInterval(run, 30000); // every 30s
+    return () => clearInterval(intervalRef.current);
+  }, [
+    state.weatherMode, state.weatherEngine?.mode,
+    state.discipline?.score, state.discipline?.crimsonLock,
+    state.predWalkActive, state.voidChamber?.active,
+  ]); // eslint-disable-line
+
+  return null;
+}
+
+// ─── V15.8 INIT COMPONENT ────────────────────────────────────
+function V158Init({ state, upd }) {
+  return <V158AtmosphereEngineRunner state={state} upd={upd} />;
+}
 
